@@ -1,14 +1,22 @@
 import { describe, it, expect } from 'vitest'
-import { ARCHIVE_TABS, matchesGuest, sharedTopics } from '../archive'
+import { ARCHIVE_TABS, matchesGuest, newestFirst, sharedTopics } from '../archive'
 
 const ep = (guest: string, guest_org: string | undefined, topics: string[]) => ({
   frontmatter: { guest, guest_org, topics },
 })
 
 describe('ARCHIVE_TABS', () => {
-  it('lists the four tabs in Zaal order with only BCZ YapZ ready', () => {
+  it('lists the four tabs in Zaal order with BCZ YapZ and Earned media ready', () => {
     expect(ARCHIVE_TABS.map((t) => t.label)).toEqual(['BCZ YapZ', 'X Spaces', 'ZABAL Gamez', 'Earned media'])
-    expect(ARCHIVE_TABS.filter((t) => t.ready).map((t) => t.id)).toEqual(['yapz'])
+    expect(ARCHIVE_TABS.filter((t) => t.ready).map((t) => t.id)).toEqual(['yapz', 'earned-media'])
+  })
+})
+
+describe('newestFirst', () => {
+  it('sorts by ISO date, newest first, without changing the input', () => {
+    const input = [{ date: '2024-11-14' }, { date: '2025-04-11' }, { date: '2025-04-01' }]
+    expect(newestFirst(input).map((a) => a.date)).toEqual(['2025-04-11', '2025-04-01', '2024-11-14'])
+    expect(input[0].date).toBe('2024-11-14')
   })
 })
 
