@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getAllEpisodes } from '@/lib/episodes'
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     'Every builder, founder, and organizer Zaal has sat down with on BCZ YapZ.',
   alternates: { canonical: `${SITE_URL}/guests` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: 'BCZ YapZ - Guests',
     description: 'The full archive of guests, by appearance.',
     type: 'website',

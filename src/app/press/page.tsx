@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BCZ_YAPZ_PAGE } from '@/lib/config'
+import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE } from '@/lib/config'
 
 const SITE_URL = 'https://bczyapz.com'
 
@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     'Brand assets, copy, and contact info for BCZ YapZ. Logos, OG art, colors, host bio, official descriptions.',
   alternates: { canonical: `${SITE_URL}/press` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: 'BCZ YapZ press kit',
     description: 'Brand assets + official copy.',
     url: `${SITE_URL}/press`,

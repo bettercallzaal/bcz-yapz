@@ -1,15 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/next'
-import { BCZ_YAPZ_PAGE } from '@/lib/config'
+import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE, SITE_URL } from '@/lib/config'
 import './globals.css'
 
 export const viewport: Viewport = {
   themeColor: '#0a1628',
 }
-
-const SITE_URL = 'https://bczyapz.com'
-const OG_IMAGE = `${SITE_URL}/og-image.jpg`
 
 const podcastSeriesLd = {
   '@context': 'https://schema.org',
@@ -17,7 +14,7 @@ const podcastSeriesLd = {
   name: BCZ_YAPZ_PAGE.title,
   description: BCZ_YAPZ_PAGE.tagline,
   url: SITE_URL,
-  image: OG_IMAGE,
+  image: SITE_SHARE_IMAGE.url,
   inLanguage: 'en',
   author: {
     '@type': 'Person',
@@ -43,20 +40,13 @@ export const metadata: Metadata = {
     type: 'website',
     url: SITE_URL,
     siteName: BCZ_YAPZ_PAGE.title,
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 1600,
-        height: 900,
-        alt: 'BCZ YapZ - long-form interviews with web3 builders, hosted by Zaal',
-      },
-    ],
+    images: [SITE_SHARE_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: BCZ_YAPZ_PAGE.title,
     description: BCZ_YAPZ_PAGE.tagline,
-    images: [OG_IMAGE],
+    images: [SITE_SHARE_IMAGE.url],
     creator: '@bettercallzaal',
   },
 }

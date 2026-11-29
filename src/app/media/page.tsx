@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Link from 'next/link'
 import { FollowFooter } from '../_components/FollowFooter'
 import { getAllEpisodes } from '@/lib/episodes'
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     'Every BCZ YapZ episode, where Zaal and The ZAO publish, and appearances on other shows. One page of checked links.',
   alternates: { canonical: `${SITE_URL}/media` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: 'BCZ YapZ media and links',
     description:
       'Every episode, every channel, and appearances on other shows.',

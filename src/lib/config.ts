@@ -1,3 +1,17 @@
+export const SITE_URL = 'https://bczyapz.com'
+
+/**
+ * The one share card for every page that has no image of its own. Pages put
+ * this same URL in openGraph.images and twitter.images, so X and every other
+ * platform show the same picture. Served by src/app/opengraph-image/route.tsx.
+ */
+export const SITE_SHARE_IMAGE = {
+  url: `${SITE_URL}/opengraph-image`,
+  width: 1200,
+  height: 630,
+  alt: 'BCZ YapZ - long-form interviews with web3 builders',
+} as const
+
 export const BCZ_YAPZ_PAGE = {
   title: 'BCZ YapZ',
   tagline:

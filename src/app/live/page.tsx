@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Link from 'next/link'
 import { currentUpcoming, getAllUpcoming } from '@/lib/upcoming'
 import { LiveGuest } from './LiveGuest'
@@ -12,12 +13,14 @@ export const metadata: Metadata = {
     'Watch BetterCallZaal live on Twitch. Long-form conversations, music-first founders, web3 builders.',
   alternates: { canonical: `${SITE_URL}/live` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: 'BCZ YapZ - Live',
     description: 'Watch BetterCallZaal live on Twitch.',
     type: 'website',
     url: `${SITE_URL}/live`,
   },
   twitter: {
+    images: [SITE_SHARE_IMAGE.url],
     card: 'summary_large_image',
     title: 'BCZ YapZ - Live',
     description: 'Watch BetterCallZaal live on Twitch.',

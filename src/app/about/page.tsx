@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getAllEpisodes } from '@/lib/episodes'
-import { BCZ_YAPZ_PAGE } from '@/lib/config'
+import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE } from '@/lib/config'
 
 const SITE_URL = 'https://bczyapz.com'
 
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     'BCZ YapZ is a long-form interview show hosted by Zaal. Each episode is a conversation with a builder, founder, or organizer working on something worth understanding.',
   alternates: { canonical: `${SITE_URL}/about` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: 'About BCZ YapZ',
     description: 'The show, the host, the why.',
     url: `${SITE_URL}/about`,

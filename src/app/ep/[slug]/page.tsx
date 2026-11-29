@@ -38,6 +38,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const epNum = fm.episode ?? ''
   const title = `${epNum ? `Ep ${epNum} - ` : ''}${fm.guest}${fm.guest_org ? ` (${fm.guest_org})` : ''} - BCZ YapZ`
   const description = fm.summary || `${fm.guest} on BCZ YapZ`
+  // One image for every platform: the YouTube thumbnail when there is one,
+  // else the generated episode card. Same URL in og:image and twitter:image.
+  const image = ep.thumbnailUrl
+    ? { url: ep.thumbnailUrl, width: 1280, height: 720, alt: title }
+    : { url: `${SITE_URL}/ep/${slug}/opengraph-image`, width: 1200, height: 630, alt: title }
 
   return {
     title,
@@ -47,15 +52,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       type: 'article',
       url: `https://bczyapz.com/ep/${slug}`,
-      images: ep.thumbnailUrl
-        ? [{ url: ep.thumbnailUrl, width: 1280, height: 720, alt: title }]
-        : undefined,
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ep.thumbnailUrl ? [ep.thumbnailUrl] : undefined,
+      images: [image.url],
     },
   }
 }

@@ -4,6 +4,7 @@ import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
 import { getAllUpcoming } from '@/lib/upcoming'
+import { SITE_SHARE_IMAGE } from '@/lib/config'
 import { LiveStage } from '@/app/live/LiveStage'
 import { StartTime } from './StartTime'
 
@@ -54,14 +55,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       type: 'website',
       url: `${SITE_URL}/${u.episode}`,
-      images: image ? [{ url: image, width: 1280, height: 720 }] : undefined,
+      images: image ? [{ url: image, width: 1280, height: 720 }] : [SITE_SHARE_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
       creator: '@bettercallzaal',
-      images: image ? [image] : undefined,
+      images: image ? [image] : [SITE_SHARE_IMAGE.url],
     },
   }
 }
