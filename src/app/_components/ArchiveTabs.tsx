@@ -1,12 +1,28 @@
-import type { ReactNode } from 'react'
-import { ARCHIVE_TABS } from '@/lib/archive'
+'use client'
+
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { ARCHIVE_TABS, type ArchiveTab } from '@/lib/archive'
+
+type TabId = ArchiveTab['id']
 
 interface ArchiveTabsProps {
-  /** Content of the BCZ YapZ tab, the only one live today. */
-  children: ReactNode
+  /** Content per tab. A tab shows as "Soon" unless it is ready and has a panel here. */
+  panels: Partial<Record<TabId, ReactNode>>
 }
 
-export function ArchiveTabs({ children }: ArchiveTabsProps) {
+export function ArchiveTabs({ panels }: ArchiveTabsProps) {
+  const live = ARCHIVE_TABS.filter((t) => t.ready && panels[t.id] !== undefined)
+  const [active, setActive] = useState<TabId>(live[0]?.id ?? 'yapz')
+
+  function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    const i = live.findIndex((t) => t.id === active)
+    const step = e.key === 'ArrowRight' ? 1 : -1
+    const next = live[(i + step + live.length) % live.length]
+    setActive(next.id)
+    document.getElementById(`archive-tab-${next.id}`)?.focus()
+  }
+
   return (
     <section className="bg-[#0a1628]">
       <div className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 lg:px-0">
@@ -19,15 +35,25 @@ export function ArchiveTabs({ children }: ArchiveTabsProps) {
           className="-mx-4 mt-3 flex gap-1 overflow-x-auto border-b border-white/10 px-4 sm:mx-0 sm:px-0"
         >
           {ARCHIVE_TABS.map((tab) =>
-            tab.ready ? (
-              <span
+            live.some((t) => t.id === tab.id) ? (
+              <button
                 key={tab.id}
+                id={`archive-tab-${tab.id}`}
+                type="button"
                 role="tab"
-                aria-selected="true"
-                className="-mb-px whitespace-nowrap border-b-2 border-[#f5a623] px-4 py-2.5 text-sm font-semibold text-white"
+                aria-selected={active === tab.id}
+                aria-controls={`archive-panel-${tab.id}`}
+                tabIndex={active === tab.id ? 0 : -1}
+                onClick={() => setActive(tab.id)}
+                onKeyDown={onKeyDown}
+                className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm transition ${
+                  active === tab.id
+                    ? 'border-[#f5a623] font-semibold text-white'
+                    : 'border-transparent text-white/60 hover:text-white'
+                }`}
               >
                 {tab.label}
-              </span>
+              </button>
             ) : (
               <span
                 key={tab.id}
@@ -46,9 +72,17 @@ export function ArchiveTabs({ children }: ArchiveTabsProps) {
           )}
         </div>
       </div>
-      <div role="tabpanel" aria-label="BCZ YapZ">
-        {children}
-      </div>
+      {live.map((tab) => (
+        <div
+          key={tab.id}
+          id={`archive-panel-${tab.id}`}
+          role="tabpanel"
+          aria-labelledby={`archive-tab-${tab.id}`}
+          hidden={active !== tab.id}
+        >
+          {panels[tab.id]}
+        </div>
+      ))}
     </section>
   )
 }

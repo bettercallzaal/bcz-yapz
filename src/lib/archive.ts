@@ -11,8 +11,13 @@ export const ARCHIVE_TABS: readonly ArchiveTab[] = [
   { id: 'yapz', label: 'BCZ YapZ', ready: true },
   { id: 'x-spaces', label: 'X Spaces', ready: false },
   { id: 'zabal-gamez', label: 'ZABAL Gamez', ready: false },
-  { id: 'earned-media', label: 'Earned media', ready: false },
+  { id: 'earned-media', label: 'Earned media', ready: true },
 ]
+
+/** A copy sorted by ISO date (YYYY-MM-DD), newest first. */
+export function newestFirst<T extends { date: string }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => b.date.localeCompare(a.date))
+}
 
 interface Filterable {
   frontmatter: { guest: string; guest_org?: string; topics: string[] }
