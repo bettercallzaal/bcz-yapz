@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Link from 'next/link'
 import { getAllEpisodes } from '@/lib/episodes'
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     'Browse BCZ YapZ episodes by topic - web3 music, bounties, governance, Farcaster, coordination, and more.',
   alternates: { canonical: `${SITE_URL}/topics` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: 'BCZ YapZ - Topics',
     description: 'Browse the archive by topic.',
     type: 'website',

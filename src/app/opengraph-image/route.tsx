@@ -2,11 +2,13 @@ import { ImageResponse } from 'next/og'
 import { getAllEpisodes } from '@/lib/episodes'
 
 export const revalidate = 3600
-export const alt = 'BCZ YapZ - long-form interviews with web3 builders'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default async function OpengraphImage() {
+// The site share card. A plain route (not the opengraph-image file convention)
+// so every page can point og:image and twitter:image at this exact URL via
+// SITE_SHARE_IMAGE in src/lib/config.ts.
+export async function GET() {
   const episodes = await getAllEpisodes()
   const published = episodes.filter((e) => e.frontmatter.youtube_url)
   const totalMinutes = published.reduce(

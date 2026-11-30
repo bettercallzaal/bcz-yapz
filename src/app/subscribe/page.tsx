@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BCZ_YAPZ_PAGE } from '@/lib/config'
+import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE } from '@/lib/config'
 import { LiveEmbed } from './LiveEmbed'
 
 const SITE_URL = 'https://bczyapz.com'
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     'Every way to follow BCZ YapZ - YouTube, Apple Podcasts, Spotify, RSS, Farcaster, X, and live on Twitch.',
   alternates: { canonical: `${SITE_URL}/subscribe` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: 'Subscribe to BCZ YapZ',
     description: 'Every way to follow the show.',
     type: 'website',

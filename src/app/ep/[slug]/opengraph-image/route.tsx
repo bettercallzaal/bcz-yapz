@@ -2,7 +2,6 @@ import { ImageResponse } from 'next/og'
 import { getAllEpisodes } from '@/lib/episodes'
 
 export const revalidate = 3600
-export const alt = 'BCZ YapZ episode'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -14,11 +13,13 @@ export async function generateStaticParams() {
   return episodes.map((ep) => ({ slug: ep.slug }))
 }
 
-interface OgProps {
-  params: Promise<{ slug: string }>
-}
-
-export default async function OpengraphImage({ params }: OgProps) {
+// The episode share card, used by the episode page when it has no YouTube
+// thumbnail. A plain route so the page can put this exact URL in both
+// og:image and twitter:image.
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ slug: string }> }
+) {
   const { slug } = await params
   const episodes = await getAllEpisodes()
   const ep = episodes.find((e) => e.slug === slug)

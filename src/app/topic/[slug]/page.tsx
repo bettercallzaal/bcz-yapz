@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SITE_SHARE_IMAGE } from '@/lib/config'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -32,6 +33,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `${SITE_URL}/topic/${slug}` },
     openGraph: {
+      images: [SITE_SHARE_IMAGE],
       title,
       description,
       type: 'website',
