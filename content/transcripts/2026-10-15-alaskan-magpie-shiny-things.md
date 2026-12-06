@@ -32,6 +32,7 @@ entities:
 summary: "Alaskan Magpie spent years in web3 gaming partnerships before going solo in February. He demos Fable Boy, a retro console that runs in any browser with 30 games, and Waypoint, a space game where you own a solar system and AI crews fly your fleet, and shows Doctrine, a card RTS."
 youtube_url: https://www.youtube.com/watch?v=TzDSfjPffcA
 youtube_video_id: TzDSfjPffcA
+thumbnail_override: /thumbnails/2026-10-15-alaskan-magpie-shiny-things.jpg
 ---
 
 ## Transcript

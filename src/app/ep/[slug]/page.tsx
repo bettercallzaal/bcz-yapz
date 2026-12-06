@@ -24,6 +24,10 @@ export async function generateStaticParams() {
   return episodes.map((ep) => ({ slug: ep.slug }))
 }
 
+function absoluteImageUrl(url: string): string {
+  return url.startsWith('/') ? `${SITE_URL}${url}` : url
+}
+
 interface PageProps {
   params: Promise<{ slug: string }>
 }
@@ -40,8 +44,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = fm.summary || `${fm.guest} on BCZ YapZ`
   // One image for every platform: the YouTube thumbnail when there is one,
   // else the generated episode card. Same URL in og:image and twitter:image.
+  // Supplied thumbnails live in public/thumbnails (1600x900); YouTube's is 1280x720.
   const image = ep.thumbnailUrl
-    ? { url: ep.thumbnailUrl, width: 1280, height: 720, alt: title }
+    ? {
+        url: absoluteImageUrl(ep.thumbnailUrl),
+        ...(ep.thumbnailUrl.startsWith('/')
+          ? { width: 1600, height: 900 }
+          : { width: 1280, height: 720 }),
+        alt: title,
+      }
     : { url: `${SITE_URL}/ep/${slug}/opengraph-image`, width: 1200, height: 630, alt: title }
 
   return {
@@ -89,7 +100,7 @@ export default async function EpisodePage({ params }: PageProps) {
     description: fm.summary || `${fm.guest} on BCZ YapZ`,
     datePublished: ep.displayDate ?? undefined,
     timeRequired: isoDuration(fm.duration_min),
-    image: ep.thumbnailUrl ?? undefined,
+    image: ep.thumbnailUrl ? absoluteImageUrl(ep.thumbnailUrl) : undefined,
     inLanguage: fm.language ?? 'en',
     partOfSeries: {
       '@type': 'PodcastSeries',

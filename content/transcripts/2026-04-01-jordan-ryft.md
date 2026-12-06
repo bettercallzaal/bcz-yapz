@@ -36,6 +36,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: IbhHxFR4yxE
+thumbnail_override: /thumbnails/2026-04-01-jordan-ryft.jpg
 ---
 
 ## Transcript

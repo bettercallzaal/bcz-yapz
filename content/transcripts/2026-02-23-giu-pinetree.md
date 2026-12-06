@@ -77,6 +77,7 @@ action_items:
   - 'Read Juliano''s book: Making Things Think'
 status: raw
 youtube_video_id: loSOniPcJx0
+thumbnail_override: /thumbnails/2026-02-23-giu-pinetree.jpg
 ---
 
 ## Transcript

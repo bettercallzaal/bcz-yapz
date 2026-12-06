@@ -21,6 +21,7 @@ entities:
     - Zaal
   projects: []
 summary: "Zaal talks with IMan Afrikah from SongChainn on BCZ YapZ, recorded live on 26 November 2026."
+thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 ---
 
 ## Transcript
