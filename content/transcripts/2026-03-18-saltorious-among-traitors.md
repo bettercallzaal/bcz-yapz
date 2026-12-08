@@ -36,6 +36,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: 0Tevgpr5TUQ
+thumbnail_override: /thumbnails/2026-03-18-saltorious-among-traitors.jpg
 ---
 
 ## Transcript

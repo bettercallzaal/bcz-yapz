@@ -21,6 +21,7 @@ entities:
     - Zaal
   projects: []
 summary: "Zaal talks with Gabriel from Found Some on BCZ YapZ, recorded live on 13 October 2026."
+thumbnail_override: /thumbnails/2026-10-13-gabriel-found-some.jpg
 ---
 
 ## Transcript

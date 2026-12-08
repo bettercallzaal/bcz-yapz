@@ -20,6 +20,7 @@ entities:
     - Zaal
   projects: []
 summary: "Zaal talks with Gneric Vibez on BCZ YapZ, recorded live on 22 November 2026."
+thumbnail_override: /thumbnails/2026-11-22-gneric-vibez.jpg
 ---
 
 ## Transcript

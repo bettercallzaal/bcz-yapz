@@ -90,6 +90,7 @@ action_items:
   - Pull link from private chat (Andy paste)
 youtube_url: https://youtu.be/HH0zCQgYgq0
 youtube_video_id: HH0zCQgYgq0
+thumbnail_override: /thumbnails/2026-04-26-andy-minton-hangry-animals.jpg
 ---
 
 [00:00:00] [00:00:05] You better call.

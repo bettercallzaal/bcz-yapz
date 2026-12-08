@@ -32,6 +32,7 @@ entities:
 summary: "Gigi tells how going back to concerts led her to X spaces and to Stilo World's music. She helps Stilo with Lit Studio, where artists add songs and people stream them, and with Cyberfy, a site for web3 events. Then she and Zaal talk WaveWarZ."
 youtube_url: https://www.youtube.com/watch?v=YdR6G8uex00
 youtube_video_id: YdR6G8uex00
+thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 ---
 
 ## Transcript

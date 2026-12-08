@@ -74,6 +74,7 @@ action_items:
 status: raw
 youtube_url: 'https://youtu.be/hw-6IHaziV0'
 youtube_video_id: hw-6IHaziV0
+thumbnail_override: /thumbnails/2026-04-21-hannah-farmdrop.jpg
 ---
 
 ## Transcript

@@ -36,6 +36,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: WTyafqHKQqM
+thumbnail_override: /thumbnails/2026-03-25-ali-inflynce.jpg
 ---
 
 ## Transcript

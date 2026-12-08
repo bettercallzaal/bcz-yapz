@@ -100,6 +100,7 @@ action_items:
 youtube_url: https://www.youtube.com/watch?v=IFG_34K7Vig
 youtube_video_id: IFG_34K7Vig
 published: '2026-05-06'
+thumbnail_override: /thumbnails/2026-05-05-kenny-poidh.jpg
 ---
 
 ## Transcript

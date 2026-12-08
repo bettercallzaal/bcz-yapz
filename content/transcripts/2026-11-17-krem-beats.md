@@ -20,6 +20,7 @@ entities:
     - Zaal
   projects: []
 summary: "Zaal talks with Krem Beats on BCZ YapZ, recorded live on 17 November 2026."
+thumbnail_override: /thumbnails/2026-11-17-krem-beats.jpg
 ---
 
 ## Transcript

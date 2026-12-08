@@ -33,6 +33,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: DIeav3o8t9M
+thumbnail_override: /thumbnails/2026-03-18-roaring-sensei.jpg
 ---
 
 ## Transcript

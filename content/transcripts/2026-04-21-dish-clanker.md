@@ -73,6 +73,7 @@ action_items:
 status: raw
 youtube_url: 'https://youtu.be/gHbktZC6HbA'
 youtube_video_id: gHbktZC6HbA
+thumbnail_override: /thumbnails/2026-04-21-dish-clanker.jpg
 ---
 
 ## Transcript

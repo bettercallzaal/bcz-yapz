@@ -29,6 +29,7 @@ entities:
 summary: "Slava, a builder and former audio producer, tours Base Rooms, an online desktop with the feel of the early internet where your Buddy visits a friend's desktop and you listen to music together. They talk about building at night with AI tools, keeping art and music on chain, and what that does to a creator's rights."
 youtube_url: https://www.youtube.com/watch?v=PgSQk_YvJ90
 youtube_video_id: PgSQk_YvJ90
+thumbnail_override: /thumbnails/2026-10-14-slava-base-rooms.jpg
 ---
 
 ## Transcript

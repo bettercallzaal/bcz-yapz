@@ -93,6 +93,7 @@ action_items:
 status: raw
 youtube_url: 'https://youtu.be/RuYxRBfLGCc'
 youtube_video_id: RuYxRBfLGCc
+thumbnail_override: /thumbnails/2026-04-14-nikoline-hubs-network.jpg
 ---
 
 ## Transcript

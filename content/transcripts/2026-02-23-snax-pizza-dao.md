@@ -36,6 +36,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: 4CpblYpIO8Q
+thumbnail_override: /thumbnails/2026-02-23-snax-pizza-dao.jpg
 ---
 
 ## Transcript

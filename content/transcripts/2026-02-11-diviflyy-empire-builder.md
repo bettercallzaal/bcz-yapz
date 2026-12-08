@@ -38,6 +38,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: 0tyVpLGVxkA
+thumbnail_override: /thumbnails/2026-02-11-diviflyy-empire-builder.jpg
 ---
 
 ## Transcript

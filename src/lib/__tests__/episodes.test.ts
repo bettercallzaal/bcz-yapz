@@ -1,4 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
 import { getAllEpisodes } from '../episodes'
 
 vi.mock('node:fs', async () => {
@@ -51,6 +53,16 @@ describe('getAllEpisodes', () => {
         )
       } else {
         expect(ep.thumbnailUrl).toBeNull()
+      }
+    }
+  })
+
+  it('points every site-relative thumbnail_override at a file in public/', async () => {
+    const episodes = await getAllEpisodes()
+    for (const ep of episodes) {
+      const override = ep.frontmatter.thumbnail_override
+      if (override && override.startsWith('/')) {
+        expect(fs.existsSync(path.join(process.cwd(), 'public', override))).toBe(true)
       }
     }
   })
