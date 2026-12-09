@@ -59,7 +59,8 @@ export interface Episode {
   frontmatter: EpisodeFrontmatter
   hasYoutube: boolean
   displayDate: string | null
-  thumbnailUrl: string | null
+  /** Own thumbnail_override, else the shared default. Never null. */
+  thumbnailUrl: string
   /** Length in minutes: frontmatter duration_min, else the last transcript timestamp. */
   durationMin: number | null
 }

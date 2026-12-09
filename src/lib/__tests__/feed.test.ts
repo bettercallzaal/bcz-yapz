@@ -36,7 +36,7 @@ function fakeEpisode(overrides: Partial<Episode['frontmatter']>, ep: Partial<Epi
     slug: 'undated-test-guest',
     hasYoutube: false,
     displayDate: null,
-    thumbnailUrl: null,
+    thumbnailUrl: '',
     durationMin: null,
     ...ep,
     frontmatter: {
