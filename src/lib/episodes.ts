@@ -10,13 +10,11 @@ function slugFromFilename(filename: string): string {
   return filename.replace(/\.md$/, '')
 }
 
-function buildThumbnailUrl(
-  videoId: string | undefined,
-  override: string | null | undefined
-): string | null {
-  if (override) return override
-  if (!videoId) return null
-  return `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`
+/** Shown for any episode without its own thumbnail_override. File: public/thumbnails/default.jpg. */
+export const DEFAULT_THUMBNAIL = '/thumbnails/default.jpg'
+
+export function buildThumbnailUrl(override: string | null | undefined): string {
+  return override || DEFAULT_THUMBNAIL
 }
 
 function pickDisplayDate(
@@ -77,10 +75,7 @@ export async function getAllEpisodes(): Promise<Episode[]> {
       frontmatter,
       hasYoutube: Boolean(frontmatter.youtube_url),
       displayDate: pickDisplayDate(frontmatter.published, frontmatter.date),
-      thumbnailUrl: buildThumbnailUrl(
-        frontmatter.youtube_video_id,
-        frontmatter.thumbnail_override
-      ),
+      thumbnailUrl: buildThumbnailUrl(frontmatter.thumbnail_override),
       durationMin: episodeMinutes(frontmatter.duration_min, parsed.content),
     })
   }

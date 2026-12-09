@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { getAllEpisodes } from '../episodes'
+import { getAllEpisodes, DEFAULT_THUMBNAIL } from '../episodes'
 
 vi.mock('node:fs', async () => {
   const actual = await vi.importActual<typeof import('node:fs')>('node:fs')
@@ -42,19 +42,15 @@ describe('getAllEpisodes', () => {
     }
   })
 
-  it('returns thumbnailUrl from override, video_id, or null', async () => {
+  it('returns thumbnailUrl from the override, else the shared default', async () => {
     const episodes = await getAllEpisodes()
     for (const ep of episodes) {
-      if (ep.frontmatter.thumbnail_override) {
-        expect(ep.thumbnailUrl).toBe(ep.frontmatter.thumbnail_override)
-      } else if (ep.frontmatter.youtube_video_id) {
-        expect(ep.thumbnailUrl).toBe(
-          `https://i.ytimg.com/vi/${ep.frontmatter.youtube_video_id}/maxresdefault.jpg`
-        )
-      } else {
-        expect(ep.thumbnailUrl).toBeNull()
-      }
+      expect(ep.thumbnailUrl).toBe(ep.frontmatter.thumbnail_override || DEFAULT_THUMBNAIL)
     }
+  })
+
+  it('ships the default thumbnail file', () => {
+    expect(fs.existsSync(path.join(process.cwd(), 'public', DEFAULT_THUMBNAIL))).toBe(true)
   })
 
   it('points every site-relative thumbnail_override at a file in public/', async () => {

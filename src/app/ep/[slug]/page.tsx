@@ -42,18 +42,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const epNum = fm.episode ?? ''
   const title = `${epNum ? `Ep ${epNum} - ` : ''}${fm.guest}${fm.guest_org ? ` (${fm.guest_org})` : ''} - BCZ YapZ`
   const description = fm.summary || `${fm.guest} on BCZ YapZ`
-  // One image for every platform: the YouTube thumbnail when there is one,
-  // else the generated episode card. Same URL in og:image and twitter:image.
-  // Supplied thumbnails live in public/thumbnails (1600x900); YouTube's is 1280x720.
-  const image = ep.thumbnailUrl
-    ? {
-        url: absoluteImageUrl(ep.thumbnailUrl),
-        ...(ep.thumbnailUrl.startsWith('/')
-          ? { width: 1600, height: 900 }
-          : { width: 1280, height: 720 }),
-        alt: title,
-      }
-    : { url: `${SITE_URL}/ep/${slug}/opengraph-image`, width: 1200, height: 630, alt: title }
+  // One image for every platform: the episode's own thumbnail, else the shared
+  // default. Same URL in og:image and twitter:image. Site thumbnails live in
+  // public/thumbnails (1600x900); any absolute override is assumed 1280x720.
+  const image = {
+    url: absoluteImageUrl(ep.thumbnailUrl),
+    ...(ep.thumbnailUrl.startsWith('/')
+      ? { width: 1600, height: 900 }
+      : { width: 1280, height: 720 }),
+    alt: title,
+  }
 
   return {
     title,
