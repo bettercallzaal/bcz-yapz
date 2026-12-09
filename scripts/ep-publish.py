@@ -63,7 +63,7 @@ def episode_status(repo: Path, slug: str) -> list[Check]:
         Check("youtube description", (repo / "content" / "youtube-descriptions" / f"{slug}.md").exists(),
               f"in a Claude session in this repo: /bcz-yapz-description {slug}"),
         Check("custom thumbnail", thumb_ok,
-              "optional: add public/thumbnails/<slug>.jpg and set thumbnail_override (else YouTube's is used)"),
+              "optional: add public/thumbnails/<slug>.jpg and set thumbnail_override (else the default thumbnail is used)"),
         Check("audio_url (podcast feed)", bool(fm.get("audio_url")),
               f"needs AUDIO_HOST_* env (scripts/PODCAST-SETUP.md): npm run rip:audio -- --slug {slug}"),
         Check("social drafts", (repo / "content" / "socials" / f"{slug}.md").exists(),
