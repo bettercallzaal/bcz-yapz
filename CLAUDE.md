@@ -38,6 +38,8 @@ Deps: `gray-matter`, `zod`, `next`, `react`, `react-dom`. That's it.
 
 Shortcut for the local steps: `npm run ep:publish -- --slug <slug>` runs 4, 8 and 9 and prints which of the other steps are still open for that episode. Add `--check` to report without running anything. It never posts, uploads or pushes. Python tests: `npm run test:py`.
 
+X Spaces archive (ORD-926): `npm run spaces:index -- --archive <extracted X archive> --out <private folder>` builds a private index of past Spaces (ids, hosts, speakers, matching audio files) from Zaal's own X data archive. Read only and offline; it refuses an output folder inside this public repo. Speaker lists are other people's data and never get committed here.
+
 `npm run assemble` reads the intro and outro from `BCZ_INTRO` / `BCZ_OUTRO` when set, else `~/Movies/templetes/`.
 
 ## Skill location

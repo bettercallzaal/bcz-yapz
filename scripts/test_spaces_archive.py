@@ -1,0 +1,131 @@
+"""Tests for scripts/spaces-archive.py. Run: npm run test:py
+
+All data here is made up. No real Space, user id or username appears.
+"""
+
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+import uuid
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("spaces_archive", HERE / "spaces-archive.py")
+spaces_archive = importlib.util.module_from_spec(_spec)
+sys.modules["spaces_archive"] = spaces_archive  # dataclasses look the module up by name
+_spec.loader.exec_module(spaces_archive)
+
+SPACES = [
+    {
+        "spaceMetadata": {
+            "id": "1SpaceB",
+            "creatorUserId": "100",
+            "hostUserIds": ["100", "200"],
+            "createdAt": "2026-02-02T18:00:00.000Z",
+            "endedAt": "2026-02-02T19:00:00.000Z",
+            "totalParticipated": "42",
+            "speakers": [
+                {"userId": "100", "start": "2026-02-02T18:00:00.000Z", "end": "2026-02-02T19:00:00.000Z"},
+                {"userId": "300"},
+                {"userId": "300"},
+            ],
+        }
+    },
+    {
+        "spaceMetadata": {
+            "id": "1SpaceA",
+            "creatorUserId": "100",
+            "hostUserIds": ["100"],
+            "createdAt": "2026-01-01T18:00:00.000Z",
+            "speakers": ["100"],
+        }
+    },
+]
+ACCOUNT = [{"account": {"accountId": "100", "username": "test_host"}}]
+
+
+def make_archive(root: Path, audio: list[str]) -> Path:
+    data = root / "archive" / "data"
+    data.mkdir(parents=True)
+    (data / "spaces-metadata.js").write_text(
+        "window.YTD.spaces_metadata.part0 = " + json.dumps(SPACES), encoding="utf-8"
+    )
+    (data / "account.js").write_text("window.YTD.account.part0 = " + json.dumps(ACCOUNT), encoding="utf-8")
+    media = data / "spaces_media"
+    media.mkdir()
+    for name in audio:
+        (media / name).write_bytes(b"x")
+    return root / "archive"
+
+
+class ReadYtdTest(unittest.TestCase):
+    def test_strips_window_prefix(self):
+        with tempfile.TemporaryDirectory() as t:
+            archive = make_archive(Path(t), [])
+            data = spaces_archive.read_ytd(archive / "data" / "spaces-metadata.js")
+            self.assertEqual(len(data), 2)
+
+    def test_missing_file_is_an_error(self):
+        with tempfile.TemporaryDirectory() as t:
+            with self.assertRaises(spaces_archive.ArchiveError):
+                spaces_archive.read_ytd(Path(t) / "nope.js")
+
+
+class BuildTest(unittest.TestCase):
+    def run_build(self, audio, names=None):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        root = Path(t.name)
+        archive = make_archive(root, audio)
+        names_csv = None
+        if names is not None:
+            names_csv = root / "names.csv"
+            names_csv.write_text("user_id,username\n" + "".join(f"{k},{v}\n" for k, v in names.items()))
+        out = root / "library"
+        index = spaces_archive.build(archive, out, names_csv)
+        return index, out
+
+    def test_spaces_sorted_oldest_first_with_counts(self):
+        index, out = self.run_build(["1SpaceB.m4a"])
+        self.assertEqual([s["id"] for s in index["spaces"]], ["1SpaceA", "1SpaceB"])
+        self.assertEqual(index["counts"], {"spaces": 2, "with_audio": 1, "unmatched_audio": 0})
+        self.assertTrue((out / "index.json").is_file())
+        self.assertIn("Spaces: 2. With audio in the archive: 1. Without: 1.", (out / "index.md").read_text())
+
+    def test_speakers_deduplicated_and_owner_named(self):
+        index, _ = self.run_build([])
+        b = index["spaces"][1]
+        self.assertEqual([sp["user_id"] for sp in b["speakers"]], ["100", "300"])
+        self.assertEqual(b["speakers"][0]["username"], "test_host")
+        self.assertIsNone(b["speakers"][1]["username"])
+        self.assertEqual(b["total_participated"], 42)
+        self.assertEqual(index["spaces"][0]["speakers"][0]["user_id"], "100")
+
+    def test_names_csv_fills_other_speakers(self):
+        index, _ = self.run_build([], names={"300": "@guest_one"})
+        self.assertEqual(index["spaces"][1]["speakers"][1]["username"], "guest_one")
+
+    def test_unmatched_audio_is_reported_not_dropped(self):
+        index, out = self.run_build(["1SpaceA.mp3", "mystery.mp3", "notes.txt"])
+        self.assertEqual(index["spaces"][0]["audio_files"], ["data/spaces_media/1SpaceA.mp3"])
+        self.assertEqual(index["unmatched_audio"], ["data/spaces_media/mystery.mp3"])
+        self.assertIn("mystery.mp3", (out / "index.md").read_text())
+
+    def test_refuses_output_inside_the_public_repo(self):
+        with tempfile.TemporaryDirectory() as t:
+            archive = make_archive(Path(t), [])
+            inside = spaces_archive.REPO_ROOT / "content" / f"spaces-library-test-{uuid.uuid4().hex}"
+            with self.assertRaises(spaces_archive.ArchiveError):
+                spaces_archive.build(archive, inside)
+            self.assertFalse(inside.exists())
+
+    def test_main_returns_1_on_missing_archive(self):
+        with tempfile.TemporaryDirectory() as t:
+            code = spaces_archive.main(["--archive", str(Path(t) / "none"), "--out", str(Path(t) / "lib")])
+            self.assertEqual(code, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
