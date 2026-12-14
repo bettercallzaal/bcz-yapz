@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -115,18 +116,26 @@ def parse_speaker(raw: object) -> Speaker | None:
     )
 
 
-def parse_spaces(entries: list) -> list[Space]:
+def parse_spaces(entries: list, skipped: dict[str, int] | None = None) -> list[Space]:
+    """Parse Space entries. Rows it cannot use are counted in `skipped`, never dropped silently."""
+    if skipped is None:
+        skipped = {}
+    skipped.setdefault("spaces_without_id", 0)
+    skipped.setdefault("malformed_speakers", 0)
     spaces: dict[str, Space] = {}
     for entry in entries:
         d = unwrap(entry)
         sid = _str(d.get("id"))
         if sid is None:
+            skipped["spaces_without_id"] += 1
             continue
         speakers: list[Speaker] = []
         seen: set[str] = set()
         for raw in d.get("speakers") or []:
             sp = parse_speaker(raw)
-            if sp and sp.user_id not in seen:
+            if sp is None:
+                skipped["malformed_speakers"] += 1
+            elif sp.user_id not in seen:
                 seen.add(sp.user_id)
                 speakers.append(sp)
         spaces[sid] = Space(
@@ -152,17 +161,23 @@ def read_owner(archive: Path) -> tuple[str | None, str | None]:
     return None, None
 
 
-def read_names(path: Path | None) -> dict[str, str]:
+def read_names(path: Path | None) -> tuple[dict[str, str], int]:
+    """Read user_id,username rows. Returns the map and how many rows were skipped."""
     if path is None:
-        return {}
+        return {}, 0
+    if not path.is_file():
+        raise ArchiveError(f"--names {path} does not exist")
     names: dict[str, str] = {}
+    skipped = 0
     with path.open(newline="", encoding="utf-8-sig") as fh:
         for row in csv.DictReader(fh):
             uid = (row.get("user_id") or "").strip()
             name = (row.get("username") or "").strip().lstrip("@")
             if uid and name:
                 names[uid] = name
-    return names
+            else:
+                skipped += 1
+    return names, skipped
 
 
 def attach_audio(spaces: list[Space], archive: Path) -> list[str]:
@@ -192,7 +207,72 @@ def is_inside(child: Path, parent: Path) -> bool:
         return False
 
 
-def render_md(spaces: list[Space], owner: str | None, unmatched: list[str]) -> str:
+def is_link(path: Path) -> bool:
+    """True for a symlink, a Windows junction, or any path that resolves somewhere else."""
+    if os.path.islink(path):
+        return True
+    is_junction = getattr(os.path, "isjunction", None)  # Python 3.12+
+    if is_junction is not None and is_junction(path):
+        return True
+    if os.path.lexists(path):
+        return os.path.normcase(os.path.realpath(path)) != os.path.normcase(os.path.abspath(path))
+    return False
+
+
+def check_target(target: Path) -> None:
+    """Refuse a write that is a link or that would land inside the public repo."""
+    if is_link(target):
+        raise ArchiveError(f"{target} is a link or junction; refusing to write through it")
+    if is_inside(target, REPO_ROOT):
+        raise ArchiveError(f"{target} resolves inside this public repo; refusing to write it")
+
+
+def write_pair(out: Path, files: dict[str, str]) -> None:
+    """Write every file to a temp name first, then rename, so no half pair is left behind."""
+    targets = {name: out / name for name in files}
+    for target in targets.values():
+        check_target(target)
+    pid = os.getpid()
+    temps: dict[str, Path] = {}
+    backups: dict[str, Path] = {}
+    placed: list[str] = []
+    try:
+        for name, text in files.items():
+            tmp = out / f".{name}.tmp-{pid}"
+            check_target(tmp)
+            tmp.write_text(text, encoding="utf-8")
+            temps[name] = tmp
+        for name, target in targets.items():
+            if os.path.lexists(target):
+                bak = out / f".{name}.bak-{pid}"
+                os.replace(target, bak)
+                backups[name] = bak
+        for name, tmp in temps.items():
+            check_target(targets[name])
+            os.replace(tmp, targets[name])
+            placed.append(name)
+    except BaseException:
+        # Roll back: drop what this run placed and put the old files back.
+        for name in placed:
+            if os.path.lexists(targets[name]):
+                targets[name].unlink()
+        for name, bak in backups.items():
+            os.replace(bak, targets[name])
+        backups.clear()
+        raise
+    finally:
+        for path in list(temps.values()) + list(backups.values()):
+            if os.path.lexists(path):
+                path.unlink()
+
+
+def render_md(
+    spaces: list[Space],
+    owner: str | None,
+    unmatched: list[str],
+    skipped: dict[str, int] | None = None,
+    warnings: list[str] | None = None,
+) -> str:
     with_audio = sum(1 for s in spaces if s.audio_files)
     lines = [
         "# X Spaces library (private)",
@@ -210,6 +290,10 @@ def render_md(spaces: list[Space], owner: str | None, unmatched: list[str]) -> s
         lines.append(f"| {(s.created_at or '-')[:10]} | {s.id} | {hosts} | {who} | {audio} |")
     if unmatched:
         lines += ["", "Audio files that matched no Space:", ""] + [f"- {u}" for u in unmatched]
+    if skipped and any(skipped.values()):
+        lines += ["", "Skipped while reading:", ""] + [f"- {k}: {v}" for k, v in skipped.items() if v]
+    if warnings:
+        lines += ["", "Warnings:", ""] + [f"- {w}" for w in warnings]
     return "\n".join(lines) + "\n"
 
 
@@ -219,9 +303,15 @@ def build(archive: Path, out: Path, names_csv: Path | None = None) -> dict:
             f"--out {out} is inside this repo, which is public. Speaker data is private: "
             "write the library somewhere outside the repo."
         )
-    spaces = parse_spaces(read_ytd(archive / "data" / "spaces-metadata.js"))
+    skipped: dict[str, int] = {}
+    warnings: list[str] = []
+    spaces = parse_spaces(read_ytd(archive / "data" / "spaces-metadata.js"), skipped)
+    if not (archive / "data" / "account.js").is_file():
+        warnings.append("data/account.js is missing: the owner's @username is unknown")
+    if not (archive / "data" / "spaces_media").is_dir():
+        warnings.append("data/spaces_media is missing: no audio files were matched")
     owner_id, owner_name = read_owner(archive)
-    names = read_names(names_csv)
+    names, skipped["names_rows"] = read_names(names_csv)
     if owner_id and owner_name:
         names.setdefault(owner_id, owner_name)
     for s in spaces:
@@ -237,10 +327,19 @@ def build(archive: Path, out: Path, names_csv: Path | None = None) -> dict:
         },
         "spaces": [asdict(s) for s in spaces],
         "unmatched_audio": unmatched,
+        "skipped": skipped,
+        "warnings": warnings,
     }
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
-    (out / "index.md").write_text(render_md(spaces, owner_name, unmatched), encoding="utf-8")
+    if is_inside(out, REPO_ROOT):  # re-check after mkdir, in case a link appeared on the way
+        raise ArchiveError(f"--out {out} resolves inside this public repo")
+    write_pair(
+        out,
+        {
+            "index.json": json.dumps(index, indent=2) + "\n",
+            "index.md": render_md(spaces, owner_name, unmatched, skipped, warnings),
+        },
+    )
     return index
 
 
@@ -256,6 +355,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"spaces-archive: {exc}", file=sys.stderr)
         return 1
     c = index["counts"]
+    for w in index["warnings"]:
+        print(f"spaces-archive: warning: {w}", file=sys.stderr)
+    for k, v in index["skipped"].items():
+        if v:
+            print(f"spaces-archive: skipped {v} ({k})", file=sys.stderr)
     print(f"spaces {c['spaces']}, with audio {c['with_audio']}, unmatched audio files {c['unmatched_audio']}")
     print(f"wrote {args.out / 'index.json'} and index.md")
     return 0

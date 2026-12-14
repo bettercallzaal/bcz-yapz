@@ -5,11 +5,13 @@ All data here is made up. No real Space, user id or username appears.
 
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 import unittest
 import uuid
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("spaces_archive", HERE / "spaces-archive.py")
@@ -125,6 +127,91 @@ class BuildTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             code = spaces_archive.main(["--archive", str(Path(t) / "none"), "--out", str(Path(t) / "lib")])
             self.assertEqual(code, 1)
+
+
+def make_link(target: Path, link: Path) -> None:
+    """A symlink on macOS and Linux, a junction on Windows (no admin right needed)."""
+    if os.name == "nt":
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        os.symlink(target, link)
+
+
+class SafetyTest(unittest.TestCase):
+    def test_refuses_index_file_that_is_a_link(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            archive = make_archive(root, [])
+            out = root / "library"
+            out.mkdir()
+            elsewhere = root / "elsewhere"
+            elsewhere.mkdir()
+            make_link(elsewhere, out / "index.json")
+            with self.assertRaises(spaces_archive.ArchiveError):
+                spaces_archive.build(archive, out)
+            self.assertEqual(list(elsewhere.iterdir()), [])
+            self.assertFalse((out / "index.md").exists())
+
+    def test_refuses_target_file_that_resolves_inside_the_repo(self):
+        target = spaces_archive.REPO_ROOT / "content" / "index.json"
+        with self.assertRaises(spaces_archive.ArchiveError):
+            spaces_archive.check_target(target)
+
+    def test_no_half_pair_when_the_second_rename_fails(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            archive = make_archive(root, [])
+            out = root / "library"
+            spaces_archive.build(archive, out)
+            old_json = (out / "index.json").read_text()
+            old_md = (out / "index.md").read_text()
+            real_replace = os.replace
+
+            def flaky(src, dst):
+                if str(src).endswith(f".index.md.tmp-{os.getpid()}"):
+                    raise OSError("disk full")
+                return real_replace(src, dst)
+
+            SPACES.append({"spaceMetadata": {"id": "1SpaceC", "createdAt": "2026-03-03T00:00:00.000Z"}})
+            self.addCleanup(SPACES.pop)
+            archive2 = make_archive(root / "second", [])
+            with mock.patch.object(spaces_archive.os, "replace", flaky):
+                with self.assertRaises(OSError):
+                    spaces_archive.build(archive2, out)
+            self.assertEqual((out / "index.json").read_text(), old_json)
+            self.assertEqual((out / "index.md").read_text(), old_md)
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["index.json", "index.md"])
+
+
+class SkippedAndWarningsTest(unittest.TestCase):
+    def test_skipped_rows_are_counted(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            SPACES.append({"spaceMetadata": {"createdAt": "2026-03-03T00:00:00.000Z"}})
+            SPACES.append({"spaceMetadata": {"id": "1SpaceD", "speakers": [{"start": "x"}]}})
+            self.addCleanup(SPACES.pop)
+            self.addCleanup(SPACES.pop)
+            archive = make_archive(root, [])
+            names_csv = root / "names.csv"
+            names_csv.write_text("user_id,username\n300,guest_one\n400\n")
+            index = spaces_archive.build(archive, root / "library", names_csv)
+            self.assertEqual(
+                index["skipped"], {"spaces_without_id": 1, "malformed_speakers": 1, "names_rows": 1}
+            )
+            self.assertIn("spaces_without_id: 1", (root / "library" / "index.md").read_text())
+
+    def test_warns_when_account_and_media_are_missing(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            archive = make_archive(root, [])
+            (archive / "data" / "account.js").unlink()
+            (archive / "data" / "spaces_media").rmdir()
+            index = spaces_archive.build(archive, root / "library")
+            self.assertEqual(len(index["warnings"]), 2)
+            self.assertIn("account.js", index["warnings"][0])
+            self.assertIn("spaces_media", index["warnings"][1])
 
 
 if __name__ == "__main__":
