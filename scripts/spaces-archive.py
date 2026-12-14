@@ -305,7 +305,13 @@ def build(archive: Path, out: Path, names_csv: Path | None = None) -> dict:
         )
     skipped: dict[str, int] = {}
     warnings: list[str] = []
-    spaces = parse_spaces(read_ytd(archive / "data" / "spaces-metadata.js"), skipped)
+    entries = read_ytd(archive / "data" / "spaces-metadata.js")
+    spaces = parse_spaces(entries, skipped)
+    if entries and not spaces:
+        raise ArchiveError(
+            f"spaces-metadata.js has {len(entries)} entries but none has a Space id; "
+            "the archive format may have changed. Nothing was written."
+        )
     if not (archive / "data" / "account.js").is_file():
         warnings.append("data/account.js is missing: the owner's @username is unknown")
     if not (archive / "data" / "spaces_media").is_dir():

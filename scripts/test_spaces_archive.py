@@ -213,6 +213,31 @@ class SkippedAndWarningsTest(unittest.TestCase):
             self.assertIn("account.js", index["warnings"][0])
             self.assertIn("spaces_media", index["warnings"][1])
 
+    def test_all_entries_skipped_is_an_error_not_an_empty_index(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            data = root / "archive" / "data"
+            data.mkdir(parents=True)
+            renamed = [{"spaceMetadata": {"spaceId": "1SpaceA"}}, {"spaceMetadata": {"spaceId": "1SpaceB"}}]
+            (data / "spaces-metadata.js").write_text(
+                "window.YTD.spaces_metadata.part0 = " + json.dumps(renamed), encoding="utf-8"
+            )
+            out = root / "library"
+            with self.assertRaises(spaces_archive.ArchiveError):
+                spaces_archive.build(root / "archive", out)
+            self.assertFalse((out / "index.json").exists())
+
+    def test_missing_names_file_is_a_clear_error(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            archive = make_archive(root, [])
+            with self.assertRaises(spaces_archive.ArchiveError):
+                spaces_archive.build(archive, root / "library", root / "no-such-names.csv")
+            code = spaces_archive.main(
+                ["--archive", str(archive), "--out", str(root / "lib2"), "--names", str(root / "nope.csv")]
+            )
+            self.assertEqual(code, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
