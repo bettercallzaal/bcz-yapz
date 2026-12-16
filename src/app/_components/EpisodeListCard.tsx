@@ -1,16 +1,19 @@
 'use client'
 
+import { topicLabel } from '@/lib/topic-label'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Episode } from '@/lib/types'
 import type { Chapter } from '@/lib/chapters'
 
 interface EpisodeListCardProps {
+  hideSummary?: boolean
   episode: Episode
   chapters: Chapter[] | null
 }
 
 export function EpisodeListCard({
+  hideSummary,
   episode,
   chapters,
 }: EpisodeListCardProps) {
@@ -49,7 +52,7 @@ export function EpisodeListCard({
                 ) : null}
               </>
             ) : (
-              <div className="flex h-full items-center justify-center px-3 text-center text-[10px] uppercase tracking-wider text-white/40">
+              <div className="flex h-full items-center justify-center px-3 text-center text-[10px] uppercase tracking-wider text-white/65">
                 {hasYoutube ? 'No thumbnail' : 'Recorded - not yet posted'}
               </div>
             )}
@@ -77,7 +80,7 @@ export function EpisodeListCard({
               {!hasYoutube ? (
                 <>
                   <span>·</span>
-                  <span className="text-white/40">unposted</span>
+                  <span className="text-white/65">unposted</span>
                 </>
               ) : null}
             </div>
@@ -89,7 +92,7 @@ export function EpisodeListCard({
                 {frontmatter.guest_org}
               </p>
             ) : null}
-            {frontmatter.summary ? (
+            {!hideSummary && frontmatter.summary ? (
               <p className="mt-2 line-clamp-2 text-sm text-white/70">
                 {frontmatter.summary}
               </p>
@@ -101,7 +104,7 @@ export function EpisodeListCard({
                     key={topic}
                     className="rounded-full border border-white/10 px-2 py-0.5 text-white/55"
                   >
-                    {topic.replace(/-/g, ' ')}
+                    {topicLabel(topic)}
                   </li>
                 ))}
               </ul>

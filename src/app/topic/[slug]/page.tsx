@@ -1,3 +1,4 @@
+import { topicLabel } from '@/lib/topic-label'
 import type { Metadata } from 'next'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
 import { notFound } from 'next/navigation'
@@ -25,7 +26,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const label = slug.replace(/-/g, ' ')
+  const label = topicLabel(slug)
   const title = `${label} on BCZ YapZ`
   const description = `Every BCZ YapZ episode tagged ${label}.`
   return {
@@ -49,8 +50,10 @@ export default async function TopicPage({ params }: PageProps) {
     ep.frontmatter.topics.includes(slug)
   )
   if (matching.length === 0) notFound()
+  const nearby = [...new Set(matching.flatMap((ep) => ep.frontmatter.topics))]
+    .filter((topic) => topic !== slug).slice(0, 6)
 
-  const label = slug.replace(/-/g, ' ')
+  const label = topicLabel(slug)
 
   return (
     <main className="min-h-screen bg-[#0a1628] text-white">
@@ -101,7 +104,7 @@ export default async function TopicPage({ params }: PageProps) {
                           className="object-cover transition group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xs text-white/30">
+                        <div className="flex h-full w-full items-center justify-center text-xs text-white/65">
                           unposted
                         </div>
                       )}
@@ -121,7 +124,7 @@ export default async function TopicPage({ params }: PageProps) {
                         ) : null}
                       </div>
                       {ep.displayDate ? (
-                        <div className="mt-1 text-xs text-white/40">
+                        <div className="mt-1 text-xs text-white/65">
                           {ep.displayDate}
                         </div>
                       ) : null}
@@ -131,6 +134,14 @@ export default async function TopicPage({ params }: PageProps) {
               )
             })}
           </ul>
+          <h2 className="mt-10 text-xl font-semibold">Keep exploring</h2>
+          <div className="mt-3 flex flex-wrap gap-4 text-gold underline">
+            {nearby.map((topic) => (
+              <Link key={topic} href={`/topic/${topic}`}>{topicLabel(topic)}</Link>
+            ))}
+            <Link href="/topics">All topics</Link>
+            <Link href="/guests">All guests</Link>
+          </div>
         </div>
       </section>
     </main>

@@ -48,7 +48,7 @@ export function FeaturedEpisode({ episode }: FeaturedEpisodeProps) {
                   ) : null}
                 </>
               ) : (
-                <div className="flex h-full items-center justify-center text-xs text-white/40">
+                <div className="flex h-full items-center justify-center text-xs text-white/65">
                   Recorded - not yet posted
                 </div>
               )}
@@ -70,7 +70,7 @@ export function FeaturedEpisode({ episode }: FeaturedEpisodeProps) {
                 {!hasYoutube ? (
                   <>
                     <span>·</span>
-                    <span className="text-white/45">unposted</span>
+                    <span className="text-white/65">unposted</span>
                   </>
                 ) : null}
               </div>

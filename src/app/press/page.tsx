@@ -55,8 +55,8 @@ export default function PressPage() {
           <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-5">
             <div className="font-mono text-sm text-white/90">BCZ YapZ</div>
             <div className="mt-2 text-xs text-white/55">
-              Always capitalized as "BCZ YapZ" - never "BCZ Yaps" or "bcz
-              yapz". One word, capital B-C-Z, capital Y, capital Z at the end.
+              Write BCZ YapZ as two words, with capital letters BCZ, Y and Z.
+              See the <Link href="/guests" className="text-gold underline">guest directory</Link> for past appearances.
             </div>
           </div>
 
@@ -134,7 +134,7 @@ export default function PressPage() {
                   <div className="font-mono text-xs text-white/65">
                     {c.hex}
                   </div>
-                  <div className="mt-1 text-xs text-white/45">{c.desc}</div>
+                  <div className="mt-1 text-xs text-white/65">{c.desc}</div>
                 </div>
               </div>
             ))}
@@ -171,7 +171,7 @@ export default function PressPage() {
             >
               <div className="font-semibold text-white">RSS feed</div>
               <div className="mt-1 text-xs text-white/55">
-                Apple/Spotify-ready podcast RSS
+                Episode links only. Audio and Apple Podcasts or Spotify listings are pending.
               </div>
               <div className="mt-2 text-xs text-[#f5a623]">Open</div>
             </a>

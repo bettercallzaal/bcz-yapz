@@ -16,14 +16,14 @@ export default function NotFound() {
         404
       </h1>
       <p className="mt-3 max-w-md text-base text-white/70 sm:text-lg">
-        That episode wandered off. The archive lives at the index.
+        We couldn&apos;t find that page. Try the episode archive or search available transcripts.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
         <Link
-          href="/"
+          href="/#search"
           className="inline-flex items-center gap-2 rounded-md bg-[#f5a623] px-4 py-2 text-sm font-semibold text-[#0a1628] transition hover:brightness-110"
         >
-          All episodes
+          Search the archive
         </Link>
         <Link
           href="/live"

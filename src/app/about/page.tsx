@@ -58,10 +58,9 @@ export default async function AboutPage() {
               experiments, Maine community infrastructure, and more.
             </p>
             <p>
-              Episodes run 25-35 minutes and drop on YouTube, Twitch, and
-              (soon) Apple Podcasts + Spotify. Full transcripts are archived
-              here so the entire catalog stays searchable - click any timestamp
-              on an episode page to jump to that point in the conversation.
+              Watch replays on YouTube or browse the <Link href="/guests" className="text-gold underline">guest directory</Link>.
+              When a transcript is available, search it and select a timestamp to jump to the video.
+              The RSS feed links to episodes. Audio files and listings on Apple Podcasts and Spotify are pending.
             </p>
             <p>
               The show lives inside <Link href="https://thezao.com" target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">The ZAO</Link> ecosystem - a 188+ member Farcaster-native community building open social, music, governance, and AI infrastructure. If a guest belongs anywhere in that orbit, they belong on this show.
@@ -118,7 +117,7 @@ export default async function AboutPage() {
                 Browse the archive
               </div>
               <div className="mt-1 text-xs text-white/60">
-                Every episode with searchable transcripts
+                Episodes and available transcripts
               </div>
             </Link>
             <Link
@@ -153,14 +152,14 @@ export default async function AboutPage() {
                 Podcast RSS
               </div>
               <div className="mt-1 text-xs text-white/60">
-                For Apple / Spotify / Overcast / Pocket Casts
+                Episode links without audio downloads
               </div>
             </Link>
           </div>
 
           <h2 className="mt-14 text-2xl font-bold sm:text-3xl">Want to be on?</h2>
           <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
-            DM Zaal on Farcaster (<Link href={BCZ_YAPZ_PAGE.hostFarcaster} target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@zaal</Link>) or X (<Link href="https://x.com/bettercallzaal" target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@bettercallzaal</Link>). If you're building something he should know about, the door is open.
+            DM Zaal on Farcaster (<Link href={BCZ_YAPZ_PAGE.hostFarcaster} target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@zaal</Link>) or X (<Link href="https://x.com/bettercallzaal" target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@bettercallzaal</Link>). If you&apos;re building something he should know about, the door is open.
           </p>
         </div>
       </section>

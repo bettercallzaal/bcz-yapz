@@ -8,7 +8,8 @@ export function EarnedMediaList() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-0">
       <p className="text-sm text-white/60">
-        Zaal as the guest on other shows. {items.length} so far.
+        Zaal as the guest on other shows. {items.length} so far.{' '}
+        <Link href="/media" className="text-gold underline">Full media directory</Link>
       </p>
       <ul className="mt-5 space-y-3">
         {items.map((a) => (

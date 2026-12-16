@@ -1,3 +1,4 @@
+import { topicLabel } from '@/lib/topic-label'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -56,6 +57,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
+    alternates: { canonical: `/ep/${slug}` },
     openGraph: {
       title,
       description,
@@ -80,6 +82,8 @@ export default async function EpisodePage({ params }: PageProps) {
 
   const fm = ep.frontmatter
   const epNum = fm.episode
+  const previous = epNum && episodes.find((item) => item.frontmatter.episode === epNum - 1)
+  const next = epNum && episodes.find((item) => item.frontmatter.episode === epNum + 1)
   const chapters = fm.chapters
   const transcript = parseTranscript(slug)
   const related = relatedEpisodes(ep, episodes, 3)
@@ -112,11 +116,10 @@ export default async function EpisodePage({ params }: PageProps) {
     },
   }
 
-  if (youtubeUrl) {
+  if (youtubeId) {
     episodeLd.associatedMedia = {
       '@type': 'MediaObject',
-      contentUrl: youtubeUrl,
-      embedUrl: youtubeId ? `https://www.youtube.com/embed/${youtubeId}` : undefined,
+      embedUrl: `https://www.youtube.com/embed/${youtubeId}`,
     }
   }
 
@@ -145,6 +148,10 @@ export default async function EpisodePage({ params }: PageProps) {
           {fm.summary ? (
             <p className="mt-3 text-sm text-white/80 sm:text-base">{fm.summary}</p>
           ) : null}
+          <nav aria-label="Episode navigation" className="mt-4 flex flex-wrap gap-5 text-sm text-gold underline">
+            {previous && <Link href={`/ep/${previous.slug}`}>Previous episode #{previous.frontmatter.episode}</Link>}
+            {next && <Link href={`/ep/${next.slug}`}>Next episode #{next.frontmatter.episode}</Link>}
+          </nav>
           <div className="mt-5">
             <ShareButtons
               url={episodeUrl}
@@ -200,7 +207,7 @@ export default async function EpisodePage({ params }: PageProps) {
         <section className="bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <h2 className="text-lg font-semibold">Chapters</h2>
-            <p className="mt-1 text-xs text-white/50">
+            <p className="mt-1 text-xs text-white/65">
               Click any chapter to jump to that point in the player.
             </p>
             <ol className="mt-3 space-y-1 font-mono text-sm">
@@ -240,7 +247,7 @@ export default async function EpisodePage({ params }: PageProps) {
                     href={`/topic/${topic}`}
                     className="inline-block rounded-full border border-white/10 px-2 py-0.5 text-white/60 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
                   >
-                    {topic.replace(/-/g, ' ')}
+                    {topicLabel(topic)}
                   </Link>
                 </li>
               ))}
@@ -253,7 +260,7 @@ export default async function EpisodePage({ params }: PageProps) {
         <section className="bg-[#0a1628] px-4 py-8 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl">
             <h2 className="text-lg font-semibold">Transcript</h2>
-            <p className="mt-1 text-xs text-white/50">
+            <p className="mt-1 text-xs text-white/65">
               {fm.transcript_source === 'youtube-auto-en' && 'Automatic captions from YouTube. '}
               Click any timestamp to jump to that point in the YouTube video.
             </p>
@@ -267,7 +274,7 @@ export default async function EpisodePage({ params }: PageProps) {
                       className="mr-2 inline-block font-mono text-xs text-[#f5a623] hover:underline"
                     />
                   ) : (
-                    <span className="mr-2 inline-block font-mono text-xs text-white/50">
+                    <span className="mr-2 inline-block font-mono text-xs text-white/65">
                       [{formatTimestamp(para.startSec)}]
                     </span>
                   )}
@@ -277,12 +284,14 @@ export default async function EpisodePage({ params }: PageProps) {
             </div>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <p className="mx-auto max-w-3xl px-4 py-8 text-white/80">Transcript pending. Watch the replay above.</p>
+      )}
 
       {related.length > 0 ? (
         <section className="border-t border-white/10 bg-[#0a1628] px-4 py-8 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl">
-            <h2 className="text-lg font-semibold">Related episodes</h2>
+            <h2 className="text-lg font-semibold">More episodes</h2>
             <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
               {related.map((relEp) => {
                 const relNum = relEp.frontmatter.episode ?? ''

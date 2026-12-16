@@ -28,5 +28,7 @@ export function relatedEpisodes(
     .filter((c) => c.score > 0)
     .sort((a, b) => b.score - a.score)
 
+  // Pool order is newest first. Keep the fallback distinct from topic matches.
+  if (!candidates.length) return pool.filter((ep) => ep.slug !== current.slug).slice(0, limit)
   return candidates.slice(0, limit).map((c) => c.ep)
 }

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/next'
@@ -55,7 +56,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        {children}
+        <a href="#content" className="sr-only focus:not-sr-only focus:block focus:p-3">Skip to content</a>
+        <nav aria-label="Primary" className="border-b border-white/15 px-4 text-sm">
+          <div className="mx-auto grid max-w-5xl grid-cols-4 items-center gap-x-2 py-2 sm:flex sm:gap-x-5">
+            <Link href="/" className="col-span-2 mr-auto py-2 font-bold text-gold">BCZ YapZ</Link>
+            {[
+              ['Live', '/live'], ['Search', '/#search'], ['Episodes', '/#archive'],
+              ['Guests', '/guests'], ['Topics', '/topics'], ['Podcast', '/subscribe'],
+            ].map(([label, href]) => href.startsWith('/#') ? (
+              // Native jumps also reset the archive tab before focusing a hidden target.
+              <a key={href} href={href} className="py-2 hover:text-gold hover:underline">{label}</a>
+            ) : (
+              <Link key={href} href={href} className="py-2 hover:text-gold hover:underline">{label}</Link>
+            ))}
+          </div>
+        </nav>
+        <div id="content" tabIndex={-1}>{children}</div>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(podcastSeriesLd) }}

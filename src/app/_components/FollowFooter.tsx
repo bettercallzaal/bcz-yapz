@@ -51,7 +51,7 @@ export function FollowFooter() {
           </h3>
           <ul className="mt-4 space-y-2 text-sm text-white/75">
             <li>
-              <span className="text-white/45">Farcaster: </span>
+              <span className="text-white/65">Farcaster: </span>
               <Link
                 href={follow.farcaster.url}
                 target="_blank"
@@ -62,7 +62,7 @@ export function FollowFooter() {
               </Link>
             </li>
             <li>
-              <span className="text-white/45">X: </span>
+              <span className="text-white/65">X: </span>
               <Link
                 href={follow.x.url}
                 target="_blank"
@@ -102,7 +102,7 @@ export function FollowFooter() {
         </div>
       </div>
 
-      <div className="mx-auto mt-12 max-w-3xl border-t border-white/5 pt-6 text-xs text-white/45">
+      <div className="mx-auto mt-12 max-w-3xl border-t border-white/5 pt-6 text-xs text-white/65">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span>BCZ YapZ - long-form interview show, hosted by Zaal. The ZAO presents.</span>
           <Link href="/about" className="hover:text-[#f5a623]">

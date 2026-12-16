@@ -8,6 +8,8 @@ import { StatsBar } from './_components/StatsBar'
 import { getAllEpisodes } from '@/lib/episodes'
 import type { Chapter } from '@/lib/chapters'
 
+export const metadata = { alternates: { canonical: '/' } }
+
 export const revalidate = 3600
 
 export default async function BczYapzPage() {
@@ -29,7 +31,13 @@ export default async function BczYapzPage() {
       {/* Every episode, featured one included, so the count and search cover all of them. */}
       <ArchiveTabs
         panels={{
-          yapz: <EpisodeList episodes={episodes} chaptersBySlug={chaptersBySlug} />,
+          yapz: (
+            <EpisodeList
+              episodes={episodes}
+              chaptersBySlug={chaptersBySlug}
+              featuredSlug={latest?.slug}
+            />
+          ),
           'earned-media': <EarnedMediaList />,
         }}
       />

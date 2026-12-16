@@ -1,6 +1,7 @@
 import { getAllEpisodes } from '@/lib/episodes'
 import { parseTranscript } from '@/lib/transcript'
 
+// Keep the flat format available to cached clients. New clients use /search-index-v2.json.
 export const revalidate = 3600
 
 interface SearchDoc {

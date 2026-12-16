@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { fetchSearchDocs, type SearchDoc } from '@/lib/search'
+import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import FlexSearchModule from 'flexsearch'
 
@@ -16,20 +17,18 @@ interface FlexSearchDoc {
   ): Array<{ field: string; result: string[] }>
 }
 
-interface SearchDoc {
-  id: string
-  slug: string
-  ep: string
-  guest: string
-  guestOrg?: string
-  topics: string[]
-  startSec: number
-  anchor?: string
-  text: string
-}
-
-interface SearchIndex {
-  docs: SearchDoc[]
+async function loadIndex() {
+  const docs = await fetchSearchDocs()
+  const index = new FlexSearch.Document({
+    document: { id: 'id', index: ['text', 'guest', 'guestOrg', 'topics', 'ep'] },
+    tokenize: 'forward',
+  })
+  const byId = new Map<string, SearchDoc>()
+  for (const doc of docs) {
+    index.add(doc)
+    byId.set(doc.id, doc)
+  }
+  return { index, byId }
 }
 
 function formatTimestamp(sec: number): string {
@@ -49,117 +48,101 @@ function highlight(text: string, query: string): string {
     return text.length > 220 ? `${text.slice(0, 220)}...` : text
   }
   const start = Math.max(0, idx - 60)
-  const end = Math.min(text.length, idx + q.length + 140)
+  const end = Math.min(text.length, idx + Math.min(q.length + 140, 334))
   const prefix = start > 0 ? '...' : ''
   const suffix = end < text.length ? '...' : ''
   return prefix + text.slice(start, end) + suffix
 }
 
 export function SearchBox() {
+  const input = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<SearchDoc[]>([])
-  const [loading, setLoading] = useState(false)
+  const [data, setData] = useState<Awaited<ReturnType<typeof loadIndex>>>()
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [open, setOpen] = useState(false)
-  const indexRef = useRef<FlexSearchDoc | null>(null)
-  const docsRef = useRef<Map<string, SearchDoc>>(new Map())
-  const containerRef = useRef<HTMLDivElement | null>(null)
 
-  async function loadIndex() {
-    if (indexRef.current) return
-    setLoading(true)
+  async function prepare() {
+    if (status === 'loading' || status === 'ready') return
+    setStatus('loading')
     try {
-      const res = await fetch('/search-index.json')
-      const data: SearchIndex = await res.json()
-      const idx = new FlexSearch.Document({
-        document: {
-          id: 'id',
-          index: ['text', 'guest', 'guestOrg', 'topics', 'ep'],
-        },
-        tokenize: 'forward',
-      })
-      for (const doc of data.docs) {
-        idx.add(doc)
-        docsRef.current.set(doc.id, doc)
-      }
-      indexRef.current = idx
-    } finally {
-      setLoading(false)
+      setData(await loadIndex())
+      setStatus('ready')
+    } catch {
+      setStatus('error')
     }
   }
 
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults([])
-      return
-    }
-    if (!indexRef.current) return
-    const hits = indexRef.current.search(query, { limit: 8 })
-    const seen = new Set<string>()
-    const merged: SearchDoc[] = []
-    for (const fieldHits of hits) {
-      for (const id of fieldHits.result) {
-        if (seen.has(id)) continue
-        seen.add(id)
-        const doc = docsRef.current.get(id)
-        if (doc) merged.push(doc)
-        if (merged.length >= 12) break
-      }
-      if (merged.length >= 12) break
-    }
-    setResults(merged)
-  }, [query])
+  const results = useMemo(() => {
+    if (!data || !query.trim()) return []
+    const hits = data.index.search(query.trim(), { limit: 8 })
+    const ids = new Set(hits.flatMap((hit) => hit.result))
+    return [...ids].slice(0, 12).map((id) => data.byId.get(id)!)
+  }, [data, query])
 
-  useEffect(() => {
-    function onClick(e: MouseEvent) {
-      if (!containerRef.current) return
-      if (!containerRef.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
-  }, [])
+  const message = status === 'error' ? 'Transcripts could not load.'
+    : status === 'loading' ? 'Loading transcripts...'
+    : !query.trim() ? ''
+    : results.length ? `Showing ${results.length} transcript results.` : 'No matches.'
 
   return (
-    <div ref={containerRef} className="relative w-full">
-      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-white/45">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 20 20"
-          fill="none"
-          className="h-4 w-4"
-        >
-          <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.6" />
-          <path
-            d="M14 14l3 3"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
+    <div className="relative min-w-0"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          input.current?.focus()
+          setOpen(false)
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+      }}
+    >
+      <label htmlFor="search" className="mb-2 block text-sm font-semibold">
+        Search all available transcripts
+      </label>
       <input
+        ref={input}
+        id="search"
         type="search"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          setQuery(e.target.value)
+          setOpen(true)
+          if (status === 'idle') prepare()
+        }}
         onFocus={() => {
-          loadIndex()
+          if (status === 'idle') prepare()
           setOpen(true)
         }}
-        placeholder="Search every transcript..."
-        className="w-full rounded-lg border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder-white/40 transition focus:border-[#f5a623] focus:outline-none focus:ring-1 focus:ring-[#f5a623]/40"
-        aria-label="Search transcripts"
+        onClick={() => setOpen(true)}
+        placeholder="Find a word or phrase"
+        className="w-full rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/65"
       />
-      {open && query.trim().length > 0 ? (
-        <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-md border border-white/10 bg-[#0d1b2a] shadow-lg">
-          {loading ? (
-            <p className="px-3 py-2 text-xs text-white/60">Loading transcripts...</p>
-          ) : results.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-white/60">No matches.</p>
-          ) : (
+      <span className="sr-only" role="status">{open && message}</span>
+      {open && (query.trim() || status === 'error') ? (
+        <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-md border border-white/20 bg-[#0d1b2a] shadow-lg">
+          <p className="px-3 py-2 text-xs text-white/70">
+            {message}
+            {status === 'error' && (
+              <button
+                className="ml-2 text-gold underline"
+                type="button"
+                // Safari can blur the input without focusing the button before click.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  input.current?.focus()
+                  prepare()
+                }}
+              >
+                Retry
+              </button>
+            )}
+          </p>
+          {results.length > 0 && (
             <ul className="divide-y divide-white/5">
               {results.map((r) => (
                 <li key={r.id}>
                   <Link
-                    href={`/ep/${r.slug}#${r.anchor ?? `t-${r.startSec}`}`}
+                    href={`/ep/${r.id}`}
                     onClick={() => setOpen(false)}
                     className="block px-3 py-2 text-sm transition hover:bg-white/5"
                   >

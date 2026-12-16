@@ -30,7 +30,7 @@ function seekYouTube(sec: number, iframeId: string) {
     '*'
   )
 
-  iframe.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  iframe.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
   return true
 }
 

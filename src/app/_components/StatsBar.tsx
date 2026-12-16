@@ -13,7 +13,10 @@ export function StatsBar({ episodes }: StatsBarProps) {
   const totalHours = Math.floor(totalMinutes / 60)
   const topics = new Set<string>()
   for (const e of published) for (const t of e.frontmatter.topics) topics.add(t)
-  const guestCount = published.length
+  // The Fotocaster appearance credits two people in one guest field.
+  const guestCount = new Set(published.flatMap(({ frontmatter: fm }) =>
+    fm.episode === 20 ? fm.guest.split(' and ') : [fm.guest]
+  )).size
 
   const stats: Array<{ value: string; label: string }> = [
     { value: String(published.length), label: 'episodes' },
