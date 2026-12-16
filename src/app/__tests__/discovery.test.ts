@@ -4,7 +4,7 @@ import { relatedEpisodes } from '@/lib/related'
 import { parseTranscript } from '@/lib/transcript'
 import { topicLabel } from '@/lib/topic-label'
 import sitemap from '../sitemap'
-import { GET } from '../search-index.json/route'
+import { GET } from '../search-index-v2.json/route'
 import type { SearchEpisode } from '@/lib/search'
 
 describe('archive discovery', () => {

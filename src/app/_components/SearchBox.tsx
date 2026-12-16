@@ -1,7 +1,7 @@
 'use client'
 
-import type { SearchEpisode } from '@/lib/search'
-import { useMemo, useState } from 'react'
+import { fetchSearchDocs, type SearchDoc } from '@/lib/search'
+import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import FlexSearchModule from 'flexsearch'
 
@@ -17,26 +17,16 @@ interface FlexSearchDoc {
   ): Array<{ field: string; result: string[] }>
 }
 
-type SearchDoc = Omit<SearchEpisode, 'paragraphs'> & SearchEpisode['paragraphs'][number] & {
-  id: string
-}
-
 async function loadIndex() {
-  const res = await fetch('/search-index.json')
-  if (!res.ok) throw new Error('Search index unavailable')
-  const { docs }: { docs: SearchEpisode[] } = await res.json()
+  const docs = await fetchSearchDocs()
   const index = new FlexSearch.Document({
     document: { id: 'id', index: ['text', 'guest', 'guestOrg', 'topics', 'ep'] },
     tokenize: 'forward',
   })
   const byId = new Map<string, SearchDoc>()
-  for (const { paragraphs, ...episode } of docs) {
-    for (const paragraph of paragraphs) {
-      const id = `${episode.slug}#${paragraph.anchor}`
-      const doc = { id, ...episode, ...paragraph }
-      index.add(doc)
-      byId.set(id, doc)
-    }
+  for (const doc of docs) {
+    index.add(doc)
+    byId.set(doc.id, doc)
   }
   return { index, byId }
 }
@@ -65,6 +55,7 @@ function highlight(text: string, query: string): string {
 }
 
 export function SearchBox() {
+  const input = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [data, setData] = useState<Awaited<ReturnType<typeof loadIndex>>>()
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
@@ -97,7 +88,7 @@ export function SearchBox() {
     <div className="relative min-w-0"
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
-          document.getElementById('search')?.focus()
+          input.current?.focus()
           setOpen(false)
         }
       }}
@@ -109,6 +100,7 @@ export function SearchBox() {
         Search all available transcripts
       </label>
       <input
+        ref={input}
         id="search"
         type="search"
         value={query}
@@ -118,7 +110,7 @@ export function SearchBox() {
           if (status === 'idle') prepare()
         }}
         onFocus={() => {
-          prepare()
+          if (status === 'idle') prepare()
           setOpen(true)
         }}
         onClick={() => setOpen(true)}
@@ -131,7 +123,18 @@ export function SearchBox() {
           <p className="px-3 py-2 text-xs text-white/70">
             {message}
             {status === 'error' && (
-              <button className="ml-2 text-gold underline" type="button" onClick={prepare}>Retry</button>
+              <button
+                className="ml-2 text-gold underline"
+                type="button"
+                // Safari can blur the input without focusing the button before click.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  input.current?.focus()
+                  prepare()
+                }}
+              >
+                Retry
+              </button>
             )}
           </p>
           {results.length > 0 && (
