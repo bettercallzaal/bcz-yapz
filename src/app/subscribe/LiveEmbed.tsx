@@ -1,26 +1,24 @@
 'use client'
 
+import { useMemo } from 'react'
 import { useHostname } from '../_components/useHostname'
+import { Video } from '../live/Video'
+import { parents, watch } from '../live/twitch'
 
-const CHANNEL = 'bettercallzaal'
+const ignoreStatus = () => {}
 
 export function LiveEmbed() {
-  const parent = useHostname()
-
-  if (!parent) {
-    return <div className="aspect-video w-full rounded-2xl bg-black" />
-  }
-
+  const host = useHostname()
+  const hosts = useMemo(
+    () => (host ? parents(host, Array.from(location.ancestorOrigins ?? [])) : []),
+    [host]
+  )
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
-      <div className="relative aspect-video w-full">
-        <iframe
-          src={`https://player.twitch.tv/?channel=${CHANNEL}&parent=${parent}&muted=true`}
-          allowFullScreen
-          className="absolute inset-0 h-full w-full"
-          title="bettercallzaal on Twitch"
-        />
-      </div>
-    </div>
+    <>
+      <Video hosts={hosts} onStatus={ignoreStatus} />
+      <a href={watch} className="mt-3 inline-block text-sm text-gold underline">
+        Open on Twitch
+      </a>
+    </>
   )
 }
