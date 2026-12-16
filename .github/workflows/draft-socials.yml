@@ -38,12 +38,21 @@ jobs:
             [ "${#1}" -le 100 ] && [[ "$1" =~ $slug_re ]]
           }
           mkdir -p _socials_out
+          if [ -L content/transcripts ] || [ -L content ]; then
+            echo "::error::content/transcripts must be a real directory, not a symlink."
+            exit 1
+          fi
           if [ -n "$INPUT_SLUG" ]; then
             if ! valid_slug "$INPUT_SLUG"; then
               echo "::error::Invalid slug input. Use the transcript filename without .md: lowercase letters, digits and single hyphens, at most 100 characters."
               exit 1
             fi
-            if [ ! -f "content/transcripts/$INPUT_SLUG.md" ]; then
+            f="content/transcripts/$INPUT_SLUG.md"
+            if [ -L "$f" ]; then
+              echo "::error::Transcript content/transcripts/$INPUT_SLUG.md is a symlink; refusing to read it."
+              exit 1
+            fi
+            if [ ! -f "$f" ]; then
               echo "::error::No transcript content/transcripts/$INPUT_SLUG.md"
               exit 1
             fi
@@ -51,10 +60,20 @@ jobs:
           else
             slugs=""
             for f in content/transcripts/*.md; do
-              [ -e "$f" ] || continue
-              slug="$(basename "$f" .md)"
+              [ -e "$f" ] || [ -L "$f" ] || continue
+              # Parameter expansion, not basename in a command substitution, which
+              # strips trailing newlines and would let "ep<newline>.md" pass.
+              name="${f##*/}"
+              slug="${name%.md}"
               if ! valid_slug "$slug"; then
-                echo "::error::Transcript filename is not a valid episode slug: $f"
+                # %q prints a one-line escaped form, so a crafted filename cannot
+                # inject log lines or workflow commands.
+                echo "::error::Transcript filename is not a valid episode slug: $(printf '%q' "$name")"
+                exit 1
+              fi
+              # Name is validated; now refuse symlinks before reading anything.
+              if [ -L "$f" ] || [ ! -f "$f" ]; then
+                echo "::error::Transcript content/transcripts/$slug.md is not a regular file (symlinks are refused)."
                 exit 1
               fi
               if grep -q '^youtube_url:' "$f"; then
@@ -70,11 +89,12 @@ jobs:
           SLUGS: ${{ steps.find.outputs.slugs }}
         run: |
           set -uo pipefail
-          set -f  # no glob expansion when splitting the slug list
           failed=""
+          set -f  # no glob expansion while splitting the slug list
           for slug in $SLUGS; do
             python3 scripts/draft-socials.py --slug "$slug" || failed="$failed $slug"
           done
+          set +f  # globbing is needed again to collect the drafts below
           if [ -d content/socials ]; then
             mv content/socials/*.md _socials_out/ 2>/dev/null || true
           fi

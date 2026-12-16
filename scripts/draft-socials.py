@@ -62,22 +62,46 @@ def _inside(child: Path, parent: Path) -> bool:
     return True
 
 
-def transcript_path(slug: str, transcripts_dir: Path = TRANSCRIPTS_DIR) -> Path:
+def check_root(root: Path, repo: Path | None = None) -> Path:
+    """Refuse a content folder that is, or sits under, a symlink inside the
+    repo, or that resolves outside the repo. Returns root unchanged."""
+    repo = REPO if repo is None else repo
+    try:
+        rel = root.relative_to(repo)
+    except ValueError:
+        raise InputError(f"{root} is not inside the repo {repo}") from None
+    cur = repo
+    for part in rel.parts:
+        cur = cur / part
+        if cur.is_symlink():
+            raise InputError(f"{cur} is a symlink; content folders must be real directories")
+    if not _inside(root, repo):
+        raise InputError(f"{root} resolves outside the repo {repo}")
+    return root
+
+
+def _confined_file(root: Path, slug: str, repo: Path | None) -> Path:
+    validate_slug(slug)
+    check_root(root, repo)
+    path = root / f"{slug}.md"
+    if path.is_symlink():
+        raise InputError(f"{path} is a symlink; refusing to follow it")
+    if not _inside(path, root):
+        raise InputError(f"slug {slug!r} resolves outside {root}")
+    return path
+
+
+def transcript_path(slug: str, transcripts_dir: Path | None = None,
+                    repo: Path | None = None) -> Path:
     """Path of the transcript for a validated slug, confined to transcripts_dir."""
-    validate_slug(slug)
-    path = transcripts_dir / f"{slug}.md"
-    if not _inside(path, transcripts_dir):
-        raise InputError(f"slug {slug!r} resolves outside {transcripts_dir}")
-    return path
+    return _confined_file(TRANSCRIPTS_DIR if transcripts_dir is None else transcripts_dir,
+                          slug, repo)
 
 
-def socials_path(slug: str, socials_dir: Path = SOCIALS_DIR) -> Path:
+def socials_path(slug: str, socials_dir: Path | None = None,
+                 repo: Path | None = None) -> Path:
     """Path of the drafts file for a validated slug, confined to socials_dir."""
-    validate_slug(slug)
-    path = socials_dir / f"{slug}.md"
-    if not _inside(path, socials_dir):
-        raise InputError(f"slug {slug!r} resolves outside {socials_dir}")
-    return path
+    return _confined_file(SOCIALS_DIR if socials_dir is None else socials_dir, slug, repo)
 
 
 def _check_field(name: str, value: object) -> str:
@@ -199,13 +223,13 @@ def main() -> None:
     args = ap.parse_args()
 
     try:
-        path = transcript_path(args.slug, TRANSCRIPTS_DIR)
+        path = transcript_path(args.slug, TRANSCRIPTS_DIR, REPO)
         if not path.is_file():
             print(f"error: {path} not found", file=sys.stderr)
             sys.exit(1)
         fm = read_frontmatter(path)
         drafts = build_drafts(args.slug, fm)
-        out_path = socials_path(args.slug, SOCIALS_DIR)
+        out_path = socials_path(args.slug, SOCIALS_DIR, REPO)
     except InputError as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(2)
@@ -234,6 +258,11 @@ One-click compose:
 """
 
     SOCIALS_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        out_path = socials_path(args.slug, SOCIALS_DIR, REPO)  # recheck after mkdir
+    except InputError as e:
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(2)
     out_path.write_text(out, encoding="utf-8")
     print(f"wrote {out_path.relative_to(REPO)}")
     print()

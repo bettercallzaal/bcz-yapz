@@ -20,6 +20,45 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 WORKFLOW = REPO / ".github" / "workflows" / "draft-socials.yml"
 
+
+def _is_wsl_launcher(path: Path) -> bool:
+    p = str(path).lower().replace("/", "\\")
+    return "\\windows\\system32\\" in p or "\\windowsapps\\" in p
+
+
+def find_bash():
+    """A real POSIX bash, or None. On Windows a bare "bash" is often the WSL
+    launcher (System32 or WindowsApps), which cannot run these scripts, so look
+    for Git Bash next to git.exe first and never return the launcher."""
+    if os.name != "nt":
+        return shutil.which("bash")
+    candidates = []
+    git = shutil.which("git")
+    if git:
+        for up in list(Path(git).resolve().parents)[:3]:
+            candidates += [up / "bin" / "bash.exe", up / "usr" / "bin" / "bash.exe"]
+    found = shutil.which("bash")
+    if found:
+        candidates.append(Path(found))
+    for c in candidates:
+        if c.is_file() and not _is_wsl_launcher(c):
+            return str(c)
+    return None
+
+
+BASH = find_bash()
+NO_BASH = "no POSIX bash found (on Windows only the WSL launcher, which is not used)"
+
+
+def can_symlink(tmp: Path) -> bool:
+    probe = tmp / "_probe_link"
+    try:
+        probe.symlink_to(tmp)
+    except (OSError, NotImplementedError):
+        return False
+    probe.unlink()
+    return True
+
 _spec = importlib.util.spec_from_file_location("draft_socials", HERE / "draft-socials.py")
 ds = importlib.util.module_from_spec(_spec)
 sys.modules["draft_socials"] = ds
@@ -116,8 +155,8 @@ class PathConfinementTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
             tdir, sdir = root / "transcripts", root / "socials"
-            self.assertEqual(ds.transcript_path("ep-1", tdir), tdir / "ep-1.md")
-            self.assertEqual(ds.socials_path("ep-1", sdir), sdir / "ep-1.md")
+            self.assertEqual(ds.transcript_path("ep-1", tdir, root), tdir / "ep-1.md")
+            self.assertEqual(ds.socials_path("ep-1", sdir, root), sdir / "ep-1.md")
 
     def test_bad_slugs_never_become_paths(self):
         for name, slug in BAD_SLUGS.items():
@@ -139,7 +178,63 @@ class PathConfinementTest(unittest.TestCase):
             except (OSError, NotImplementedError):
                 self.skipTest("symlinks not available")
             with self.assertRaises(ds.InputError):
-                ds.transcript_path("ep-1", tdir)
+                ds.transcript_path("ep-1", tdir, root)
+
+    # Finding 4: the content folders themselves must not be symlinks or sit
+    # outside the repo. The mocked variants run everywhere; the real-symlink
+    # variants run where the OS allows symlinks.
+    def _mock_symlink(self, target):
+        real = Path.is_symlink
+        return mock.patch.object(
+            Path, "is_symlink", lambda p: p == target or real(p))
+
+    def test_symlinked_root_is_rejected_mocked(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            content = root / "content"
+            tdir, sdir = content / "transcripts", content / "socials"
+            tdir.mkdir(parents=True)
+            for link in (content, tdir, sdir):
+                with self.subTest(link=link.name), self._mock_symlink(link):
+                    with self.assertRaises(ds.InputError) as ctx:
+                        ds.transcript_path("ep-1", tdir, root) if link != sdir \
+                            else ds.socials_path("ep-1", sdir, root)
+                    self.assertIn("is a symlink", str(ctx.exception))
+
+    def test_symlinked_file_is_rejected_mocked(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            tdir, sdir = root / "transcripts", root / "socials"
+            tdir.mkdir()
+            for d, fn in ((tdir, ds.transcript_path), (sdir, ds.socials_path)):
+                with self.subTest(d.name), self._mock_symlink(d / "ep-1.md"):
+                    with self.assertRaises(ds.InputError):
+                        fn("ep-1", d, root)
+
+    def test_root_outside_repo_is_rejected(self):
+        with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as other:
+            with self.assertRaises(ds.InputError):
+                ds.transcript_path("ep-1", Path(other) / "transcripts", Path(t))
+            with self.assertRaises(ds.InputError):
+                ds.socials_path("ep-1", Path(t) / ".." / "escape", Path(t))
+
+    def test_default_roots_are_the_repo_folders(self):
+        self.assertEqual(ds.transcript_path("ep-1"), ds.TRANSCRIPTS_DIR / "ep-1.md")
+        self.assertEqual(ds.socials_path("ep-1"), ds.SOCIALS_DIR / "ep-1.md")
+
+    def test_symlinked_root_is_rejected_real(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            if not can_symlink(root):
+                self.skipTest("symlinks not available")
+            elsewhere = root / "elsewhere"
+            elsewhere.mkdir()
+            (elsewhere / "ep-1.md").write_text(TRANSCRIPT)
+            (root / "content").mkdir()
+            tdir = root / "content" / "transcripts"
+            tdir.symlink_to(elsewhere, target_is_directory=True)
+            with self.assertRaises(ds.InputError):
+                ds.transcript_path("ep-1", tdir, root)
 
 
 class HandleAndFieldTest(unittest.TestCase):
@@ -256,6 +351,15 @@ class MainCliTest(unittest.TestCase):
                 self.assertIn("error: ", err)
                 self.assertFalse((self.root / "socials").exists())
 
+    def test_symlinked_transcripts_root_exits_2(self):
+        tdir = self.root / "transcripts"
+        real = Path.is_symlink
+        with mock.patch.object(Path, "is_symlink", lambda p: p == tdir or real(p)):
+            code, _, err = self._run("ep-1", self.root)
+        self.assertEqual(code, 2)
+        self.assertIn("is a symlink", err)
+        self.assertFalse((self.root / "socials").exists())
+
     def test_missing_transcript_exits_1(self):
         code, _, err = self._run("no-such-ep", self.root)
         self.assertEqual(code, 1)
@@ -325,7 +429,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn('[ "${#1}" -le %d ]' % ds.MAX_SLUG_LEN, self.text)
 
 
-@unittest.skipUnless(shutil.which("bash"), "bash not available")
+@unittest.skipUnless(BASH, NO_BASH)
 class WorkflowValidatorShellTest(unittest.TestCase):
     """Run the workflow's own valid_slug function under bash, offline."""
 
@@ -344,8 +448,7 @@ class WorkflowValidatorShellTest(unittest.TestCase):
             f'valid_slug "$SLUG_{n}" && echo "{n}=ok" || echo "{n}=bad"\n'
             for n in range(len(slugs))
         )
-        # Full path: a bare "bash" can resolve to the WSL launcher on Windows.
-        r = subprocess.run([shutil.which("bash"), "-c", script], env=env, capture_output=True,
+        r = subprocess.run([BASH, "-c", script], env=env, capture_output=True,
                            text=True, timeout=60)
         results = dict(line.split("=") for line in r.stdout.split())
         self.assertEqual(len(results), len(slugs), r.stderr)
@@ -363,6 +466,252 @@ class WorkflowValidatorShellTest(unittest.TestCase):
         for name, slug in cases.items():
             with self.subTest(name):
                 self.assertFalse(results[slug])
+
+
+def step_script(text, name):
+    """The run: body of the workflow step with this name, dedented."""
+    lines = text.splitlines()
+    start = next(i for i, l in enumerate(lines) if l.strip() == f"- name: {name}")
+    for j in range(start + 1, len(lines)):
+        if re.match(r"^\s*- name:", lines[j]):
+            break
+        if re.match(r"^\s*run:\s*\|", lines[j]):
+            indent = None
+            body = []
+            for line in lines[j + 1:]:
+                if line.strip():
+                    cur = len(line) - len(line.lstrip())
+                    if indent is None:
+                        indent = cur
+                    if cur < indent:
+                        break
+                body.append(line[indent:] if line.strip() else "")
+            return "\n".join(body) + "\n"
+    raise AssertionError(f"no run block for step {name!r}")
+
+
+FIND = "Find published episodes missing social drafts"
+GENERATE = "Generate social drafts"
+
+
+class WorkflowStaticTest(unittest.TestCase):
+    def setUp(self):
+        self.text = WORKFLOW.read_text(encoding="utf-8")
+
+    def test_set_f_is_turned_off_before_collecting_drafts(self):
+        # Finding 1
+        body = step_script(self.text, GENERATE)
+        self.assertLess(body.index("set -f"), body.index("set +f"))
+        self.assertLess(body.index("set +f"), body.index("content/socials/*.md"))
+
+    def test_no_command_substitution_for_slug(self):
+        # Finding 5: $(basename ...) strips trailing newlines.
+        self.assertNotIn("$(basename", step_script(self.text, FIND))
+
+    def test_raw_filename_never_logged(self):
+        # Finding 3: the only filename logged before validation is %q-escaped.
+        body = step_script(self.text, FIND)
+        for line in body.splitlines():
+            if "echo" in line and ("$f" in line or "$name" in line):
+                self.assertIn("printf '%q'", line)
+
+    def test_symlink_checked_before_read(self):
+        # Finding 2
+        body = step_script(self.text, FIND)
+        self.assertLess(body.index('[ -L "$f" ] || [ ! -f "$f" ]'), body.index("grep -q"))
+        self.assertIn("[ -L content/transcripts ]", body)
+
+
+@unittest.skipUnless(BASH, NO_BASH)
+class WorkflowStepShellTest(unittest.TestCase):
+    """Run the workflow's own step scripts under bash in a temp dir. Offline:
+    python3 is replaced by a shim, nothing is posted, the workflow is not run."""
+
+    def setUp(self):
+        self.text = WORKFLOW.read_text(encoding="utf-8")
+        self._t = tempfile.TemporaryDirectory()
+        self.dir = Path(self._t.name)
+        self.tdir = self.dir / "content" / "transcripts"
+        self.tdir.mkdir(parents=True)
+
+    def tearDown(self):
+        self._t.cleanup()
+
+    def _bash(self, name, env_extra):
+        env = dict(os.environ)
+        env.update({"GITHUB_OUTPUT": "gh_output", "INPUT_SLUG": "", **env_extra})
+        r = subprocess.run([BASH, "-c", step_script(self.text, name)], cwd=self.dir,
+                           env=env, capture_output=True, text=True, timeout=60)
+        out = self.dir / "gh_output"
+        return r, out.read_text() if out.exists() else ""
+
+    def _make(self, name, published=True):
+        body = TRANSCRIPT.replace("episode: 9\n", "episode: 9\nyoutube_url: u\n") \
+            if published else TRANSCRIPT
+        path = self.tdir / name
+        try:
+            path.write_bytes(body.encode())
+        except (OSError, ValueError):
+            self.skipTest(f"filesystem cannot create {name!r}")
+        return path
+
+    # Find step
+    def test_scan_lists_published_valid_slugs(self):
+        self._make("ep-a.md")
+        self._make("ep-b.md", published=False)
+        r, out = self._bash(FIND, {})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(out.strip(), "slugs= ep-a")
+
+    def test_input_slug_valid(self):
+        self._make("ep-a.md")
+        r, out = self._bash(FIND, {"INPUT_SLUG": "ep-a"})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(out.strip(), "slugs=ep-a")
+
+    def test_input_slug_invalid_or_missing(self):
+        for slug in ("../x", "ep-a\n", "nope"):
+            with self.subTest(slug=slug):
+                r, out = self._bash(FIND, {"INPUT_SLUG": slug})
+                self.assertEqual(r.returncode, 1)
+                self.assertIn("::error::", r.stdout)
+                self.assertEqual(out, "")
+
+    def test_invalid_filename_is_escaped_in_log(self):
+        # Finding 3
+        self._make("Bad Name.md")
+        r, out = self._bash(FIND, {})
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Bad\\ Name.md", r.stdout)
+        self.assertEqual(out, "")
+
+    def test_multiline_filename_cannot_inject_log_lines(self):
+        # Finding 3
+        self._make("x\n::warning::injected.md")
+        r, _ = self._bash(FIND, {})
+        self.assertEqual(r.returncode, 1)
+        self.assertFalse(any(l.startswith("::warning::") for l in r.stdout.splitlines()))
+
+    def test_trailing_newline_filename_is_rejected(self):
+        # Finding 5
+        self._make("ep-a\n.md")
+        r, out = self._bash(FIND, {})
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertEqual(out, "")
+
+    def _find_with_entry(self, entry):
+        """Run the Find step with the glob replaced by one given path, so names
+        the local filesystem cannot hold (newlines on Windows) are still fed
+        through the step's own validation and logging lines."""
+        body = step_script(self.text, FIND)
+        loop = "for f in content/transcripts/*.md; do"
+        exists = '[ -e "$f" ] || [ -L "$f" ] || continue'
+        self.assertIn(loop, body)
+        self.assertIn(exists, body)
+        body = body.replace(loop, 'for f in "$FAKE_ENTRY"; do').replace(exists, ":")
+        env = dict(os.environ, GITHUB_OUTPUT="gh_output", INPUT_SLUG="", FAKE_ENTRY=entry)
+        r = subprocess.run([BASH, "-c", body], cwd=self.dir, env=env,
+                           capture_output=True, text=True, timeout=60)
+        out = self.dir / "gh_output"
+        return r, out.read_text() if out.exists() else ""
+
+    def test_trailing_newline_name_rejected_via_step_logic(self):
+        # Finding 5, runs on every OS
+        r, out = self._find_with_entry("content/transcripts/ep-a\n.md")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("not a valid episode slug", r.stdout)
+        self.assertEqual(out, "")
+
+    def test_multiline_name_escaped_via_step_logic(self):
+        # Finding 3, runs on every OS
+        r, out = self._find_with_entry("content/transcripts/x\n::warning::injected.md")
+        self.assertEqual(r.returncode, 1)
+        lines = r.stdout.splitlines()
+        self.assertEqual(len(lines), 1, r.stdout)
+        self.assertTrue(lines[0].startswith("::error::"))
+        self.assertIn("$'x\\n::warning::injected.md'", lines[0])
+        self.assertEqual(out, "")
+
+    def _symlink_or_skip(self, link, target, is_dir=False):
+        if not can_symlink(self.dir):
+            self.skipTest("symlinks not available")
+        link.symlink_to(target, target_is_directory=is_dir)
+
+    def test_symlinked_transcript_is_refused(self):
+        # Finding 2: scan mode and input mode
+        secret = self.dir / "secret.md"
+        secret.write_text(TRANSCRIPT.replace("episode: 9\n", "episode: 9\nyoutube_url: u\n"))
+        self._symlink_or_skip(self.tdir / "ep-a.md", secret)
+        for env in ({}, {"INPUT_SLUG": "ep-a"}):
+            with self.subTest(env=env):
+                r, out = self._bash(FIND, env)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("symlink", r.stdout)
+                self.assertEqual(out, "")
+
+    def test_symlinked_transcripts_dir_is_refused(self):
+        # Finding 2
+        self.tdir.rmdir()
+        other = self.dir / "other"
+        other.mkdir()
+        self._symlink_or_skip(self.tdir, other, is_dir=True)
+        r, out = self._bash(FIND, {})
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertEqual(out, "")
+
+    # Generate step
+    def _shim(self, fail_for=""):
+        bindir = self.dir / "bin"
+        bindir.mkdir()
+        shim = bindir / "python3"
+        shim.write_bytes((
+            "#!/bin/sh\n"
+            f'[ "$3" = "{fail_for}" ] && exit 1\n'
+            'mkdir -p content/socials && echo draft > "content/socials/$3.md"\n'
+        ).encode())
+        shim.chmod(0o755)
+        return bindir
+
+    def _generate(self, slugs, fail_for=""):
+        bindir = self._shim(fail_for)
+        (self.dir / "_socials_out").mkdir()
+        script = f'export PATH="$(cygpath -u "{bindir}" 2>/dev/null || echo "{bindir}"):$PATH"\n' \
+            + step_script(self.text, GENERATE)
+        env = dict(os.environ, SLUGS=slugs)
+        return subprocess.run([BASH, "-c", script], cwd=self.dir, env=env,
+                              capture_output=True, text=True, timeout=60)
+
+    def test_drafts_are_collected_for_artifact(self):
+        # Finding 1: set -f used to stop the *.md glob, leaving _socials_out empty.
+        r = self._generate(" ep-a ep-b")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(sorted(p.name for p in (self.dir / "_socials_out").iterdir()),
+                         ["ep-a.md", "ep-b.md"])
+
+    def test_failure_is_reported_and_successes_still_collected(self):
+        r = self._generate(" ep-a ep-b", fail_for="ep-b")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("draft-socials.py failed for: ep-b", r.stdout)
+        self.assertEqual([p.name for p in (self.dir / "_socials_out").iterdir()], ["ep-a.md"])
+
+
+class FindBashTest(unittest.TestCase):
+    # Finding 6
+    def test_wsl_launcher_is_never_chosen(self):
+        self.assertTrue(_is_wsl_launcher(Path("C:/Windows/System32/bash.exe")))
+        self.assertTrue(_is_wsl_launcher(
+            Path("C:/Users/u/AppData/Local/Microsoft/WindowsApps/bash.exe")))
+        self.assertFalse(_is_wsl_launcher(Path("C:/Program Files/Git/usr/bin/bash.exe")))
+        if BASH:
+            self.assertFalse(_is_wsl_launcher(Path(BASH)))
+
+    def test_windows_with_only_wsl_launcher_skips(self):
+        launcher = r"C:\Windows\System32\bash.exe"
+        with mock.patch.object(os, "name", "nt"), \
+                mock.patch.object(shutil, "which",
+                                  lambda n: launcher if n == "bash" else None), \
+                mock.patch.object(Path, "is_file", lambda p: True):
+            self.assertIsNone(find_bash())
 
 
 if __name__ == "__main__":
