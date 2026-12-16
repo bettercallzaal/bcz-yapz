@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useHostname } from '../_components/useHostname'
 import { chatUrl, parents, watch, type Status } from './twitch'
 import { Video } from './Video'
@@ -9,7 +9,13 @@ const control =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 text-sm font-semibold hover:border-gold hover:text-gold'
 
 function Chat({ hosts }: { hosts: string[] }) {
-  const [message, setMessage] = useState('Loading chat...')
+  const [state, setState] = useState<'loading' | 'unverified' | 'failed'>('loading')
+  const observeChat = useCallback((frame: HTMLIFrameElement | null) => {
+    if (!frame) return
+    const fail = () => setState('failed')
+    frame.addEventListener('error', fail)
+    return () => frame.removeEventListener('error', fail)
+  }, [])
   return (
     <aside
       aria-label="Twitch chat"
@@ -17,7 +23,13 @@ function Chat({ hosts }: { hosts: string[] }) {
     >
       <div className="absolute inset-0 flex flex-col">
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 px-4 text-sm">
-          <strong>Stream chat</strong>
+          <strong role="status">
+            {state === 'loading'
+              ? 'Loading chat...'
+              : state === 'failed'
+                ? 'Chat unavailable'
+                : 'Chat not loading?'}
+          </strong>
           <a
             className="text-gold hover:underline"
             target="_blank"
@@ -27,19 +39,16 @@ function Chat({ hosts }: { hosts: string[] }) {
             Pop-out chat &#8599;
           </a>
         </div>
-        {message && (
-          <p role="status" className="p-3 text-sm text-white/70">
-            {message}
-          </p>
-        )}
         {hosts.length > 0 && (
           <iframe
             className="min-h-0 w-full flex-1"
             title="BetterCallZaal Twitch chat"
             src={chatUrl(hosts)}
             loading="lazy"
-            onLoad={() => setMessage('')}
-            onError={() => setMessage('Chat unavailable. Try pop-out chat.')}
+            // Cross-origin frames can fire load even when blocked. Only a fresh
+            // chat mount starts a new attempt after an explicit failure.
+            onLoad={() => setState((previous) => (previous === 'failed' ? previous : 'unverified'))}
+            ref={observeChat}
           />
         )}
       </div>
@@ -56,6 +65,11 @@ export function LiveStage({ children }: { children?: React.ReactNode }) {
   const [status, setStatus] = useState<Status>('unknown')
   const [cinema, setCinema] = useState(false)
   const [chat, setChat] = useState(false)
+
+  function toggleCinema() {
+    if (!cinema) setChat(false)
+    setCinema(!cinema)
+  }
 
   return (
     <div className={cinema ? 'mx-auto max-w-[1680px]' : 'mx-auto max-w-[1200px]'}>
@@ -80,12 +94,7 @@ export function LiveStage({ children }: { children?: React.ReactNode }) {
           </div>
         </div>
         <div className="hidden gap-2 lg:flex">
-          <button
-            type="button"
-            aria-pressed={cinema}
-            onClick={() => setCinema(!cinema)}
-            className={control}
-          >
+          <button type="button" aria-pressed={cinema} onClick={toggleCinema} className={control}>
             <svg
               aria-hidden="true"
               width="18"
@@ -112,7 +121,7 @@ export function LiveStage({ children }: { children?: React.ReactNode }) {
       </div>
       <div className={chat ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]' : ''}>
         <div className="min-w-0">
-          <div className={cinema ? '-mx-4 sm:-mx-8 lg:mx-0' : ''}>
+          <div className={cinema && !chat ? '-mx-4 sm:-mx-8' : ''}>
             <Video hosts={hosts} onStatus={setStatus} />
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
@@ -133,7 +142,7 @@ export function LiveStage({ children }: { children?: React.ReactNode }) {
             <button
               type="button"
               aria-pressed={cinema}
-              onClick={() => setCinema(!cinema)}
+              onClick={toggleCinema}
               className="ml-auto min-h-11 text-sm font-semibold text-white/85 lg:hidden"
             >
               {cinema ? 'Exit cinema' : 'Cinema'}

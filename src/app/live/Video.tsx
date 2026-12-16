@@ -56,13 +56,16 @@ export function Video({
   return (
     <div className="relative aspect-video overflow-hidden rounded-2xl bg-black ring-1 ring-white/15">
       {!ready && (
-        <a href={watch} className="absolute inset-0 block focus-visible:outline-offset-[-5px]">
+        <a
+          href={watch}
+          className="absolute inset-0 isolate block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-[-5px]! focus-visible:outline-gold"
+        >
           <Image
             fill
             src="/og-image.jpg"
             sizes="(min-width: 1100px) 1200px, 100vw"
             alt="Watch BCZ YapZ on Twitch"
-            className="object-cover"
+            className="-z-10 object-cover"
           />
         </a>
       )}
