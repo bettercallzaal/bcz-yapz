@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useArchiveParam } from './useArchiveParam'
+import { type KeyboardEvent, type ReactNode } from 'react'
 import { ARCHIVE_TABS, type ArchiveTab } from '@/lib/archive'
 
 type TabId = ArchiveTab['id']
@@ -12,7 +13,8 @@ interface ArchiveTabsProps {
 
 export function ArchiveTabs({ panels }: ArchiveTabsProps) {
   const live = ARCHIVE_TABS.filter((t) => t.ready && panels[t.id] !== undefined)
-  const [active, setActive] = useState<TabId>(live[0]?.id ?? 'yapz')
+  const [tabId, setActive] = useArchiveParam('tab')
+  const active = live.find((tab) => tab.id === tabId)?.id ?? live[0]?.id
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
@@ -24,7 +26,7 @@ export function ArchiveTabs({ panels }: ArchiveTabsProps) {
   }
 
   return (
-    <section className="bg-[#0a1628]">
+    <section id="archive" className="bg-[#0a1628]">
       <div className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 lg:px-0">
         <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
           The archive
@@ -32,7 +34,7 @@ export function ArchiveTabs({ panels }: ArchiveTabsProps) {
         <div
           role="tablist"
           aria-label="Archive"
-          className="-mx-4 mt-3 flex gap-1 overflow-x-auto border-b border-white/10 px-4 sm:mx-0 sm:px-0"
+          className="-mx-4 mt-3 flex flex-wrap gap-1 border-b border-white/10 px-4 sm:mx-0 sm:px-0"
         >
           {ARCHIVE_TABS.map((tab) =>
             live.some((t) => t.id === tab.id) ? (
@@ -61,10 +63,10 @@ export function ArchiveTabs({ panels }: ArchiveTabsProps) {
                 aria-selected="false"
                 aria-disabled="true"
                 aria-label={`${tab.label}, coming soon`}
-                className="-mb-px inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-sm text-white/40"
+                className="-mb-px inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-sm text-white/65"
               >
                 {tab.label}
-                <span className="rounded-full border border-white/15 px-1.5 py-px text-[10px] uppercase tracking-wider text-white/40">
+                <span className="rounded-full border border-white/15 px-1.5 py-px text-[10px] uppercase tracking-wider text-white/65">
                   Soon
                 </span>
               </span>

@@ -50,7 +50,8 @@ export default async function MediaPage() {
           <p className="mt-4 text-base text-white/70 sm:text-lg">
             Every BCZ YapZ episode, where Zaal and The ZAO publish, and
             appearances on other people&apos;s shows. Links last checked{' '}
-            {MEDIA_CHECKED_ON}.
+            {MEDIA_CHECKED_ON}.{' '}
+            <Link href="/?tab=earned-media#archive" className="text-gold underline">Browse Earned Media</Link>
           </p>
 
           <h2 className="mt-12 text-xl font-bold sm:text-2xl">
@@ -126,7 +127,7 @@ export default async function MediaPage() {
                     : ''}
                 </Link>
                 {ep.displayDate ? (
-                  <span className="ml-2 text-xs text-white/45">
+                  <span className="ml-2 text-xs text-white/65">
                     {ep.displayDate.slice(0, 10)}
                   </span>
                 ) : null}

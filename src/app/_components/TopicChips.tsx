@@ -1,5 +1,7 @@
 'use client'
 
+import { topicLabel } from '@/lib/topic-label'
+
 interface TopicChipsProps {
   topics: string[]
   active: string | null
@@ -16,11 +18,12 @@ export function TopicChips({
   totalEpisodes,
 }: TopicChipsProps) {
   return (
-    <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+    <div className="-mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
       <ul className="flex flex-nowrap gap-2 text-xs">
         <li>
           <button
             type="button"
+            aria-pressed={active === null}
             onClick={() => onSelect(null)}
             className={`whitespace-nowrap rounded-full border px-3 py-1 transition ${
               active === null
@@ -35,6 +38,7 @@ export function TopicChips({
           <li key={topic}>
             <button
               type="button"
+              aria-pressed={active === topic}
               onClick={() => onSelect(topic)}
               className={`whitespace-nowrap rounded-full border px-3 py-1 transition ${
                 active === topic
@@ -42,7 +46,7 @@ export function TopicChips({
                   : 'border-white/10 bg-white/5 text-white/65 hover:border-white/25 hover:text-white'
               }`}
             >
-              {topic.replace(/-/g, ' ')} ({counts[topic] ?? 0})
+              {topicLabel(topic)} ({counts[topic] ?? 0})
             </button>
           </li>
         ))}
