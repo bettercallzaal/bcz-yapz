@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Read content/transcripts and classify each episode file.
 
+A file is timestamped when its body has at least one line that starts
+with [HH:MM:SS], the same rule as src/lib/transcript.ts. The ## Transcript
+heading is recorded, and a missing heading does not hide those lines.
+
 Does not download captions, call a network API, or edit episode files.
 Exit 0 when every file has a youtube_url and the catalog matches the
-baseline at the bottom of this file. Exit 1 when it does not.
+baseline below. Exit 1 when it does not.
 
     python3 scripts/catalog-audit.py
 """
@@ -22,9 +26,8 @@ TIMESTAMP_LINE = re.compile(r"^\[(\d{2}):(\d{2}):(\d{2})\]", re.M)
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
 PENDING_BODY = "Transcript pending."
 
-# Locked to bettercallzaal/bcz-yapz main at 8a028ce (2026-12-09).
-# Update these sets in the same commit that changes the catalog.
-NO_TRANSCRIPT_SECTION = frozenset({"2026-04-26-andy-minton-hangry-animals"})
+# Locked to bettercallzaal/bcz-yapz main at 8a028ce7d171829036e1960967392460f6677150
+# (2026-12-09). Update these in the same commit that changes the catalog.
 PENDING = frozenset(
     {
         "2026-08-26-dank-phart",
@@ -36,10 +39,16 @@ PENDING = frozenset(
         "2026-12-08-tom-jubjub",
     }
 )
+# Episode 18 has a full body and no ## Transcript heading.
+MISSING_HEADING = frozenset({"2026-04-26-andy-minton-hangry-animals"})
+ANDY_BYTES = 37854
+ANDY_LINE_STARTS = 82
 # Krem has its own image. Dank still falls through to the shared default.
 THUMBNAIL_PRESENT = frozenset({"2026-11-17-krem-beats"})
 THUMBNAIL_ABSENT = frozenset({"2026-08-26-dank-phart"})
-TIMESTAMPED_COUNT = 25
+TIMESTAMPED_COUNT = 26
+# Line-start timestamps across all 26 files, including Andy's 82.
+LINE_START_TOTAL = 4600
 
 
 @dataclass
@@ -49,6 +58,8 @@ class FileRecord:
     timestamp_lines: int
     youtube_url: str | None
     thumbnail_override: str | None
+    has_heading: bool
+    size_bytes: int
 
 
 @dataclass
@@ -62,6 +73,10 @@ class Catalog:
     def missing_youtube(self) -> list[str]:
         return [row.slug for row in self.records if not row.youtube_url]
 
+    @property
+    def missing_heading(self) -> set[str]:
+        return {row.slug for row in self.records if row.kind == "timestamped" and not row.has_heading}
+
 
 def _field(frontmatter: str, key: str) -> str | None:
     match = re.search(rf"^{re.escape(key)}:\s*(.*)$", frontmatter, re.M)
@@ -73,23 +88,28 @@ def _field(frontmatter: str, key: str) -> str | None:
     return value
 
 
-def classify_text(text: str) -> tuple[str, int, str | None, str | None]:
-    """Return kind, timestamp-line count, youtube_url, thumbnail_override."""
+def classify_text(text: str) -> tuple[str, int, str | None, str | None, bool]:
+    """Return kind, line-start count, youtube_url, thumbnail_override, has_heading.
+
+    kind is timestamped, pending, no_section, or other. no_section means the
+    body has neither a ## Transcript heading nor a line that starts with a
+    timestamp. A heading is not required for timestamped.
+    """
     match = FRONTMATTER.match(text)
     frontmatter = match.group(1) if match else ""
     body = text[match.end() :] if match else text
     youtube = _field(frontmatter, "youtube_url")
     thumbnail = _field(frontmatter, "thumbnail_override")
-    parts = body.split("## Transcript", 1)
-    if len(parts) == 1:
-        return "no_section", 0, youtube, thumbnail
-    transcript = parts[1].strip()
-    stamps = TIMESTAMP_LINE.findall(transcript)
-    if transcript == PENDING_BODY and not stamps:
-        return "pending", 0, youtube, thumbnail
+    has_heading = "## Transcript" in body
+    region = body.split("## Transcript", 1)[1] if has_heading else body
+    stamps = TIMESTAMP_LINE.findall(region)
+    if region.strip() == PENDING_BODY and not stamps:
+        return "pending", 0, youtube, thumbnail, has_heading
     if stamps:
-        return "timestamped", len(stamps), youtube, thumbnail
-    return "other", 0, youtube, thumbnail
+        return "timestamped", len(stamps), youtube, thumbnail, has_heading
+    if not has_heading:
+        return "no_section", 0, youtube, thumbnail, False
+    return "other", 0, youtube, thumbnail, True
 
 
 def audit(transcripts_dir: Path) -> Catalog:
@@ -97,11 +117,14 @@ def audit(transcripts_dir: Path) -> Catalog:
     if not transcripts_dir.is_dir():
         return catalog
     for path in sorted(transcripts_dir.glob("*.md")):
-        kind, stamps, youtube, thumbnail = classify_text(
-            path.read_text(encoding="utf-8")
+        raw = path.read_bytes()
+        kind, stamps, youtube, thumbnail, has_heading = classify_text(
+            raw.decode("utf-8")
         )
         catalog.records.append(
-            FileRecord(path.stem, kind, stamps, youtube, thumbnail)
+            FileRecord(
+                path.stem, kind, stamps, youtube, thumbnail, has_heading, len(raw)
+            )
         )
     return catalog
 
@@ -118,12 +141,25 @@ def baseline_failures(catalog: Catalog) -> list[str]:
         failures.append(
             f"timestamped {len(timestamped)}, baseline {TIMESTAMPED_COUNT}"
         )
-    if no_section != NO_TRANSCRIPT_SECTION:
-        failures.append(f"no transcript section: {sorted(no_section)}")
+    if catalog.missing_heading != MISSING_HEADING:
+        failures.append(f"timestamped files without a heading: {sorted(catalog.missing_heading)}")
+    if no_section:
+        failures.append(f"no transcript body: {sorted(no_section)}")
     if pending != PENDING:
         failures.append(f"pending stubs: {sorted(pending)}")
     if other:
         failures.append(f"unclassified: {sorted(other)}")
+    line_starts = sum(row.timestamp_lines for row in catalog.records)
+    if line_starts != LINE_START_TOTAL:
+        failures.append(f"line-start timestamps {line_starts}, baseline {LINE_START_TOTAL}")
+    andy = next((row for row in catalog.records if row.slug in MISSING_HEADING), None)
+    if andy is None:
+        failures.append("Andy Minton file missing")
+    elif andy.size_bytes != ANDY_BYTES or andy.timestamp_lines != ANDY_LINE_STARTS:
+        failures.append(
+            f"Andy Minton bytes {None if andy is None else andy.size_bytes} "
+            f"line-starts {None if andy is None else andy.timestamp_lines}"
+        )
     present = {
         row.slug
         for row in catalog.records
@@ -147,8 +183,8 @@ def main() -> None:
     catalog = audit(TRANSCRIPTS)
     timestamp_lines = sum(row.timestamp_lines for row in catalog.records)
     print(f"files {len(catalog.records)}")
-    print(f"timestamped {len(catalog.of('timestamped'))} lines {timestamp_lines}")
-    print(f"no_section {sorted(catalog.of('no_section'))}")
+    print(f"timestamped {len(catalog.of('timestamped'))} line-starts {timestamp_lines}")
+    print(f"missing heading {sorted(catalog.missing_heading)}")
     print(f"pending {sorted(catalog.of('pending'))}")
     failures = baseline_failures(catalog)
     if failures:

@@ -34,37 +34,57 @@ def write_episode(root: Path, slug: str, body: str, youtube: str | None, thumb: 
 
 class ClassifyTest(unittest.TestCase):
     def test_timestamped_line_is_timestamped(self):
-        kind, count, youtube, _thumb = catalog_audit.classify_text(
+        kind, count, youtube, _thumb, has_heading = catalog_audit.classify_text(
             "---\nyoutube_url: https://www.youtube.com/watch?v=abc\n---\n\n"
             "## Transcript\n\n[00:01:02] hello\n"
         )
         self.assertEqual(kind, "timestamped")
         self.assertEqual(count, 1)
         self.assertEqual(youtube, "https://www.youtube.com/watch?v=abc")
+        self.assertTrue(has_heading)
+
+    def test_line_start_without_heading_is_timestamped(self):
+        kind, count, _youtube, _thumb, has_heading = catalog_audit.classify_text(
+            "---\nyoutube_url: https://youtu.be/abc\n---\n\n"
+            "[00:00:00] [00:00:05] You better call.\n"
+        )
+        self.assertEqual(kind, "timestamped")
+        self.assertEqual(count, 1)
+        self.assertFalse(has_heading)
+
+    def test_inline_timestamp_without_line_start_is_not_counted(self):
+        kind, count, _youtube, _thumb, _heading = catalog_audit.classify_text(
+            "---\nyoutube_url: https://youtu.be/abc\n---\n\n"
+            "Hello [00:00:05] there.\n"
+        )
+        self.assertEqual(kind, "no_section")
+        self.assertEqual(count, 0)
 
     def test_pending_stub_is_pending(self):
-        kind, count, _youtube, _thumb = catalog_audit.classify_text(
+        kind, count, _youtube, _thumb, has_heading = catalog_audit.classify_text(
             "---\nyoutube_url: https://youtu.be/abc\n---\n\n## Transcript\n\nTranscript pending.\n"
         )
         self.assertEqual(kind, "pending")
         self.assertEqual(count, 0)
+        self.assertTrue(has_heading)
 
     def test_missing_section_is_no_section(self):
-        kind, count, _youtube, thumb = catalog_audit.classify_text(
+        kind, count, _youtube, thumb, has_heading = catalog_audit.classify_text(
             "---\nyoutube_url: https://youtu.be/abc\nsummary: only metadata\n---\n\n## Topics\n\n- one\n"
         )
         self.assertEqual(kind, "no_section")
         self.assertEqual(count, 0)
         self.assertIsNone(thumb)
+        self.assertFalse(has_heading)
 
     def test_extra_words_are_not_the_pending_stub(self):
-        kind, _count, _youtube, _thumb = catalog_audit.classify_text(
+        kind, _count, _youtube, _thumb, _heading = catalog_audit.classify_text(
             "---\nyoutube_url: https://youtu.be/abc\n---\n\n## Transcript\n\nTranscript pending later.\n"
         )
         self.assertEqual(kind, "other")
 
     def test_null_thumbnail_counts_as_absent(self):
-        _kind, _count, _youtube, thumb = catalog_audit.classify_text(
+        _kind, _count, _youtube, thumb, _heading = catalog_audit.classify_text(
             "---\nyoutube_url: https://youtu.be/abc\nthumbnail_override: null\n---\n\n"
             "## Transcript\n\n[00:00:01] hi\n"
         )
@@ -83,14 +103,22 @@ class CatalogTest(unittest.TestCase):
         catalog = catalog_audit.audit(catalog_audit.TRANSCRIPTS)
         self.assertEqual(catalog_audit.baseline_failures(catalog), [])
         self.assertEqual(len(catalog.records), 33)
-        self.assertEqual(len(catalog.of("timestamped")), 25)
-        self.assertEqual(
-            catalog.of("no_section"),
-            {"2026-04-26-andy-minton-hangry-animals"},
-        )
+        self.assertEqual(len(catalog.of("timestamped")), 26)
+        self.assertEqual(catalog.of("no_section"), set())
         self.assertEqual(len(catalog.of("pending")), 7)
-        lines = sum(row.timestamp_lines for row in catalog.records)
-        self.assertGreater(lines, 0)
+        andy = next(
+            row
+            for row in catalog.records
+            if row.slug == "2026-04-26-andy-minton-hangry-animals"
+        )
+        self.assertEqual(andy.kind, "timestamped")
+        self.assertFalse(andy.has_heading)
+        self.assertEqual(andy.size_bytes, 37854)
+        self.assertEqual(andy.timestamp_lines, 82)
+        self.assertEqual(
+            sum(row.timestamp_lines for row in catalog.records),
+            4600,
+        )
 
 
 if __name__ == "__main__":
