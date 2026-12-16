@@ -13,7 +13,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent
@@ -21,27 +21,33 @@ REPO = HERE.parent
 WORKFLOW = REPO / ".github" / "workflows" / "draft-socials.yml"
 
 
-def _is_wsl_launcher(path: Path) -> bool:
+def _is_wsl_launcher(path) -> bool:
     p = str(path).lower().replace("/", "\\")
     return "\\windows\\system32\\" in p or "\\windowsapps\\" in p
 
 
-def find_bash():
+def find_bash(windows=None, which=shutil.which, is_file=os.path.isfile,
+              realpath=os.path.realpath):
     """A real POSIX bash, or None. On Windows a bare "bash" is often the WSL
     launcher (System32 or WindowsApps), which cannot run these scripts, so look
-    for Git Bash next to git.exe first and never return the launcher."""
-    if os.name != "nt":
-        return shutil.which("bash")
+    for Git Bash next to git.exe first and never return the launcher.
+
+    Platform and lookups are parameters so tests can exercise the Windows
+    branch on any OS without patching os.name or pathlib globally."""
+    if windows is None:
+        windows = os.name == "nt"
+    if not windows:
+        return which("bash")
     candidates = []
-    git = shutil.which("git")
+    git = which("git")
     if git:
-        for up in list(Path(git).resolve().parents)[:3]:
+        for up in list(PureWindowsPath(realpath(git)).parents)[:3]:
             candidates += [up / "bin" / "bash.exe", up / "usr" / "bin" / "bash.exe"]
-    found = shutil.which("bash")
+    found = which("bash")
     if found:
-        candidates.append(Path(found))
+        candidates.append(PureWindowsPath(found))
     for c in candidates:
-        if c.is_file() and not _is_wsl_launcher(c):
+        if is_file(str(c)) and not _is_wsl_launcher(c):
             return str(c)
     return None
 
@@ -184,9 +190,8 @@ class PathConfinementTest(unittest.TestCase):
     # outside the repo. The mocked variants run everywhere; the real-symlink
     # variants run where the OS allows symlinks.
     def _mock_symlink(self, target):
-        real = Path.is_symlink
-        return mock.patch.object(
-            Path, "is_symlink", lambda p: p == target or real(p))
+        real = ds._is_symlink
+        return mock.patch.object(ds, "_is_symlink", lambda p: p == target or real(p))
 
     def test_symlinked_root_is_rejected_mocked(self):
         with tempfile.TemporaryDirectory() as t:
@@ -353,8 +358,8 @@ class MainCliTest(unittest.TestCase):
 
     def test_symlinked_transcripts_root_exits_2(self):
         tdir = self.root / "transcripts"
-        real = Path.is_symlink
-        with mock.patch.object(Path, "is_symlink", lambda p: p == tdir or real(p)):
+        real = ds._is_symlink
+        with mock.patch.object(ds, "_is_symlink", lambda p: p == tdir or real(p)):
             code, _, err = self._run("ep-1", self.root)
         self.assertEqual(code, 2)
         self.assertIn("is a symlink", err)
@@ -498,11 +503,22 @@ class WorkflowStaticTest(unittest.TestCase):
     def setUp(self):
         self.text = WORKFLOW.read_text(encoding="utf-8")
 
-    def test_set_f_is_turned_off_before_collecting_drafts(self):
-        # Finding 1
+    def test_generate_stages_only_named_drafts(self):
+        # Re-review 1: no glob, no mv; copy only the per-slug draft path.
         body = step_script(self.text, GENERATE)
-        self.assertLess(body.index("set -f"), body.index("set +f"))
-        self.assertLess(body.index("set +f"), body.index("content/socials/*.md"))
+        self.assertNotRegex(body, r"/\*|\*\.md")  # no file globs
+        self.assertNotRegex(body, r"\bmv\b")
+        self.assertIn('cp -- "$src" "$stage/$slug.md"', body)
+        self.assertNotIn("mkdir -p _socials_out", self.text)
+
+    def test_collection_failures_are_not_suppressed(self):
+        # Re-review 2
+        body = step_script(self.text, GENERATE)
+        self.assertNotIn("|| true", body)
+        self.assertNotIn("2>/dev/null", body)
+
+    def test_upload_and_summary_need_the_fresh_stage(self):
+        self.assertEqual(self.text.count("steps.generate.outputs.staged == 'true'"), 2)
 
     def test_no_command_substitution_for_slug(self):
         # Finding 5: $(basename ...) strips trailing newlines.
@@ -659,40 +675,148 @@ class WorkflowStepShellTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertEqual(out, "")
 
-    # Generate step
-    def _shim(self, fail_for=""):
+    # Generate step. python3 is a shim: it records each call and writes,
+    # skips, or symlinks the draft depending on SHIM_* env vars.
+    SHIM = (
+        "#!/bin/sh\n"
+        'echo "$3" >> calls.log\n'
+        '[ "$3" = "$SHIM_FAIL" ] && exit 1\n'
+        '[ "$3" = "$SHIM_SKIP" ] && exit 0\n'
+        "mkdir -p content/socials\n"
+        'if [ "$3" = "$SHIM_LINK" ]; then ln -s ../../secret.txt "content/socials/$3.md"; exit 0; fi\n'
+        'echo "draft $3" > "content/socials/$3.md"\n'
+    )
+
+    def _generate(self, slugs, **shim):
         bindir = self.dir / "bin"
-        bindir.mkdir()
-        shim = bindir / "python3"
-        shim.write_bytes((
-            "#!/bin/sh\n"
-            f'[ "$3" = "{fail_for}" ] && exit 1\n'
-            'mkdir -p content/socials && echo draft > "content/socials/$3.md"\n'
-        ).encode())
-        shim.chmod(0o755)
-        return bindir
+        bindir.mkdir(exist_ok=True)
+        (bindir / "python3").write_bytes(self.SHIM.encode())
+        (bindir / "python3").chmod(0o755)
+        script = (f'export PATH="$(cygpath -u "{bindir}" 2>/dev/null || echo "{bindir}"):$PATH"\n'
+                  + step_script(self.text, GENERATE))
+        env = dict(os.environ, SLUGS=slugs, GITHUB_OUTPUT="gh_output",
+                   SHIM_FAIL="", SHIM_SKIP="", SHIM_LINK="")
+        env.update({f"SHIM_{k.upper()}": v for k, v in shim.items()})
+        r = subprocess.run([BASH, "-c", script], cwd=self.dir, env=env,
+                           capture_output=True, text=True, timeout=60)
+        calls = self.dir / "calls.log"
+        out = self.dir / "gh_output"
+        return (r, calls.read_text().split() if calls.exists() else [],
+                out.read_text() if out.exists() else "")
 
-    def _generate(self, slugs, fail_for=""):
-        bindir = self._shim(fail_for)
-        (self.dir / "_socials_out").mkdir()
-        script = f'export PATH="$(cygpath -u "{bindir}" 2>/dev/null || echo "{bindir}"):$PATH"\n' \
-            + step_script(self.text, GENERATE)
-        env = dict(os.environ, SLUGS=slugs)
-        return subprocess.run([BASH, "-c", script], cwd=self.dir, env=env,
-                              capture_output=True, text=True, timeout=60)
+    def _staged(self):
+        stage = self.dir / "_socials_out"
+        return sorted(p.name for p in stage.iterdir()) if stage.is_dir() else None
 
-    def test_drafts_are_collected_for_artifact(self):
-        # Finding 1: set -f used to stop the *.md glob, leaving _socials_out empty.
-        r = self._generate(" ep-a ep-b")
+    def test_drafts_are_staged_for_artifact(self):
+        r, calls, out = self._generate(" ep-a ep-b")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(sorted(p.name for p in (self.dir / "_socials_out").iterdir()),
-                         ["ep-a.md", "ep-b.md"])
+        self.assertEqual(calls, ["ep-a", "ep-b"])
+        self.assertEqual(self._staged(), ["ep-a.md", "ep-b.md"])
+        self.assertEqual((self.dir / "_socials_out" / "ep-a.md").read_text().strip(), "draft ep-a")
+        self.assertIn("staged=true", out)
 
-    def test_failure_is_reported_and_successes_still_collected(self):
-        r = self._generate(" ep-a ep-b", fail_for="ep-b")
+    def test_copy_not_move(self):
+        self._generate(" ep-a")
+        self.assertTrue((self.dir / "content" / "socials" / "ep-a.md").is_file())
+
+    def test_unrelated_drafts_are_not_staged(self):
+        # Re-review 1: an old or planted file in content/socials stays out.
+        socials = self.dir / "content" / "socials"
+        socials.mkdir(parents=True)
+        (socials / "planted.md").write_text("not from this run")
+        r, _, _ = self._generate(" ep-a")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self._staged(), ["ep-a.md"])
+        self.assertTrue((socials / "planted.md").exists())
+
+    def test_failed_slug_is_not_staged_and_fails_step(self):
+        r, calls, _ = self._generate(" ep-a ep-b", fail="ep-b")
         self.assertEqual(r.returncode, 1)
-        self.assertIn("draft-socials.py failed for: ep-b", r.stdout)
-        self.assertEqual([p.name for p in (self.dir / "_socials_out").iterdir()], ["ep-a.md"])
+        self.assertEqual(calls, ["ep-a", "ep-b"])
+        self.assertIn("::error::Social drafts failed for: ep-b", r.stdout)
+        self.assertEqual(self._staged(), ["ep-a.md"])
+
+    def test_failed_slug_leftover_draft_is_not_read(self):
+        # Re-review 1: a draft file present for a slug whose script failed is
+        # never staged.
+        socials = self.dir / "content" / "socials"
+        socials.mkdir(parents=True)
+        (socials / "ep-b.md").write_text("stale")
+        r, _, _ = self._generate(" ep-a ep-b", fail="ep-b")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(self._staged(), ["ep-a.md"])
+
+    def test_missing_expected_draft_fails_step(self):
+        # Re-review 2: script exits 0 but the draft is not there.
+        r, _, _ = self._generate(" ep-a ep-b", skip="ep-b")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("::error::Expected draft content/socials/ep-b.md is missing", r.stdout)
+        self.assertIn("failed for: ep-b", r.stdout)
+        self.assertEqual(self._staged(), ["ep-a.md"])
+
+    def test_invalid_slugs_never_reach_the_script(self):
+        r, calls, _ = self._generate(" ep-a ../x a* Bad")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(calls, ["ep-a"])
+        self.assertEqual(self._staged(), ["ep-a.md"])
+        self.assertIn("Skipping invalid slug", r.stdout)
+
+    def test_existing_stage_dir_is_refused(self):
+        stage = self.dir / "_socials_out"
+        stage.mkdir()
+        (stage / "planted.md").write_text("x")
+        r, calls, out = self._generate(" ep-a")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("already exists", r.stdout)
+        self.assertEqual(calls, [])
+        self.assertEqual(self._staged(), ["planted.md"])
+        self.assertNotIn("staged=true", out)
+
+    def test_symlinked_draft_is_not_staged(self):
+        if not can_symlink(self.dir):
+            self.skipTest("symlinks not available")
+        (self.dir / "secret.txt").write_text("secret")
+        r, _, _ = self._generate(" ep-a ep-b", link="ep-b")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not a regular file", r.stdout)
+        self.assertEqual(self._staged(), ["ep-a.md"])
+
+    def test_symlinked_socials_dir_is_not_staged(self):
+        if not can_symlink(self.dir):
+            self.skipTest("symlinks not available")
+        elsewhere = self.dir / "elsewhere"
+        elsewhere.mkdir()
+        (self.dir / "content" / "socials").symlink_to(elsewhere, target_is_directory=True)
+        r, _, _ = self._generate(" ep-a")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(self._staged(), [])
+
+    # Summary step
+    def _summary(self):
+        env = dict(os.environ, GITHUB_STEP_SUMMARY="summary.md")
+        r = subprocess.run([BASH, "-c", step_script(self.text, "Summary")], cwd=self.dir,
+                           env=env, capture_output=True, text=True, timeout=60)
+        p = self.dir / "summary.md"
+        return r, p.read_text() if p.exists() else ""
+
+    def test_summary_lists_staged_drafts(self):
+        self._generate(" ep-a")
+        r, summary = self._summary()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("### ep-a", summary)
+        self.assertIn("draft ep-a", summary)
+
+    def test_summary_skips_symlinks(self):
+        if not can_symlink(self.dir):
+            self.skipTest("symlinks not available")
+        (self.dir / "secret.txt").write_text("secret")
+        stage = self.dir / "_socials_out"
+        stage.mkdir()
+        (stage / "x.md").symlink_to(self.dir / "secret.txt")
+        r, summary = self._summary()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("secret", summary)
 
 
 class FindBashTest(unittest.TestCase):
@@ -707,11 +831,31 @@ class FindBashTest(unittest.TestCase):
 
     def test_windows_with_only_wsl_launcher_skips(self):
         launcher = r"C:\Windows\System32\bash.exe"
-        with mock.patch.object(os, "name", "nt"), \
-                mock.patch.object(shutil, "which",
-                                  lambda n: launcher if n == "bash" else None), \
-                mock.patch.object(Path, "is_file", lambda p: True):
-            self.assertIsNone(find_bash())
+        got = find_bash(windows=True,
+                        which=lambda n: launcher if n == "bash" else None,
+                        is_file=lambda p: True, realpath=lambda p: p)
+        self.assertIsNone(got)
+
+    def test_windows_prefers_git_bash_next_to_git(self):
+        git = r"C:\Program Files\Git\cmd\git.exe"
+        launcher = r"C:\Windows\System32\bash.exe"
+        want = r"C:\Program Files\Git\bin\bash.exe"
+        got = find_bash(windows=True,
+                        which=lambda n: {"git": git, "bash": launcher}.get(n),
+                        is_file=lambda p: p == want, realpath=lambda p: p)
+        self.assertEqual(got, want)
+
+    def test_non_windows_uses_which(self):
+        self.assertEqual(find_bash(windows=False, which=lambda n: "/usr/bin/" + n),
+                         "/usr/bin/bash")
+        self.assertIsNone(find_bash(windows=False, which=lambda n: None))
+
+    def test_no_global_platform_patching(self):
+        # Review finding: patching os.name makes pathlib build WindowsPath on Linux.
+        src = Path(__file__).read_text(encoding="utf-8")
+        # Built by concatenation so this test does not match its own text.
+        self.assertNotIn("patch.object(" + "os,", src)
+        self.assertNotIn("patch.object(" + "Path,", src)
 
 
 if __name__ == "__main__":

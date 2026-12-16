@@ -62,6 +62,11 @@ def _inside(child: Path, parent: Path) -> bool:
     return True
 
 
+def _is_symlink(path: Path) -> bool:
+    """Single seam for symlink checks, so tests can patch this module only."""
+    return path.is_symlink()
+
+
 def check_root(root: Path, repo: Path | None = None) -> Path:
     """Refuse a content folder that is, or sits under, a symlink inside the
     repo, or that resolves outside the repo. Returns root unchanged."""
@@ -73,7 +78,7 @@ def check_root(root: Path, repo: Path | None = None) -> Path:
     cur = repo
     for part in rel.parts:
         cur = cur / part
-        if cur.is_symlink():
+        if _is_symlink(cur):
             raise InputError(f"{cur} is a symlink; content folders must be real directories")
     if not _inside(root, repo):
         raise InputError(f"{root} resolves outside the repo {repo}")
@@ -84,7 +89,7 @@ def _confined_file(root: Path, slug: str, repo: Path | None) -> Path:
     validate_slug(slug)
     check_root(root, repo)
     path = root / f"{slug}.md"
-    if path.is_symlink():
+    if _is_symlink(path):
         raise InputError(f"{path} is a symlink; refusing to follow it")
     if not _inside(path, root):
         raise InputError(f"slug {slug!r} resolves outside {root}")

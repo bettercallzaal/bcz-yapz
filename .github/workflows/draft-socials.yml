@@ -37,7 +37,6 @@ jobs:
             # [[ =~ ]] matches the whole string, so an embedded newline fails.
             [ "${#1}" -le 100 ] && [[ "$1" =~ $slug_re ]]
           }
-          mkdir -p _socials_out
           if [ -L content/transcripts ] || [ -L content ]; then
             echo "::error::content/transcripts must be a real directory, not a symlink."
             exit 1
@@ -85,26 +84,56 @@ jobs:
           echo "Will draft socials for:$slugs"
 
       - name: Generate social drafts
+        id: generate
         env:
           SLUGS: ${{ steps.find.outputs.slugs }}
         run: |
           set -uo pipefail
-          failed=""
-          set -f  # no glob expansion while splitting the slug list
-          for slug in $SLUGS; do
-            python3 scripts/draft-socials.py --slug "$slug" || failed="$failed $slug"
-          done
-          set +f  # globbing is needed again to collect the drafts below
-          if [ -d content/socials ]; then
-            mv content/socials/*.md _socials_out/ 2>/dev/null || true
+          set -f  # no glob expansion anywhere in this step
+          # Same rule as the find step; checked again here before any use.
+          slug_re='^[a-z0-9]+(-[a-z0-9]+)*$'
+          valid_slug() {
+            [ "${#1}" -le 100 ] && [[ "$1" =~ $slug_re ]]
+          }
+          # Fresh, empty staging directory created by this step. Only drafts
+          # this run generated are copied in; nothing else is moved or read.
+          stage=_socials_out
+          if [ -e "$stage" ] || [ -L "$stage" ]; then
+            echo "::error::$stage already exists in the checkout; refusing to stage drafts into it."
+            exit 1
           fi
+          mkdir "$stage"
+          echo "staged=true" >> "$GITHUB_OUTPUT"
+          failed=""
+          for slug in $SLUGS; do
+            if ! valid_slug "$slug"; then
+              echo "::error::Skipping invalid slug from the find step: $(printf '%q' "$slug")"
+              failed="$failed (invalid)"
+              continue
+            fi
+            if ! python3 scripts/draft-socials.py --slug "$slug"; then
+              failed="$failed $slug"
+              continue
+            fi
+            src="content/socials/$slug.md"
+            if [ -L content ] || [ -L content/socials ] || [ -L "$src" ] || [ ! -f "$src" ]; then
+              echo "::error::Expected draft $src is missing or is not a regular file (symlinks are refused); not staged."
+              failed="$failed $slug"
+              continue
+            fi
+            if ! cp -- "$src" "$stage/$slug.md"; then
+              echo "::error::Could not stage $src into $stage."
+              failed="$failed $slug"
+              continue
+            fi
+          done
           if [ -n "$failed" ]; then
-            echo "::error::draft-socials.py failed for:$failed"
+            echo "::error::Social drafts failed for:$failed"
             exit 1
           fi
 
       - name: Upload drafts as artifact
-        if: always() && hashFiles('_socials_out/*.md') != ''
+        if: always() && steps.generate.outputs.staged == 'true' && hashFiles('_socials_out/*.md') != ''
         uses: actions/upload-artifact@v4
         with:
           name: social-drafts
@@ -112,13 +141,16 @@ jobs:
           retention-days: 90
 
       - name: Summary
-        if: always()
+        # Only read the staging directory the generate step created.
+        if: always() && steps.generate.outputs.staged == 'true'
         run: |
           echo "## Social drafts" >> "$GITHUB_STEP_SUMMARY"
+          [ -L _socials_out ] && exit 0
           for f in _socials_out/*.md; do
-            [ -e "$f" ] || continue
+            [ -f "$f" ] && [ ! -L "$f" ] || continue
+            name="${f##*/}"
             echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "### $(basename "$f" .md)" >> "$GITHUB_STEP_SUMMARY"
+            echo "### ${name%.md}" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             cat "$f" >> "$GITHUB_STEP_SUMMARY"
