@@ -6,7 +6,7 @@ import { EarnedMediaList } from './_components/EarnedMediaList'
 import { FollowFooter } from './_components/FollowFooter'
 import { StatsBar } from './_components/StatsBar'
 import { getAllEpisodes } from '@/lib/episodes'
-import { parseChapters, type Chapter } from '@/lib/chapters'
+import type { Chapter } from '@/lib/chapters'
 
 export const revalidate = 3600
 
@@ -14,7 +14,7 @@ export default async function BczYapzPage() {
   const episodes = await getAllEpisodes()
   const chaptersBySlug: Record<string, Chapter[] | null> = {}
   for (const ep of episodes) {
-    chaptersBySlug[ep.slug] = await parseChapters(ep.slug)
+    chaptersBySlug[ep.slug] = ep.frontmatter.chapters ?? null
   }
 
   const latest = episodes[0]

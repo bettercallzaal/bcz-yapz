@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
-import { parseChapters } from '@/lib/chapters'
+import { chapterToSec } from '@/lib/chapters'
 import { parseTranscript, formatTimestamp } from '@/lib/transcript'
 import { relatedEpisodes } from '@/lib/related'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
@@ -80,7 +80,7 @@ export default async function EpisodePage({ params }: PageProps) {
 
   const fm = ep.frontmatter
   const epNum = fm.episode
-  const chapters = await parseChapters(slug)
+  const chapters = fm.chapters
   const transcript = parseTranscript(slug)
   const related = relatedEpisodes(ep, episodes, 3)
 
@@ -185,6 +185,17 @@ export default async function EpisodePage({ params }: PageProps) {
         </section>
       ) : null}
 
+      {fm.takeaways && (
+        <section className="bg-[#0a1628] px-4 py-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="text-lg font-semibold">Key takeaways</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-white/85 marker:text-[#f5a623]">
+              {fm.takeaways.map((point) => <li key={point}>{point}</li>)}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {chapters && chapters.length > 0 ? (
         <section className="bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl">
@@ -243,11 +254,12 @@ export default async function EpisodePage({ params }: PageProps) {
           <div className="mx-auto max-w-3xl">
             <h2 className="text-lg font-semibold">Transcript</h2>
             <p className="mt-1 text-xs text-white/50">
+              {fm.transcript_source === 'youtube-auto-en' && 'Automatic captions from YouTube. '}
               Click any timestamp to jump to that point in the YouTube video.
             </p>
             <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-white/85">
-              {transcript.paragraphs.map((para, idx) => (
-                <p key={`${para.startSec}-${idx}`} id={`t-${para.startSec}`}>
+              {transcript.paragraphs.map((para) => (
+                <p key={para.anchor} id={para.anchor}>
                   {youtubeId ? (
                     <SeekButton
                       sec={para.startSec}
@@ -338,11 +350,4 @@ export default async function EpisodePage({ params }: PageProps) {
       </footer>
     </main>
   )
-}
-
-function chapterToSec(ts: string): number {
-  const parts = ts.split(':').map((p) => Number(p))
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
-  if (parts.length === 2) return parts[0] * 60 + parts[1]
-  return 0
 }

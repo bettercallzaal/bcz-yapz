@@ -38,6 +38,12 @@ export const EpisodeFrontmatterSchema = z.object({
     .optional()
     .default({ orgs: [], people: [], projects: [] }),
   summary: z.string().optional().default(''),
+  takeaways: z.array(z.string().trim().min(1)).min(3).max(5).optional(),
+  chapters: z.array(z.object({
+    timestamp: z.string().regex(/^(?:\d+:)?[0-5]?\d:[0-5]\d$/),
+    title: z.string().trim().min(1),
+  })).optional(),
+  transcript_source: z.literal('youtube-auto-en').optional(),
   action_items: z.array(z.string()).optional().default([]),
   status: z
     .enum(['raw-undated', 'raw', 'cleaned', 'annotated'])

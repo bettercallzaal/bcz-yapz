@@ -30,6 +30,19 @@ entities:
   projects:
     - WaveWarZ
     - WaveZStation
+takeaways:
+  - "Retrospect made music NFTs on Polygon and still has them in a wallet."
+  - "Older games forced players to start over after losing their last life, even near the end."
+  - "Adding original songs to Beat Saber gave Retrospect a way to play along with the music."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Retrospect"
+  - timestamp: "5:06"
+    title: "Music NFTs on Polygon"
+  - timestamp: "14:48"
+    title: "Playing without save points"
+  - timestamp: "25:57"
+    title: "Putting original music into Beat Saber"
 summary: "Retrospect talks about retro gaming, music production, AI music tools, WaveZStation releases, and the WaveWarZ community. Recorded the day before his WaveWarZ battle with S.R. Chappell on 15 November 2026."
 youtube_url: https://www.youtube.com/watch?v=06u0eKEZOgY
 youtube_video_id: 06u0eKEZOgY

@@ -31,6 +31,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/bcz yapz with saltorius.docx
+takeaways:
+  - "Saltorious.eth started with a small experiment to see how few resources a group of agents needed to deliberate."
+  - "Passing each answer to the next agent produced a stack of responses with little real debate."
+  - "A Farcaster profile gives a game character a starting personality while leaving room for it to act differently."
+chapters:
+  - timestamp: "0:07"
+    title: "Opening with Saltorious.eth"
+  - timestamp: "19:39"
+    title: "Running several agents together"
+  - timestamp: "20:34"
+    title: "Passing context between agents"
+  - timestamp: "23:28"
+    title: "Profiles and character design"
 summary: |
   In Episode 12 of BCZ YapZ, Zaal sits down with Saltorious.eth, a builder in the Farcaster ecosystem and creator of Among Traders, an AI agent-powered social deduction game. They break down Saltorious’s path from traditional finance into crypto, his experience building across DeFi and Web3 gaming, and why Farcaster has become one of the most powerful environments for builders today. The conversation explores how distribution, identity, and embedded wallets are reshaping product development.
 action_items: []
