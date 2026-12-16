@@ -24,6 +24,73 @@ SITE_URL = "https://bczyapz.com"
 HOST_FC = "@zaal"
 HOST_X = "@bettercallzaal"
 
+# Episode slugs are the transcript filename without .md: lowercase letters,
+# digits and single hyphens (e.g. 2026-05-12-eriks-jonathan-fotocaster,
+# undated-deepa-grantorb). Anything else is rejected before it touches a path.
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+MAX_SLUG_LEN = 100
+# Platforms the drafts are written for. parse_handles refuses anything else.
+PLATFORMS = ("farcaster", "x")
+# Farcaster usernames and X handles: letters, digits, underscore, dot, hyphen.
+HANDLE_RE = re.compile(r"^@[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$")
+MAX_FIELD_LEN = 200
+
+
+class InputError(ValueError):
+    """A slug, handle or frontmatter value failed validation."""
+
+
+def validate_slug(slug: object) -> str:
+    """Return slug if it is a safe episode slug, else raise InputError."""
+    if not isinstance(slug, str) or not slug:
+        raise InputError("slug is empty; pass the transcript filename without .md")
+    if len(slug) > MAX_SLUG_LEN:
+        raise InputError(f"slug is {len(slug)} characters; the limit is {MAX_SLUG_LEN}")
+    if not SLUG_RE.fullmatch(slug):  # fullmatch: '$' alone lets 'ep\n' through
+        raise InputError(
+            f"invalid slug {slug!r}: use lowercase letters, digits and single hyphens "
+            "only (no paths, dots, slashes, spaces or .md suffix)"
+        )
+    return slug
+
+
+def _inside(child: Path, parent: Path) -> bool:
+    try:
+        child.resolve().relative_to(parent.resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def transcript_path(slug: str, transcripts_dir: Path = TRANSCRIPTS_DIR) -> Path:
+    """Path of the transcript for a validated slug, confined to transcripts_dir."""
+    validate_slug(slug)
+    path = transcripts_dir / f"{slug}.md"
+    if not _inside(path, transcripts_dir):
+        raise InputError(f"slug {slug!r} resolves outside {transcripts_dir}")
+    return path
+
+
+def socials_path(slug: str, socials_dir: Path = SOCIALS_DIR) -> Path:
+    """Path of the drafts file for a validated slug, confined to socials_dir."""
+    validate_slug(slug)
+    path = socials_dir / f"{slug}.md"
+    if not _inside(path, socials_dir):
+        raise InputError(f"slug {slug!r} resolves outside {socials_dir}")
+    return path
+
+
+def _check_field(name: str, value: object) -> str:
+    if not isinstance(value, str):
+        raise InputError(f"frontmatter {name} must be a single line of text")
+    if len(value) > MAX_FIELD_LEN:
+        raise InputError(
+            f"frontmatter {name} is {len(value)} characters; the limit is {MAX_FIELD_LEN}"
+        )
+    if any(ord(c) < 32 or ord(c) == 127 for c in value):
+        raise InputError(f"frontmatter {name} contains control characters")
+    return value
+
 
 def read_frontmatter(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
@@ -54,14 +121,22 @@ def read_frontmatter(path: Path) -> dict:
 
 
 def parse_handles(links: list[str], platform: str) -> list[str]:
+    if platform not in PLATFORMS:
+        raise InputError(f"unknown platform {platform!r}; expected one of {', '.join(PLATFORMS)}")
     out: list[str] = []
     for link in links:
+        _check_field("guest_links entry", link)
         m = re.match(r"^\s*(\w+)\s*:\s*(.+)$", link)
         if not m:
             continue
         if m.group(1).lower() != platform:
             continue
         h = m.group(2).strip()
+        if h.startswith("@") and not HANDLE_RE.fullmatch(h):
+            raise InputError(
+                f"invalid {platform} handle {h!r} in guest_links: expected @ followed by "
+                "up to 64 letters, digits, underscores, dots or hyphens"
+            )
         if h.startswith("@") and h not in out:
             out.append(h)
     return out
@@ -78,10 +153,15 @@ def join_handles(handles: list[str], fallback: str) -> str:
 
 
 def build_drafts(slug: str, fm: dict) -> dict:
-    guest = fm.get("guest", "")
-    org = fm.get("guest_org", "")
+    validate_slug(slug)
+    guest = _check_field("guest", fm.get("guest", ""))
+    org = _check_field("guest_org", fm.get("guest_org", ""))
     org_suffix = f" ({org})" if org else ""
     links = fm.get("guest_links", []) or []
+    if links == "[]":  # inline empty list, e.g. `guest_links: []`
+        links = []
+    if not isinstance(links, list):
+        raise InputError("frontmatter guest_links must be a list")
     fc_guests = join_handles(parse_handles(links, "farcaster"), guest)
     x_guests = join_handles(parse_handles(links, "x"), guest)
 
@@ -118,13 +198,17 @@ def main() -> None:
     ap.add_argument("--slug", required=True, help="transcript filename without .md")
     args = ap.parse_args()
 
-    path = TRANSCRIPTS_DIR / f"{args.slug}.md"
-    if not path.exists():
-        print(f"error: {path} not found", file=sys.stderr)
-        sys.exit(1)
-
-    fm = read_frontmatter(path)
-    drafts = build_drafts(args.slug, fm)
+    try:
+        path = transcript_path(args.slug, TRANSCRIPTS_DIR)
+        if not path.is_file():
+            print(f"error: {path} not found", file=sys.stderr)
+            sys.exit(1)
+        fm = read_frontmatter(path)
+        drafts = build_drafts(args.slug, fm)
+        out_path = socials_path(args.slug, SOCIALS_DIR)
+    except InputError as e:
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(2)
 
     out = f"""# Social drafts - {args.slug}
 
@@ -150,7 +234,6 @@ One-click compose:
 """
 
     SOCIALS_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = SOCIALS_DIR / f"{args.slug}.md"
     out_path.write_text(out, encoding="utf-8")
     print(f"wrote {out_path.relative_to(REPO)}")
     print()

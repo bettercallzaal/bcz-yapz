@@ -25,15 +25,38 @@ jobs:
 
       - name: Find published episodes missing social drafts
         id: find
+        env:
+          # Untrusted input: passed through env and validated, never
+          # interpolated into the script text.
+          INPUT_SLUG: ${{ github.event.inputs.slug }}
         run: |
+          set -euo pipefail
+          # Same rule as validate_slug in scripts/draft-socials.py.
+          slug_re='^[a-z0-9]+(-[a-z0-9]+)*$'
+          valid_slug() {
+            # [[ =~ ]] matches the whole string, so an embedded newline fails.
+            [ "${#1}" -le 100 ] && [[ "$1" =~ $slug_re ]]
+          }
           mkdir -p _socials_out
-          if [ -n "${{ github.event.inputs.slug }}" ]; then
-            slugs="${{ github.event.inputs.slug }}"
+          if [ -n "$INPUT_SLUG" ]; then
+            if ! valid_slug "$INPUT_SLUG"; then
+              echo "::error::Invalid slug input. Use the transcript filename without .md: lowercase letters, digits and single hyphens, at most 100 characters."
+              exit 1
+            fi
+            if [ ! -f "content/transcripts/$INPUT_SLUG.md" ]; then
+              echo "::error::No transcript content/transcripts/$INPUT_SLUG.md"
+              exit 1
+            fi
+            slugs="$INPUT_SLUG"
           else
             slugs=""
             for f in content/transcripts/*.md; do
               [ -e "$f" ] || continue
               slug="$(basename "$f" .md)"
+              if ! valid_slug "$slug"; then
+                echo "::error::Transcript filename is not a valid episode slug: $f"
+                exit 1
+              fi
               if grep -q '^youtube_url:' "$f"; then
                 slugs="$slugs $slug"
               fi
@@ -43,16 +66,25 @@ jobs:
           echo "Will draft socials for:$slugs"
 
       - name: Generate social drafts
+        env:
+          SLUGS: ${{ steps.find.outputs.slugs }}
         run: |
-          for slug in ${{ steps.find.outputs.slugs }}; do
-            python3 scripts/draft-socials.py --slug "$slug" || echo "failed: $slug"
+          set -uo pipefail
+          set -f  # no glob expansion when splitting the slug list
+          failed=""
+          for slug in $SLUGS; do
+            python3 scripts/draft-socials.py --slug "$slug" || failed="$failed $slug"
           done
           if [ -d content/socials ]; then
             mv content/socials/*.md _socials_out/ 2>/dev/null || true
           fi
+          if [ -n "$failed" ]; then
+            echo "::error::draft-socials.py failed for:$failed"
+            exit 1
+          fi
 
       - name: Upload drafts as artifact
-        if: hashFiles('_socials_out/*.md') != ''
+        if: always() && hashFiles('_socials_out/*.md') != ''
         uses: actions/upload-artifact@v4
         with:
           name: social-drafts
@@ -60,14 +92,15 @@ jobs:
           retention-days: 90
 
       - name: Summary
+        if: always()
         run: |
-          echo "## Social drafts" >> $GITHUB_STEP_SUMMARY
+          echo "## Social drafts" >> "$GITHUB_STEP_SUMMARY"
           for f in _socials_out/*.md; do
             [ -e "$f" ] || continue
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "### $(basename "$f" .md)" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            cat "$f" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "### $(basename "$f" .md)" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat "$f" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
           done
