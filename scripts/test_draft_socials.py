@@ -507,8 +507,11 @@ class WorkflowStaticTest(unittest.TestCase):
         # Re-review 1: no glob, no mv; copy only the per-slug draft path.
         body = step_script(self.text, GENERATE)
         self.assertNotRegex(body, r"/\*|\*\.md")  # no file globs
-        self.assertNotRegex(body, r"\bmv\b")
-        self.assertIn('cp -- "$src" "$stage/$slug.md"', body)
+        # The only mv is the in-stage rename; nothing is moved out of content/.
+        self.assertNotRegex(body, r"\bmv\b[^\n]*content/")
+        self.assertEqual(len(re.findall(r"\bmv\b", body)), 1)
+        self.assertIn('cp -- "$src" "$part"', body)
+        self.assertIn('mv -f -- "$part" "$stage/$slug.md"', body)
         self.assertNotIn("mkdir -p _socials_out", self.text)
 
     def test_collection_failures_are_not_suppressed(self):
@@ -754,6 +757,31 @@ class WorkflowStepShellTest(unittest.TestCase):
         self.assertIn("::error::Expected draft content/socials/ep-b.md is missing", r.stdout)
         self.assertIn("failed for: ep-b", r.stdout)
         self.assertEqual(self._staged(), ["ep-a.md"])
+
+    def test_partial_copy_is_never_staged(self):
+        # Final review: a cp that writes partial data and exits 1 must not
+        # leave a <slug>.md for Upload or Summary to pick up.
+        bindir = self.dir / "bin"
+        bindir.mkdir()
+        cp = bindir / "cp"
+        cp.write_bytes((
+            "#!/bin/sh\n"
+            'for a in "$@"; do last="$a"; done\n'
+            'printf partial > "$last"\n'
+            "exit 1\n"
+        ).encode())
+        cp.chmod(0o755)
+        r, calls, _ = self._generate(" ep-a")
+        self.assertEqual(calls, ["ep-a"])
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("::error::Could not stage content/socials/ep-a.md", r.stdout)
+        self.assertIn("failed for: ep-a", r.stdout)
+        # Nothing matches the upload glob _socials_out/*.md, and no partial remains.
+        self.assertEqual(self._staged(), [])
+        self.assertEqual(list((self.dir / "_socials_out").glob("*.md")), [])
+        _, summary = self._summary()
+        self.assertNotIn("###", summary)
+        self.assertNotIn("partial", summary)
 
     def test_invalid_slugs_never_reach_the_script(self):
         r, calls, _ = self._generate(" ep-a ../x a* Bad")

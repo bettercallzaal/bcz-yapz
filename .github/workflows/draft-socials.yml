@@ -121,8 +121,12 @@ jobs:
               failed="$failed $slug"
               continue
             fi
-            if ! cp -- "$src" "$stage/$slug.md"; then
-              echo "::error::Could not stage $src into $stage."
+            # Copy to a non-Markdown temp name, then rename. Upload and
+            # Summary only match the .md suffix, so they never see a partial copy.
+            part="$stage/$slug.md.part"
+            if ! cp -- "$src" "$part" || ! mv -f -- "$part" "$stage/$slug.md"; then
+              rm -f -- "$part" "$stage/$slug.md"
+              echo "::error::Could not stage $src into $stage; partial copy removed."
               failed="$failed $slug"
               continue
             fi
