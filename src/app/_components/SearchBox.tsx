@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import FlexSearchModule from 'flexsearch'
 
@@ -56,15 +56,16 @@ function highlight(text: string, query: string): string {
 
 export function SearchBox() {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<SearchDoc[]>([])
+  const [index, setIndex] = useState<{
+    engine: FlexSearchDoc
+    docs: Map<string, SearchDoc>
+  } | null>(null)
   const [loading, setLoading] = useState(false)
   const [open, setOpen] = useState(false)
-  const indexRef = useRef<FlexSearchDoc | null>(null)
-  const docsRef = useRef<Map<string, SearchDoc>>(new Map())
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   async function loadIndex() {
-    if (indexRef.current) return
+    if (index || loading) return
     setLoading(true)
     try {
       const res = await fetch('/search-index.json')
@@ -76,37 +77,34 @@ export function SearchBox() {
         },
         tokenize: 'forward',
       })
+      const docs = new Map<string, SearchDoc>()
       for (const doc of data.docs) {
         idx.add(doc)
-        docsRef.current.set(doc.id, doc)
+        docs.set(doc.id, doc)
       }
-      indexRef.current = idx
+      setIndex({ engine: idx, docs })
     } finally {
       setLoading(false)
     }
   }
 
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults([])
-      return
-    }
-    if (!indexRef.current) return
-    const hits = indexRef.current.search(query, { limit: 8 })
+  const results = useMemo(() => {
+    if (!query.trim() || !index) return []
+    const hits = index.engine.search(query, { limit: 8 })
     const seen = new Set<string>()
     const merged: SearchDoc[] = []
     for (const fieldHits of hits) {
       for (const id of fieldHits.result) {
         if (seen.has(id)) continue
         seen.add(id)
-        const doc = docsRef.current.get(id)
+        const doc = index.docs.get(id)
         if (doc) merged.push(doc)
         if (merged.length >= 12) break
       }
       if (merged.length >= 12) break
     }
-    setResults(merged)
-  }, [query])
+    return merged
+  }, [index, query])
 
   useEffect(() => {
     function onClick(e: MouseEvent) {

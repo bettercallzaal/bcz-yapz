@@ -7,12 +7,14 @@ import type { Chapter } from '@/lib/chapters'
 
 interface EpisodeListCardProps {
   episode: Episode
+  hideSummary?: boolean
   chapters: Chapter[] | null
 }
 
 export function EpisodeListCard({
   episode,
   chapters,
+  hideSummary,
 }: EpisodeListCardProps) {
   const { frontmatter, hasYoutube, thumbnailUrl } = episode
   const epNumber = frontmatter.episode
@@ -89,7 +91,7 @@ export function EpisodeListCard({
                 {frontmatter.guest_org}
               </p>
             ) : null}
-            {frontmatter.summary ? (
+            {!hideSummary && frontmatter.summary ? (
               <p className="mt-2 line-clamp-2 text-sm text-white/70">
                 {frontmatter.summary}
               </p>
