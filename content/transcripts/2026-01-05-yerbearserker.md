@@ -32,6 +32,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/BCZYapZ ep7 w_yerb.docx
+takeaways:
+  - "Public records give members a way to check what happened to community funds."
+  - "The distribution view shows when a transfer happened and who received it."
+  - "The leaderboard multiplies token holdings by a booster score, so balances alone do not determine rank."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Yerbearserker"
+  - timestamp: "6:39"
+    title: "Transparency on a blockchain"
+  - timestamp: "23:59"
+    title: "Distribution receipts"
+  - timestamp: "28:07"
+    title: "How boosters affect rankings"
 summary: |
   In this episode of BCZ YapZ, Zaal sits down with Jordan (aka Yerbearserker), co-founder of Empire Builder, for a wide-ranging conversation on building sustainable onchain ecosystems. Jordan walks through his unconventional path into Web3 - from outdoor education and digital media to token design - and lays out the philosophy behind Empire Builder: helping creators and communities move from idea to durable, generative infrastructure. The discussion digs deep into digital scarcity, creator tokens, incentives, and why value should be built in products and communities first, not price charts.
 action_items: []

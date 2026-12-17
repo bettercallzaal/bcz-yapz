@@ -28,6 +28,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/bczyapz w_roaring sensai.docx
+takeaways:
+  - "Roaring Sensei credits the story around Ryan Cohen and Roaring Kitty with drawing him to GameStop."
+  - "A public presence also brings aggressive replies that creators have to learn to handle."
+  - "The conversation makes a case for talking openly about mental health within online communities."
+chapters:
+  - timestamp: "0:05"
+    title: "Opening with Roaring Sensei"
+  - timestamp: "5:39"
+    title: "Discovering GameStop"
+  - timestamp: "15:15"
+    title: "Handling hostile responses"
+  - timestamp: "23:54"
+    title: "Mental health in online communities"
 summary: |
   In Episode 11 of BCZ YapZ, BetterCallZaal sits down with Roaring Sensei for a wide-ranging conversation that moves from martial arts philosophy to GameStop culture, community building, and the realities of growing an online presence.
 action_items: []

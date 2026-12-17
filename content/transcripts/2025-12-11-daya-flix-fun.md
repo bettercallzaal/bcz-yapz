@@ -29,6 +29,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/flixfunbczyaps.docx
+takeaways:
+  - "The same publishing tools handle live streams and videos that viewers can watch later."
+  - "Creators can change both the image and the text that introduce a link."
+  - "The Spotify walkthrough shows where to look for the embed option when adding a playlist."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Daya"
+  - timestamp: "7:00"
+    title: "Live and on-demand video"
+  - timestamp: "18:38"
+    title: "Custom images and text"
+  - timestamp: "21:19"
+    title: "Embedding a Spotify playlist"
 summary: |
   BetterCallZaal sits with Daya, co contributor at Flix.Fun, for a detailed look at the new homepage system, the upcoming meDaya node, and the shift from Cosmos to Base. Daya explains how Flix.Fun evolved from years of work in the Cosmos ecosystem, why creator owned pages matter, and how their new Base deployment enables fast onboarding with email and gasless transactions. The conversation covers live streaming infrastructure, content distribution, video embeds, and what creators gain from hosting pages onchain.
 action_items: []

@@ -79,6 +79,19 @@ entities:
 source:
   video: Movies/bcz stream/BCZyapz/nik/bcz yapz w_nikoline.mp4
   docx: Movies/bcz stream/BCZyapz/nik/bcz yapz w_nikoline.docx
+takeaways:
+  - "Events and visits give hubs in different places a common starting point for collaboration."
+  - "Even groups experimenting with new ways to govern themselves still have to pay rent and file taxes."
+  - "The discussion of Polis shows how teams can adapt an existing deliberation tool for another community."
+chapters:
+  - timestamp: "0:08"
+    title: "Opening with Nikoline Arns"
+  - timestamp: "6:43"
+    title: "What local hubs share"
+  - timestamp: "13:19"
+    title: "Rent, taxes and running a space"
+  - timestamp: "21:28"
+    title: "Tools for public deliberation"
 summary: >-
   Nikoline of Hubs Network on connecting physical web3/coordination hubs
   worldwide, sociocracy as a fractal governance tool, and the Plural Events

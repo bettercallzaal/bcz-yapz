@@ -81,6 +81,19 @@ source:
   video: Movies/bcz stream/BCZyapz/kenny/bczyapzwkenny.mp4
   docx: Movies/bcz stream/BCZyapz/kenny/bczyapzwkenny.docx
 status: cleaned
+takeaways:
+  - "Kenny traces the bounty idea back to a question about coordinating people in healthcare."
+  - "Giving a DAO the decision could change what entrants submit."
+  - "The wording of a bounty shapes what contributors make, so the brief deserves as much thought as the reward."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Kenny"
+  - timestamp: "5:05"
+    title: "Coordination in healthcare"
+  - timestamp: "14:42"
+    title: "Who judges a bounty"
+  - timestamp: "22:28"
+    title: "Writing a useful brief"
 summary: |
   Zaal sits with Kenny (founder of POIDH - Picture or It Didn't Happen),
   introduced via Maceo on the Let's Talk About Eth podcast. Kenny walks through

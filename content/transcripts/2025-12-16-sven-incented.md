@@ -30,6 +30,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/bczyapz w_sven.docx
+takeaways:
+  - "A broad brief gives contributors room to choose a format while keeping the work tied to the community's mission."
+  - "Incented groups submissions into cycles so people can enter the current round."
+  - "Organizers can reward a fixed number of entries or set a vote threshold for winners."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Sven"
+  - timestamp: "10:38"
+    title: "A creative brief for the community"
+  - timestamp: "13:20"
+    title: "Opening Incented"
+  - timestamp: "17:19"
+    title: "Choosing a voting threshold"
 summary: |
   ZM we’re yapping with Sven, founder of Incented - the on-chain protocol redefining how communities coordinate, reward, and create together. From his early experiments in DAOs to engineering a system for equitable contribution, Sven’s approach to decentralized collaboration blends real-world management principles with Web3’s open ethos.
 action_items: []

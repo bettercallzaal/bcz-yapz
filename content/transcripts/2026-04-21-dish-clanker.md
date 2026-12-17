@@ -62,6 +62,19 @@ entities:
 source:
   video: Movies/bcz stream/BCZyapz/jack/bcz yapz w_dish.mp4
   docx: Movies/bcz stream/BCZyapz/jack/bcz yapz w_dish.docx
+takeaways:
+  - "Jack Dishman worked on publishing tools before building a token launcher."
+  - "Early demand was high enough that the team sometimes turned the service off overnight."
+  - "Clanker added vaults in version 3.1 so creators could set aside part of a token's supply."
+chapters:
+  - timestamp: "0:08"
+    title: "Opening with Jack Dishman"
+  - timestamp: "5:23"
+    title: "Early work on Blogchain"
+  - timestamp: "10:17"
+    title: "Launch demand and vaults"
+  - timestamp: "14:36"
+    title: "When a developer sells tokens"
 summary: >-
   Jack Dishman (Dish) on building Clanker - the Farcaster-native ERC20 token
   launcher - how an in-feed AI agent became a launchpad, the evolution from

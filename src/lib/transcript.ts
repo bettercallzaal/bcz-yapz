@@ -7,6 +7,7 @@ const TRANSCRIPTS_DIR = path.join(process.cwd(), 'content/transcripts')
 const TIMESTAMP_RE = /\[(\d{2}):(\d{2}):(\d{2})\]/g
 
 export interface TranscriptParagraph {
+  anchor: string
   startSec: number
   text: string
 }
@@ -38,6 +39,7 @@ export function parseTranscript(slug: string): ParsedTranscript | null {
   const lines = body.split('\n').filter((line) => line.trim().length > 0)
 
   const paragraphs: TranscriptParagraph[] = []
+  const occurrences = new Map<number, number>()
   let lastSec = 0
 
   for (const line of lines) {
@@ -49,7 +51,10 @@ export function parseTranscript(slug: string): ParsedTranscript | null {
       .replace(/\s+/g, ' ')
       .trim()
     if (!cleaned) continue
-    paragraphs.push({ startSec, text: cleaned })
+    const count = (occurrences.get(startSec) ?? 0) + 1
+    occurrences.set(startSec, count)
+    const anchor = count === 1 ? `t-${startSec}` : `t-${startSec}-${count}`
+    paragraphs.push({ anchor, startSec, text: cleaned })
     if (startSec > lastSec) lastSec = startSec
   }
 

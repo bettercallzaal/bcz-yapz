@@ -31,6 +31,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/BCZ YapZ w_ Jordan.docx
+takeaways:
+  - "The chance to mine a valuable item was enough to get Jordan up in the middle of the night."
+  - "Working with teammates and users in different countries makes language barriers a practical concern."
+  - "Jordan describes a peer-to-peer exchange design intended to limit the effect of a trade on the market price."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Jordan"
+  - timestamp: "6:15"
+    title: "Setting alarms to mine items"
+  - timestamp: "17:51"
+    title: "Working across languages"
+  - timestamp: "27:25"
+    title: "Peer-to-peer exchange"
 summary: |
   This conversation dives deep into the evolution of building in Web3-from early crypto experiences and NFT markets to the emerging reality of agent-driven systems and mechanism design. Zaal sits down with Jordan (JK Charters) to unpack lessons from past cycles, including the rise of meme coins, NFT liquidity challenges, and the breakdown of long-term holding behavior.
 action_items: []

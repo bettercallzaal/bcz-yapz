@@ -58,6 +58,19 @@ entities:
 source:
   video: Movies/bcz stream/BCZyapz/hannah/bcz yapz w_hannah.mp4
   docx: Movies/bcz stream/BCZyapz/hannah/bcz yapz w_hannah.docx
+takeaways:
+  - "Expansion left Farm Drop running four separate systems for markets with different producers."
+  - "Customers order by a deadline and pay a pickup fee, saving trips to individual farms."
+  - "School gardens give children a chance to learn how to grow their own food."
+chapters:
+  - timestamp: "0:08"
+    title: "Opening with Hannah"
+  - timestamp: "5:24"
+    title: "Four local markets"
+  - timestamp: "15:07"
+    title: "Ordering before pickup"
+  - timestamp: "23:00"
+    title: "School gardens"
 summary: >-
   Hannah of Farm Drop on building a volunteer-driven local food network across
   Downeast Maine since 2011, the Food for Health mutual-aid program, and an

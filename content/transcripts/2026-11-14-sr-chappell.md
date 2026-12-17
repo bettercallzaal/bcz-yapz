@@ -28,6 +28,19 @@ entities:
     - Hurricane
   projects:
     - WaveWarZ
+takeaways:
+  - "S.R. Chappell draws on a collection of earlier poems when writing songs."
+  - "Having listeners recognize a song matters more to S.R. Chappell than personal fame."
+  - "Earning royalties is one of the goals S.R. Chappell sets for 2027."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with S.R. Chappell"
+  - timestamp: "5:21"
+    title: "Turning poems into songs"
+  - timestamp: "12:05"
+    title: "Recognition and privacy"
+  - timestamp: "20:50"
+    title: "Royalty hopes for 2027"
 summary: "S.R. Chappell talks about her songwriting and poetry, how NFT art and AI music tools led her to making songs, and how she found WaveWarZ through X spaces. Recorded the day before her WaveWarZ battle with Retrospect on 15 November 2026."
 youtube_url: https://www.youtube.com/watch?v=qC-5H_Pulhc
 youtube_video_id: qC-5H_Pulhc

@@ -33,6 +33,19 @@ source:
   docx: >-
     Movies/bcz stream/BCZyapz/transcripts/BCZ YapZ ep. 7 w_Diviflyy from Empire
     Builder.docx
+takeaways:
+  - "Diviflyy built an early following on Farcaster before turning to new projects."
+  - "A creator can start with a new token or bring an existing Base token into Empire Builder."
+  - "The migration tool checks the token address to see whether the user owns or created the token."
+chapters:
+  - timestamp: "0:08"
+    title: "Opening with Diviflyy"
+  - timestamp: "6:40"
+    title: "Building a following on Farcaster"
+  - timestamp: "18:43"
+    title: "New and existing tokens"
+  - timestamp: "21:49"
+    title: "The migration tool"
 summary: |
   In this episode of BCZ YapZ, Zaal sits down with Adrian (aka Divifly), the lead developer behind Empire Builder, for a deep dive into the technical infrastructure and future roadmap of the platform. Adrian shares his long history in the cryptocurrency space-from mining Dogecoin on a laptop in 2013 and navigating the 2017 ICO boom to his work as a technical writer for major protocols like Scroll and Rootstock.
 action_items: []

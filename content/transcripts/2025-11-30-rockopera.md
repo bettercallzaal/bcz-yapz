@@ -32,6 +32,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/bczyapz w_w rockopera.docx
+takeaways:
+  - "Rock Opera is building an Ethereum contract that treats a color as a token."
+  - "A community could give each wallet a distinct color that members recognize at a glance."
+  - "Separate online identities let one artist experiment with different personas."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Rock Opera"
+  - timestamp: "5:12"
+    title: "Tokenizing color on Ethereum"
+  - timestamp: "9:10"
+    title: "A color for each wallet"
+  - timestamp: "19:05"
+    title: "Different identities online"
 summary: |
   BetterCallZaal sits down with Rock Opera, an engineer, pianist, and on-chain artist from Boston, to explore the intersection of art, code, and identity. Rock shares how a fascination with color naming became a blockchain project for tokenized color, what “natively on-chain” really means, and how composability is shaping the next wave of digital art. The conversation moves from the philosophy of ownership to practical coding, AI as a creative assistant, and the future of artist provenance.
 action_items: []

@@ -24,6 +24,7 @@ interface SearchDoc {
   guestOrg?: string
   topics: string[]
   startSec: number
+  anchor?: string
   text: string
 }
 
@@ -158,7 +159,7 @@ export function SearchBox() {
               {results.map((r) => (
                 <li key={r.id}>
                   <Link
-                    href={`/ep/${r.slug}#t-${r.startSec}`}
+                    href={`/ep/${r.slug}#${r.anchor ?? `t-${r.startSec}`}`}
                     onClick={() => setOpen(false)}
                     className="block px-3 py-2 text-sm transition hover:bg-white/5"
                   >

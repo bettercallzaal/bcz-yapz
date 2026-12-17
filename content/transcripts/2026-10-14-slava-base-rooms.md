@@ -26,6 +26,19 @@ entities:
   projects:
     - Base Rooms
     - WaveZStation
+takeaways:
+  - "A Buddy can visit another desktop so two people can listen to music together."
+  - "The gallery checks ownership before letting a user display an NFT as a background."
+  - "The chat demo starts with a question about the contents of a wallet."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Slava"
+  - timestamp: "16:22"
+    title: "A Buddy visits another desktop"
+  - timestamp: "21:01"
+    title: "Using an NFT as a background"
+  - timestamp: "22:01"
+    title: "Asking a Buddy about a wallet"
 summary: "Slava, a builder and former audio producer, tours Base Rooms, an online desktop with the feel of the early internet where your Buddy visits a friend's desktop and you listen to music together. They talk about building at night with AI tools, keeping art and music on chain, and what that does to a creator's rights."
 youtube_url: https://www.youtube.com/watch?v=PgSQk_YvJ90
 youtube_video_id: PgSQk_YvJ90

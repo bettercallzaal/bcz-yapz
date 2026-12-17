@@ -73,6 +73,19 @@ source:
   video: Movies/bcz stream/BCZyapz/andy/bczyapzwandy.mp4
   docx: Movies/bcz stream/BCZyapz/andy/bczyapzwandy.docx
 status: cleaned
+takeaways:
+  - "Andy Minton describes the challenge of maintaining a live game while adding Web3 features."
+  - "The Unity walkthrough introduces the unibo as one of several enemy types in development."
+  - "Players can recover dropped items and continue a delivery."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Andy Minton"
+  - timestamp: "6:15"
+    title: "Keeping a live game running"
+  - timestamp: "19:04"
+    title: "Designing enemies in Unity"
+  - timestamp: "26:39"
+    title: "Delivery rules and dropped items"
 summary: |
   Zaal sits with Andy Minton (Hangry Andy) of Hangry Animals + Hang Studio. 27-year creative
   veteran (creative director, animation studio owner, agency lead) who jumped to Web3 in 2020,

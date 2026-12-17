@@ -29,6 +29,19 @@ entities:
     - Stilo World
     - Cyberfy
     - WaveWarZ
+takeaways:
+  - "Gigi and Stilo started following each other before a music battle brought their circles together."
+  - "The team brought in an AI helper when keeping up with several pages became difficult."
+  - "Organizing people in Discord gave Gigi a role in making a community track without recording music."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Gigi"
+  - timestamp: "7:15"
+    title: "Connecting with Stilo"
+  - timestamp: "17:46"
+    title: "Managing several pages"
+  - timestamp: "28:17"
+    title: "Organizing a track in Discord"
 summary: "Gigi tells how going back to concerts led her to X spaces and to Stilo World's music. She helps Stilo with Lit Studio, where artists add songs and people stream them, and with Cyberfy, a site for web3 events. Then she and Zaal talk WaveWarZ."
 youtube_url: https://www.youtube.com/watch?v=YdR6G8uex00
 youtube_video_id: YdR6G8uex00

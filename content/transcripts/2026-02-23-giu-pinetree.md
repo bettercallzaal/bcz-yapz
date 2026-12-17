@@ -67,6 +67,19 @@ entities:
 source:
   video: Movies/bcz stream/BCZyapz/transcripts/bcz yapz w_giu.mp4
   docx: Movies/bcz stream/BCZyapz/transcripts/bcz yapz w_giu.docx
+takeaways:
+  - "Juliano went from starting a company to joining other teams in the Bay Area."
+  - "The competition analogy separates steady practice from the ability to perform at a decisive moment."
+  - "Pinetree used its Farcaster integration to reach its first group of creators."
+chapters:
+  - timestamp: "0:05"
+    title: "Opening with Juliano"
+  - timestamp: "4:24"
+    title: "Joining Bay Area startups"
+  - timestamp: "11:36"
+    title: "Consistency under pressure"
+  - timestamp: "17:25"
+    title: "Pinetree's first audience"
 summary: >-
   Juliano (GIU) from Pinetree on his path from Brazilian Math Olympiads to MIT
   AI Lab (Minsky, Winston), writing a viral GPT-2 explainer, Transcend director
