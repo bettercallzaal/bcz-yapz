@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
@@ -72,7 +72,7 @@ export default async function EpisodeNumberPage({ params }: PageProps) {
   if (!Number.isInteger(num) || num <= 0) notFound()
 
   const slug = await publishedSlug(num)
-  if (slug) redirect(`/ep/${slug}`)
+  if (slug) permanentRedirect(`/ep/${num}`)
 
   const u = findUpcoming(num)
   if (!u) notFound()

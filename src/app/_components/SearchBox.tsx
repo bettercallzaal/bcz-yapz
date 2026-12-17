@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import FlexSearchModule from 'flexsearch'
+import { searchHitHref } from '@/lib/episode-path'
 
 const FlexSearch = FlexSearchModule as unknown as {
   Document: new (opts: object) => FlexSearchDoc
@@ -158,7 +159,7 @@ export function SearchBox() {
               {results.map((r) => (
                 <li key={r.id}>
                   <Link
-                    href={`/ep/${r.slug}#t-${r.startSec}`}
+                    href={searchHitHref(r, r.startSec)}
                     onClick={() => setOpen(false)}
                     className="block px-3 py-2 text-sm transition hover:bg-white/5"
                   >
