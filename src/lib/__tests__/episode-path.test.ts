@@ -38,13 +38,33 @@ describe('episode paths', () => {
     }
   })
 
-  it('maps the catalog onto episode numbers 1 through 33 with no duplicates', async () => {
+  it('maps the catalog onto unique episode numbers with no gaps', async () => {
     const episodes = await getAllEpisodes()
     const numbers = episodes.map((ep) => ep.frontmatter.episode)
     expect(numbers.every((n) => typeof n === 'number')).toBe(true)
     expect(new Set(numbers).size).toBe(episodes.length)
     const sorted = [...numbers].sort((a, b) => (a ?? 0) - (b ?? 0))
-    expect(sorted).toEqual(Array.from({ length: 33 }, (_, i) => i + 1))
+    expect(sorted).toEqual(Array.from({ length: episodes.length }, (_, i) => i + 1))
+  })
+
+  it('resolves every episode number to its own slug, including 22', async () => {
+    const episodes = await getAllEpisodes()
+    const gigi = resolveEpisodeParam(episodes, '22')
+    expect(gigi.type).toBe('episode')
+    if (gigi.type === 'episode') {
+      expect(gigi.episode.slug).toBe('2026-10-30-gigi-lit-studio')
+      expect(gigi.canonicalPath).toBe('/ep/22')
+    }
+
+    for (const episode of episodes) {
+      const n = episode.frontmatter.episode
+      expect(typeof n).toBe('number')
+      const resolved = resolveEpisodeParam(episodes, String(n))
+      expect(resolved.type).toBe('episode')
+      if (resolved.type === 'episode') {
+        expect(resolved.episode.slug).toBe(episode.slug)
+      }
+    }
   })
 
   it('renders /ep/33 and redirects the descriptive Tom slug', async () => {
@@ -64,6 +84,8 @@ describe('episode paths', () => {
     }
 
     expect(resolveEpisodeParam(episodes, '999').type).toBe('missing')
+    expect(resolveEpisodeParam(episodes, '0').type).toBe('missing')
+    expect(resolveEpisodeParam(episodes, '033').type).toBe('missing')
     expect(resolveEpisodeParam(episodes, 'no-such-guest').type).toBe('missing')
   })
 
@@ -72,8 +94,25 @@ describe('episode paths', () => {
     expect(raw.type).toBe('episode')
     if (raw.type === 'episode') expect(raw.canonicalPath).toBe('/ep/raw-guest')
 
-    const dup = resolveEpisodeParam([stub('a', 4), stub('b', 4)], '4')
+    const shared = [stub('a', 4), stub('b', 4)]
+    const dup = resolveEpisodeParam(shared, '4')
     expect(dup.type).toBe('missing')
+    const slugA = resolveEpisodeParam(shared, 'a')
+    expect(slugA.type).toBe('episode')
+    if (slugA.type === 'episode') expect(slugA.canonicalPath).toBe('/ep/a')
+    expect(episodeCanonicalPath(shared[0], shared)).toBe('/ep/a')
+    expect(episodeStaticParams(shared)).toEqual([{ slug: 'a' }, { slug: 'b' }])
+  })
+
+  it('does not publish a zero, negative, or fractional episode number', () => {
+    for (const n of [0, -3, 1.5]) {
+      const episode = stub('odd-guest', n)
+      expect(episodeCanonicalPath(episode)).toBe('/ep/odd-guest')
+      expect(episodeStaticParams([episode])).toEqual([{ slug: 'odd-guest' }])
+      const resolved = resolveEpisodeParam([episode], 'odd-guest')
+      expect(resolved.type).toBe('episode')
+      if (resolved.type === 'episode') expect(resolved.canonicalPath).toBe('/ep/odd-guest')
+    }
   })
 
   it('lists both the slug and the number for static generation', async () => {

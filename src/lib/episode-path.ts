@@ -4,11 +4,23 @@ import type { Episode } from './types'
 const NUMBER_PARAM = /^[1-9]\d*$/
 const EP_LABEL = /^Ep ([1-9]\d*)$/
 
-/** Public path for an episode. The number in frontmatter is the identity. */
-export function episodeCanonicalPath(episode: Episode): string {
+/** A public episode number is a positive integer, the same rule as /ep/N. */
+export function publicEpisodeNumber(episode: Episode): number | null {
   const n = episode.frontmatter.episode
-  if (typeof n === 'number') return `/ep/${n}`
-  return `/ep/${episode.slug}`
+  if (typeof n === 'number' && Number.isInteger(n) && n >= 1) return n
+  return null
+}
+
+function numberIsUnique(episodes: Episode[], n: number): boolean {
+  return episodes.filter((episode) => episode.frontmatter.episode === n).length === 1
+}
+
+/** Public path for an episode. The number in frontmatter is the identity. */
+export function episodeCanonicalPath(episode: Episode, episodes?: Episode[]): string {
+  const n = publicEpisodeNumber(episode)
+  if (n === null) return `/ep/${episode.slug}`
+  if (episodes && !numberIsUnique(episodes, n)) return `/ep/${episode.slug}`
+  return `/ep/${n}`
 }
 
 /**
@@ -23,8 +35,8 @@ export function episodeStaticParams(episodes: Episode[]): { slug: string }[] {
   const params: { slug: string }[] = []
   for (const episode of episodes) {
     params.push({ slug: episode.slug })
-    const n = episode.frontmatter.episode
-    if (typeof n === 'number') params.push({ slug: String(n) })
+    const n = publicEpisodeNumber(episode)
+    if (n !== null && numberIsUnique(episodes, n)) params.push({ slug: String(n) })
   }
   return params
 }
@@ -40,12 +52,12 @@ export function resolveEpisodeParam(episodes: Episode[], param: string): Resolve
     const matches = episodes.filter((episode) => episode.frontmatter.episode === n)
     if (matches.length !== 1) return { type: 'missing' }
     const episode = matches[0]
-    return { type: 'episode', episode, canonicalPath: episodeCanonicalPath(episode) }
+    return { type: 'episode', episode, canonicalPath: episodeCanonicalPath(episode, episodes) }
   }
 
   const episode = episodes.find((item) => item.slug === param)
   if (!episode) return { type: 'missing' }
-  const canonicalPath = episodeCanonicalPath(episode)
+  const canonicalPath = episodeCanonicalPath(episode, episodes)
   if (canonicalPath !== `/ep/${param}`) {
     return { type: 'redirect', episode, to: canonicalPath }
   }
