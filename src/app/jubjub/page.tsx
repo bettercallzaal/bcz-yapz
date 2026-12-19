@@ -71,7 +71,7 @@ const resources: { href: string; label: string; note: string }[] = [
   {
     href: 'https://jubjubapp.com/pricing',
     label: 'JubJub pricing',
-    note: 'Free to start. A small fee on settled revenue. No percentage is published there.',
+    note: 'No card needed to start. A small fee on settled revenue, only when content earns. No percentage is published there.',
   },
   {
     href: 'https://jubjubapp.com/manifesto',
@@ -96,7 +96,7 @@ const resources: { href: string; label: string; note: string }[] = [
   {
     href: 'https://jubjubstudio.com',
     label: 'JubJub Studio',
-    note: 'A JubJub-branded video service for founders, run by Tom. Not part of this experiment.',
+    note: 'A JubJub-branded site from Tom, founder of JubJub. Not part of this experiment.',
   },
   {
     href: 'https://dj.thezao.com',
@@ -189,8 +189,8 @@ export default async function JubjubPage() {
         <p>
           JubJub describes itself, on jubjubapp.com, as media ownership and payment
           infrastructure for video creators. The notes below are that public description.
-          They are not a BCZ YapZ promise, and the dollar figures on the JubJub homepage
-          are product mock-ups, so they are not repeated here.
+          They are not a BCZ YapZ promise, and the example figures on the JubJub homepage
+          are illustrations, so they are not repeated here.
         </p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           <Offer
@@ -201,12 +201,12 @@ export default async function JubjubPage() {
           <Offer
             index="02"
             title="An ownership record"
-            body="JubJub says each piece is hashed, signed and written on Base, tied to the creator's wallet."
+            body="JubJub says each piece is hashed, signed and written on-chain, tied to the creator's address."
           />
           <Offer
             index="03"
             title="Paid when people watch"
-            body="Viewers can pay per second in USDC on Base. Collaborators on a split are paid from the same earning. JubJub says the product is free to start and takes a small fee only when revenue settles. No percentage is stated here."
+            body="Viewers can pay per second in USDC on Base. Collaborators on a split are paid from the same earning. JubJub's pricing page says no card is needed to start, and a small fee is taken on settled revenue only when content earns. No percentage is stated here."
           />
         </div>
       </Section>
@@ -276,11 +276,11 @@ export default async function JubjubPage() {
             It is not registered with JubJub.
           </Step>
           <Step n="2" title="Register the video with JubJub">
-            JubJub docs say an upload is signed to a wallet on Base. Whose wallet, and
+            JubJub says an upload is signed and tied to a wallet address. Whose wallet, and
             how a split would be written, is still to be agreed.
           </Step>
           <Step n="3" title="Embed the SDK on a page we control">
-            Their developer page shows two lines that turn a video tag into a paid player.
+            Their developer page says to drop in two lines of code next to an existing video.
             Those lines are not on bczyapz.com.
           </Step>
           <Step n="4" title="A viewer pays only for seconds watched">
@@ -325,7 +325,7 @@ export default async function JubjubPage() {
             Sparkz
             <span className="sr-only"> (opens in a new tab)</span>
           </a>{' '}
-          is the ZAO home for projects. A Hearth is a project home. A Spark is a show,
+          is The ZAO&apos;s home for projects. A Hearth is a project home. A Spark is a show,
           drop or launch. One proposal is to try JubJub inside a later Sparkz build, so
           a video drop could carry a collaborator split.
         </p>
@@ -378,7 +378,7 @@ export default async function JubjubPage() {
           <li>Is the test network the right place to start, and does it behave like mainnet?</li>
           <li>Does JubJub support audio-only music, or only video, for the DJ ZAO idea?</li>
           <li>What does a viewer see on a phone the first time they meet the player?</li>
-          <li>Is anything on this page wrong about JubJub? We will correct it before it is public.</li>
+          <li>Is anything on this page wrong about JubJub? Tell us and we will correct it.</li>
         </ul>
       </Section>
 
