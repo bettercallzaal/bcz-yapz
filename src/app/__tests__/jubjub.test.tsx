@@ -28,6 +28,7 @@ function collectHrefs(node: unknown, out: string[] = []): string[] {
 describe('jubjub page', () => {
   it('stays a development collaboration page with the episode and public sources', async () => {
     expect(metadata.alternates).toMatchObject({ canonical: 'https://bczyapz.com/jubjub' })
+    expect(metadata.robots).toMatchObject({ index: false, follow: false })
     const tree = await JubjubPage()
     const html = renderToStaticMarkup(tree as ReactElement)
     const text = visibleText(html)
@@ -49,6 +50,14 @@ describe('jubjub page', () => {
     expect(text).toContain('Completed')
     expect(text).toContain('DJ ZAO')
     expect(text).toContain('Sparkz')
+    expect(text).toContain('Questions for Tom')
+    expect(text).toContain('Guest consent first')
+    expect(text).toContain('Base Sepolia')
+    expect(text).toContain('moves real USDC')
+    expect(text).toContain('written yes from both Tom and Zaal')
+    expect(text).not.toContain('\u00d7')
+    expect(text).not.toContain('started the idea')
+    expect(text).not.toContain('idea from the episode 33 conversation')
     expect(text.toLowerCase()).not.toContain('guaranteed')
     expect(text).not.toContain('97/3')
     expect(text).not.toContain('Anthropic')

@@ -27,12 +27,14 @@ function recordedLabel(value: string | null | undefined): string | null {
 }
 
 export const metadata: Metadata = {
-  title: 'BCZ YapZ × JubJub',
+  title: 'BCZ YapZ x JubJub',
   description:
     'A BCZ YapZ collaboration page with Tom McCarthy of JubJub. The work is in development: a proposed playback experiment, not a live payout.',
   alternates: { canonical: `${SITE_URL}/jubjub` },
+  // Kept out of search until Tom has reviewed the page.
+  robots: { index: false, follow: false },
   openGraph: {
-    title: 'BCZ YapZ × JubJub',
+    title: 'BCZ YapZ x JubJub',
     description:
       'A collaboration page with Tom McCarthy of JubJub. In development. No live player or payout.',
     url: `${SITE_URL}/jubjub`,
@@ -49,6 +51,8 @@ const contents = [
   { href: '#experiment', label: 'Playback experiment' },
   { href: '#dj-zao', label: 'DJ ZAO' },
   { href: '#sparkz', label: 'Sparkz' },
+  { href: '#pilot', label: 'Episode 33 pilot' },
+  { href: '#questions', label: 'Questions for Tom' },
   { href: '#roadmap', label: 'Roadmap' },
   { href: '#resources', label: 'Resources' },
 ]
@@ -72,7 +76,7 @@ const resources: { href: string; label: string; note: string }[] = [
   {
     href: 'https://jubjubapp.com/manifesto',
     label: 'JubJub manifesto',
-    note: "Tom McCarthy's public note on why JubJub exists.",
+    note: 'A position paper from the JubJub team on why JubJub exists, signed by Tom.',
   },
   {
     href: 'https://github.com/JubJub-app/jubjub-sdk',
@@ -92,7 +96,7 @@ const resources: { href: string; label: string; note: string }[] = [
   {
     href: 'https://jubjubstudio.com',
     label: 'JubJub Studio',
-    note: "Tom McCarthy's separate video service for founders. Not part of this experiment.",
+    note: 'A JubJub-branded video service for founders, run by Tom. Not part of this experiment.',
   },
   {
     href: 'https://dj.thezao.com',
@@ -144,7 +148,7 @@ export default async function JubjubPage() {
               BCZ YapZ collaboration
             </p>
             <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
-              BCZ YapZ <span className="text-[#f5a623]">×</span> JubJub
+              BCZ YapZ <span className="text-[#f5a623]">x</span> JubJub
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/90">
               Zaal sat down with Tom McCarthy, founder of JubJub. This is the home for
@@ -268,8 +272,8 @@ export default async function JubjubPage() {
         </p>
         <ol className="mt-8 space-y-4">
           <Step n="1" title="Choose one published episode">
-            One replay, not the whole archive. Episode 33 is the conversation that started
-            the idea. It is not already registered with JubJub.
+            One replay, not the whole archive. Episode 33 is the conversation with Tom.
+            It is not registered with JubJub.
           </Step>
           <Step n="2" title="Register the video with JubJub">
             JubJub docs say an upload is signed to a wallet on Base. Whose wallet, and
@@ -281,8 +285,8 @@ export default async function JubjubPage() {
           </Step>
           <Step n="4" title="A viewer pays only for seconds watched">
             Public JubJub docs describe USDC on Base, charged for seconds actually
-            played. A viewer without a wallet would not get a silent charge. This step
-            does not exist here yet.
+            played. The SDK readme says a viewer with no wallet sees a gate over the paused
+            video, not a charge. This step does not exist here yet.
           </Step>
         </ol>
       </Section>
@@ -322,14 +326,60 @@ export default async function JubjubPage() {
             <span className="sr-only"> (opens in a new tab)</span>
           </a>{' '}
           is the ZAO home for projects. A Hearth is a project home. A Spark is a show,
-          drop or launch. One idea from the episode 33 conversation is to try JubJub
-          inside a later Sparkz build, so a video drop could carry a collaborator split.
+          drop or launch. One proposal is to try JubJub inside a later Sparkz build, so
+          a video drop could carry a collaborator split.
         </p>
         <p>
           Sparkz does not do that today. JubJub is not connected to it. There is no date,
           no shared account, and no agreement that a Spark will use JubJub. It stays a
           possible future integration.
         </p>
+      </Section>
+
+      <Section id="pilot" eyebrow="Proposed" title="Episode 33 pilot: how it would be tested">
+        <p>
+          Nothing below has started. Each step waits for the one before it, and every
+          step that touches money waits for a written yes from both Tom and Zaal.
+        </p>
+        <ol className="mt-8 space-y-4">
+          <Step n="1" title="Guest consent first">
+            Tom agrees in writing that episode 33 may be used in the test, which version
+            of the video, and that he can ask for it to come down at any time.
+          </Step>
+          <Step n="2" title="Test network before real money">
+            The SDK readme says an integration that leaves out the network setting runs
+            on mainnet and moves real USDC. The pilot sets the test network (Base
+            Sepolia) on a private preview page that search engines do not list.
+          </Step>
+          <Step n="3" title="Wallet, split and fee agreed in writing">
+            Whose wallet the video is signed to, who is on the split, and what fee JubJub
+            takes are written down before any real payment is switched on.
+          </Step>
+          <Step n="4" title="Viewer safeguards">
+            A viewer only pays after choosing to. No payment prompt on any other page of
+            this archive, and the free YouTube link stays on this page.
+          </Step>
+          <Step n="5" title="Stop and review">
+            Tom and Zaal review the test together before anything goes on mainnet, and
+            either of them can stop it.
+          </Step>
+        </ol>
+      </Section>
+
+      <Section id="questions" eyebrow="For Tom" title="Questions for Tom">
+        <p>
+          These are the open technical questions. Answers here decide whether the pilot
+          goes ahead.
+        </p>
+        <ul className="mt-6 list-disc space-y-3 pl-6">
+          <li>Which wallet should episode 33 be signed to: yours, Zaal&apos;s, or a shared one?</li>
+          <li>How is a split set up, and can it be changed after the video is registered?</li>
+          <li>What fee applies to settled revenue for a pilot like this one?</li>
+          <li>Is the test network the right place to start, and does it behave like mainnet?</li>
+          <li>Does JubJub support audio-only music, or only video, for the DJ ZAO idea?</li>
+          <li>What does a viewer see on a phone the first time they meet the player?</li>
+          <li>Is anything on this page wrong about JubJub? We will correct it before it is public.</li>
+        </ul>
       </Section>
 
       <Section id="roadmap" eyebrow="Collaboration roadmap" title="Where the work stands">
