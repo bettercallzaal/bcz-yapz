@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Episode } from '@/lib/types'
+import { episodeCanonicalPath } from '@/lib/episode-path'
 
 interface FeaturedEpisodeProps {
   episode: Episode
@@ -18,7 +19,7 @@ export function FeaturedEpisode({ episode }: FeaturedEpisodeProps) {
           Latest episode
         </p>
         <Link
-          href={`/ep/${episode.slug}`}
+          href={episodeCanonicalPath(episode)}
           className="group block overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-white/30 hover:bg-white/[0.06]"
         >
           <div className="grid grid-cols-1 md:grid-cols-2">

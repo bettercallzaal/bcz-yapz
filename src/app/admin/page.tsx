@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeCanonicalPath } from '@/lib/episode-path'
 import { AdminPanel } from './AdminPanel'
 
 export const metadata: Metadata = {
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   const episodes = (await getAllEpisodes()).map((e) => ({
     slug: e.slug,
+    href: episodeCanonicalPath(e),
     label: `${e.frontmatter.episode ? `Ep ${e.frontmatter.episode} - ` : ''}${e.frontmatter.guest}`,
   }))
   return (
