@@ -3,19 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactElement } from 'react'
 import JubjubPage, { metadata } from '../jubjub/page'
 
-function collectText(node: unknown, out: string[] = []): string[] {
-  if (typeof node === 'string' || typeof node === 'number') {
-    out.push(String(node))
-    return out
-  }
-  if (!node || typeof node !== 'object') return out
-  if (Array.isArray(node)) {
-    for (const child of node) collectText(child, out)
-    return out
-  }
-  const el = node as ReactElement<{ children?: unknown }>
-  collectText(el.props?.children, out)
-  return out
+function visibleText(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 function collectHrefs(node: unknown, out: string[] = []): string[] {
@@ -35,13 +30,15 @@ describe('jubjub page', () => {
     expect(metadata.alternates).toMatchObject({ canonical: 'https://bczyapz.com/jubjub' })
     const tree = await JubjubPage()
     const html = renderToStaticMarkup(tree as ReactElement)
-    const text = collectText(tree).join(' ')
+    const text = visibleText(html)
     const hrefs = collectHrefs(tree)
 
     expect(text).toContain('In development')
     expect(text).toContain('This collaboration is in development')
     expect(text).toContain('not a signed partnership')
     expect(text).toContain('Tom McCarthy')
+    expect(text).toContain('Apache 2.0 license')
+    expect(text).not.toContain('MIT license')
     expect(html).toContain('8 December 2026')
     expect(html).toContain('Tom McCarthy')
     expect(html).toContain('In development')
@@ -55,6 +52,10 @@ describe('jubjub page', () => {
     expect(text.toLowerCase()).not.toContain('guaranteed')
     expect(text).not.toContain('97/3')
     expect(text).not.toContain('Anthropic')
+    expect(text).not.toMatch(/\$\s*\d/)
+    expect(text).not.toMatch(/\d+\s*%/)
+    expect(text).not.toMatch(/\d+\s*\/\s*\d+/)
+    expect(text.replace(/not a signed partnership/gi, '').toLowerCase()).not.toContain('partnership')
 
     expect(hrefs).toContain('/')
     expect(hrefs).toContain('/ep/2026-12-08-tom-jubjub')

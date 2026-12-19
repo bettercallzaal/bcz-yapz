@@ -77,7 +77,7 @@ const resources: { href: string; label: string; note: string }[] = [
   {
     href: 'https://github.com/JubJub-app/jubjub-sdk',
     label: 'jubjub-sdk on GitHub',
-    note: 'Open-source SDK. MIT license. This archive does not load it.',
+    note: 'Open-source SDK. Apache 2.0 license. This archive does not load it.',
   },
   {
     href: 'https://api.jubjubapp.com/v2/mcp',
