@@ -101,12 +101,12 @@ const resources: { href: string; label: string; note: string }[] = [
   {
     href: 'https://dj.thezao.com',
     label: 'DJ ZAO',
-    note: "The ZAO's DJ. Plays ZAO artists. Not connected to JubJub.",
+    note: 'The DJ that only plays ZAO artists. Not connected to JubJub.',
   },
   {
     href: 'https://trysparkz.com',
     label: 'Sparkz',
-    note: "The ZAO's home for projects. No JubJub integration today.",
+    note: "Where The ZAO's projects live. No JubJub integration today.",
   },
 ]
 
@@ -302,15 +302,15 @@ export default async function JubjubPage() {
             DJ ZAO
             <span className="sr-only"> (opens in a new tab)</span>
           </a>{' '}
-          plays ZAO artists on two decks, with mixing, streaming and
-          visuals. The proposed pilot is a visual music piece that could use JubJub
+          is the DJ that only plays ZAO artists: two decks, mixing, effects and streaming
+          in the browser. The proposed pilot is a visual music piece that could use JubJub
           video payments. The documented JubJub product is video. This page does not claim
           that a music-only file can pay out.
         </p>
         <p>
-          No artist has been cleared for a JubJub payout through this page. DJ ZAO already
-          waits for an OK from each artist before a mix opens there. That gate stays with
-          the artists. The pilot is not built, and it is not a license to use a track.
+          No artist has been cleared for a JubJub payout through this page. Any pilot would
+          need each artist&apos;s written OK before their music is used. The pilot is not
+          built, and it is not a license to use a track.
         </p>
       </Section>
 
@@ -325,8 +325,9 @@ export default async function JubjubPage() {
             Sparkz
             <span className="sr-only"> (opens in a new tab)</span>
           </a>{' '}
-          is The ZAO&apos;s home for projects. A Hearth is a project home. A Spark is a show,
-          drop or launch. One proposal is to try JubJub inside a later Sparkz build, so
+          is where The ZAO&apos;s projects live. A Hearth is a project&apos;s home on Sparkz. A
+          Spark is anything that grows a Hearth: a bounty, a show, a drop, a release or a
+          collab. One proposal is to try JubJub inside a later Sparkz build, so
           a video drop could carry a collaborator split.
         </p>
         <p>
