@@ -5,9 +5,11 @@ import { episodeCanonicalPath } from '@/lib/episode-path'
 
 interface FeaturedEpisodeProps {
   episode: Episode
+  /** The whole catalog, for the link rule. */
+  episodes: Episode[]
 }
 
-export function FeaturedEpisode({ episode }: FeaturedEpisodeProps) {
+export function FeaturedEpisode({ episode, episodes }: FeaturedEpisodeProps) {
   const { frontmatter, hasYoutube, thumbnailUrl } = episode
   const epNum = frontmatter.episode
   const topics = frontmatter.topics.slice(0, 4)
@@ -19,7 +21,7 @@ export function FeaturedEpisode({ episode }: FeaturedEpisodeProps) {
           Latest episode
         </p>
         <Link
-          href={episodeCanonicalPath(episode)}
+          href={episodeCanonicalPath(episode, episodes)}
           className="group block overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-white/30 hover:bg-white/[0.06]"
         >
           <div className="grid grid-cols-1 md:grid-cols-2">

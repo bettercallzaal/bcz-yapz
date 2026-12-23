@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const episodes = await getAllEpisodes()
 
   const epEntries: MetadataRoute.Sitemap = episodes.map((ep) => ({
-    url: `${SITE_URL}${episodeCanonicalPath(ep)}`,
+    url: `${SITE_URL}${episodeCanonicalPath(ep, episodes)}`,
     lastModified: ep.displayDate ? new Date(ep.displayDate) : new Date(),
     changeFrequency: 'weekly',
     priority: ep.frontmatter.youtube_url ? 0.7 : 0.4,

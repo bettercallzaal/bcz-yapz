@@ -2,7 +2,6 @@ import { SITE_URL } from './config'
 import type { Episode } from './types'
 
 const NUMBER_PARAM = /^[1-9]\d*$/
-const EP_LABEL = /^Ep ([1-9]\d*)$/
 
 /** A public episode number is a positive integer, the same rule as /ep/N. */
 export function publicEpisodeNumber(episode: Episode): number | null {
@@ -15,11 +14,15 @@ function numberIsUnique(episodes: Episode[], n: number): boolean {
   return episodes.filter((episode) => episode.frontmatter.episode === n).length === 1
 }
 
-/** Public path for an episode. The number in frontmatter is the identity. */
-export function episodeCanonicalPath(episode: Episode, episodes?: Episode[]): string {
+/**
+ * Public path for an episode. The number in frontmatter is the identity.
+ * `episodes` is the whole catalog, not a filtered list: a shared number has no
+ * /ep/N page, so links must use the slug, the same rule the route applies.
+ */
+export function episodeCanonicalPath(episode: Episode, episodes: Episode[]): string {
   const n = publicEpisodeNumber(episode)
   if (n === null) return `/ep/${episode.slug}`
-  if (episodes && !numberIsUnique(episodes, n)) return `/ep/${episode.slug}`
+  if (!numberIsUnique(episodes, n)) return `/ep/${episode.slug}`
   return `/ep/${n}`
 }
 
@@ -65,8 +68,6 @@ export function resolveEpisodeParam(episodes: Episode[], param: string): Resolve
 }
 
 /** Search hits keep the transcript timestamp and point at the numbered path. */
-export function searchHitHref(hit: { slug: string; ep: string }, startSec: number): string {
-  const match = EP_LABEL.exec(hit.ep)
-  const path = match ? `/ep/${match[1]}` : `/ep/${hit.slug}`
-  return `${path}#t-${startSec}`
+export function searchHitHref(hit: { path: string }, startSec: number): string {
+  return `${hit.path}#t-${startSec}`
 }

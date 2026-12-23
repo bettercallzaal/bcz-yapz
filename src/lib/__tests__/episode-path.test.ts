@@ -26,10 +26,10 @@ describe('episode paths', () => {
     const tom = episodes.find((ep) => ep.slug === '2026-12-08-tom-jubjub')
     const gigi = episodes.find((ep) => ep.slug === '2026-10-30-gigi-lit-studio')
     expect(tom?.frontmatter.episode).toBe(33)
-    expect(episodeCanonicalPath(tom!)).toBe('/ep/33')
+    expect(episodeCanonicalPath(tom!, episodes)).toBe('/ep/33')
     expect(gigi?.frontmatter.episode).toBe(22)
     expect(gigi?.displayDate).toBe('2026-10-30')
-    expect(episodeCanonicalPath(gigi!)).toBe('/ep/22')
+    expect(episodeCanonicalPath(gigi!, episodes)).toBe('/ep/22')
 
     for (const n of [23, 24, 25]) {
       const laterNumber = episodes.find((ep) => ep.frontmatter.episode === n)
@@ -38,13 +38,13 @@ describe('episode paths', () => {
     }
   })
 
-  it('maps the catalog onto unique episode numbers with no gaps', async () => {
+  it('gives every episode in the catalog its own positive number', async () => {
     const episodes = await getAllEpisodes()
     const numbers = episodes.map((ep) => ep.frontmatter.episode)
     expect(numbers.every((n) => typeof n === 'number')).toBe(true)
     expect(new Set(numbers).size).toBe(episodes.length)
-    const sorted = [...numbers].sort((a, b) => (a ?? 0) - (b ?? 0))
-    expect(sorted).toEqual(Array.from({ length: episodes.length }, (_, i) => i + 1))
+    // Gaps are allowed: a number can be held for an episode still in review.
+    expect(numbers.every((n) => Number.isInteger(n) && (n ?? 0) >= 1)).toBe(true)
   })
 
   it('resolves every episode number to its own slug, including 22', async () => {
@@ -107,7 +107,7 @@ describe('episode paths', () => {
   it('does not publish a zero, negative, or fractional episode number', () => {
     for (const n of [0, -3, 1.5]) {
       const episode = stub('odd-guest', n)
-      expect(episodeCanonicalPath(episode)).toBe('/ep/odd-guest')
+      expect(episodeCanonicalPath(episode, [episode])).toBe('/ep/odd-guest')
       expect(episodeStaticParams([episode])).toEqual([{ slug: 'odd-guest' }])
       const resolved = resolveEpisodeParam([episode], 'odd-guest')
       expect(resolved.type).toBe('episode')
@@ -130,7 +130,7 @@ describe('episode paths', () => {
   })
 
   it('points a search hit at the numbered path and keeps the timestamp', () => {
-    expect(searchHitHref({ slug: '2026-12-08-tom-jubjub', ep: 'Ep 33' }, 120)).toBe('/ep/33#t-120')
-    expect(searchHitHref({ slug: 'raw-guest', ep: 'raw-guest' }, 5)).toBe('/ep/raw-guest#t-5')
+    expect(searchHitHref({ path: '/ep/33' }, 120)).toBe('/ep/33#t-120')
+    expect(searchHitHref({ path: '/ep/raw-guest' }, 5)).toBe('/ep/raw-guest#t-5')
   })
 })

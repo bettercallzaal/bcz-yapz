@@ -89,7 +89,7 @@ export default async function TopicPage({ params }: PageProps) {
               return (
                 <li key={ep.slug}>
                   <Link
-                    href={episodeCanonicalPath(ep)}
+                    href={episodeCanonicalPath(ep, episodes)}
                     className="group flex gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] transition hover:border-[#f5a623]/40 hover:bg-white/[0.07] sm:gap-5"
                   >
                     <div className="relative aspect-video w-32 flex-shrink-0 bg-black sm:w-48">

@@ -21,6 +21,7 @@ interface SearchDoc {
   id: string
   slug: string
   ep: string
+  path: string
   guest: string
   guestOrg?: string
   topics: string[]

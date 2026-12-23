@@ -285,7 +285,7 @@ export default async function EpisodePage({ params }: PageProps) {
                 return (
                   <li key={relEp.slug}>
                     <Link
-                      href={episodeCanonicalPath(relEp)}
+                      href={episodeCanonicalPath(relEp, episodes)}
                       className="block overflow-hidden rounded-lg border border-white/10 bg-white/5 transition hover:border-white/30"
                     >
                       <div className="relative aspect-video w-full bg-[#0a1628]">

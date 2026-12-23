@@ -10,9 +10,10 @@ export const metadata: Metadata = {
 }
 
 export default async function AdminPage() {
-  const episodes = (await getAllEpisodes()).map((e) => ({
+  const all = await getAllEpisodes()
+  const episodes = all.map((e) => ({
     slug: e.slug,
-    href: episodeCanonicalPath(e),
+    href: episodeCanonicalPath(e, all),
     label: `${e.frontmatter.episode ? `Ep ${e.frontmatter.episode} - ` : ''}${e.frontmatter.guest}`,
   }))
   return (
