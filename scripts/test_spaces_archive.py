@@ -106,6 +106,52 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(b["total_participated"], 42)
         self.assertEqual(index["spaces"][0]["speakers"][0]["user_id"], "100")
 
+    def test_every_unused_media_file_is_listed(self):
+        unused = ["1SpaceA.flac", "1SpaceA.ts", "1SpaceA.webm", "noending"]
+        index, out = self.run_build(unused)
+        self.assertEqual(index["unmatched_audio"], [f"data/spaces_media/{n}" for n in unused])
+        text = (out / "index.md").read_text()
+        for name in unused:
+            self.assertIn(name, text)
+
+    def test_linked_subfolder_and_broken_link_are_listed(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            archive = make_archive(root, [])
+            media = archive / "data" / "spaces_media"
+            (root / "outside").mkdir()
+            try:  # real symlinks only: os.walk treats a Windows junction as a plain folder
+                os.symlink(root / "outside", media / "linked", target_is_directory=True)
+                os.symlink(root / "gone", media / "broken")
+            except OSError:
+                self.skipTest("this account may not make symlinks")
+            index = spaces_archive.build(archive, root / "library")
+            self.assertEqual(
+                index["unmatched_audio"], ["data/spaces_media/broken", "data/spaces_media/linked"]
+            )
+
+    def test_repeated_space_id_is_merged_and_warned(self):
+        SPACES.append(
+            {
+                "spaceMetadata": {
+                    "id": "1SpaceB",
+                    "createdAt": "2030-01-01T00:00:00.000Z",
+                    "hostUserIds": ["200", "500"],
+                    "speakers": [{"userId": "300", "start": "s"}, {"userId": "400"}],
+                }
+            }
+        )
+        self.addCleanup(SPACES.pop)
+        index, _ = self.run_build([])
+        self.assertEqual(index["counts"]["spaces"], 2)
+        b = index["spaces"][1]
+        self.assertEqual([sp["user_id"] for sp in b["speakers"]], ["100", "300", "400"])
+        self.assertEqual(b["speakers"][1]["start"], "s")
+        self.assertEqual(b["host_ids"], ["100", "200", "500"])
+        self.assertEqual(b["created_at"], "2026-02-02T18:00:00.000Z")
+        self.assertEqual(len(index["warnings"]), 1)
+        self.assertIn("repeated a Space id", index["warnings"][0])
+
     def test_names_csv_fills_other_speakers(self):
         index, _ = self.run_build([], names={"300": "@guest_one"})
         self.assertEqual(index["spaces"][1]["speakers"][1]["username"], "guest_one")
@@ -113,7 +159,9 @@ class BuildTest(unittest.TestCase):
     def test_unmatched_audio_is_reported_not_dropped(self):
         index, out = self.run_build(["1SpaceA.mp3", "mystery.mp3", "notes.txt"])
         self.assertEqual(index["spaces"][0]["audio_files"], ["data/spaces_media/1SpaceA.mp3"])
-        self.assertEqual(index["unmatched_audio"], ["data/spaces_media/mystery.mp3"])
+        self.assertEqual(
+            index["unmatched_audio"], ["data/spaces_media/mystery.mp3", "data/spaces_media/notes.txt"]
+        )
         self.assertIn("mystery.mp3", (out / "index.md").read_text())
 
     def test_refuses_output_inside_the_public_repo(self):
@@ -154,6 +202,15 @@ class SafetyTest(unittest.TestCase):
                 spaces_archive.build(archive, out)
             self.assertEqual(list(elsewhere.iterdir()), [])
             self.assertFalse((out / "index.md").exists())
+
+    def test_link_check_alone_refuses_a_link_that_points_outside_any_repo(self):
+        # Nothing else in check_target can refuse this one: it is outside the repo and git.
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "elsewhere").mkdir()
+            make_link(root / "elsewhere", root / "index.json")
+            with self.assertRaisesRegex(spaces_archive.ArchiveError, "link or junction"):
+                spaces_archive.check_target(root / "index.json")
 
     def test_a_linked_parent_folder_does_not_make_a_plain_file_a_link(self):
         # macOS reaches its temp folder through the /var -> /private/var link.

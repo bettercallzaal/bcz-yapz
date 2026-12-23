@@ -121,13 +121,34 @@ def parse_speaker(raw: object) -> Speaker | None:
     )
 
 
-def parse_spaces(entries: list, skipped: dict[str, int] | None = None) -> list[Space]:
-    """Parse Space entries. Rows it cannot use are counted in `skipped`, never dropped silently."""
+def merge_space(first: Space, later: Space) -> None:
+    """Fold a second row with the same Space id into the first. The first value wins."""
+    for name in ("created_at", "ended_at", "creator_id", "total_participated"):
+        if getattr(first, name) is None:
+            setattr(first, name, getattr(later, name))
+    first.host_ids += [h for h in later.host_ids if h not in first.host_ids]
+    known = {sp.user_id: sp for sp in first.speakers}
+    for sp in later.speakers:
+        old = known.get(sp.user_id)
+        if old is None:
+            first.speakers.append(sp)
+        else:
+            old.start, old.end = old.start or sp.start, old.end or sp.end
+
+
+def parse_spaces(
+    entries: list, skipped: dict[str, int] | None = None, warnings: list[str] | None = None
+) -> list[Space]:
+    """Parse Space entries. Rows it cannot use are counted in `skipped`, never dropped silently.
+
+    Rows that repeat a Space id are merged and reported in `warnings`.
+    """
     if skipped is None:
         skipped = {}
     skipped.setdefault("spaces_without_id", 0)
     skipped.setdefault("malformed_speakers", 0)
     spaces: dict[str, Space] = {}
+    repeats = 0
     for entry in entries:
         d = unwrap(entry)
         sid = _str(d.get("id"))
@@ -143,7 +164,7 @@ def parse_spaces(entries: list, skipped: dict[str, int] | None = None) -> list[S
             elif sp.user_id not in seen:
                 seen.add(sp.user_id)
                 speakers.append(sp)
-        spaces[sid] = Space(
+        space = Space(
             id=sid,
             created_at=_str(d.get("createdAt")),
             ended_at=_str(d.get("endedAt")),
@@ -151,6 +172,15 @@ def parse_spaces(entries: list, skipped: dict[str, int] | None = None) -> list[S
             host_ids=[str(h) for h in d.get("hostUserIds") or []],
             speakers=speakers,
             total_participated=_int(d.get("totalParticipated")),
+        )
+        if sid in spaces:
+            merge_space(spaces[sid], space)
+            repeats += 1
+        else:
+            spaces[sid] = space
+    if repeats and warnings is not None:
+        warnings.append(
+            f"{repeats} metadata row(s) repeated a Space id and were merged; where rows differ, the first value was kept"
         )
     return sorted(spaces.values(), key=lambda s: (s.created_at or "", s.id))
 
@@ -188,7 +218,8 @@ def read_names(path: Path | None) -> tuple[dict[str, str], int]:
 def attach_audio(spaces: list[Space], archive: Path) -> list[str]:
     """Match audio files to Spaces by the space id in the file name.
 
-    Returns the audio files that matched no Space, so nothing is silently dropped.
+    Returns every other entry in spaces_media (audio that matched no Space, other file
+    types, broken links, linked folders), so nothing is silently dropped.
     """
     media = archive / "data" / "spaces_media"
     if not media.is_dir():
@@ -196,11 +227,16 @@ def attach_audio(spaces: list[Space], archive: Path) -> list[str]:
     def unreadable(exc: OSError) -> None:
         raise ArchiveError(f"cannot read {exc.filename}: {exc.strerror}. Nothing was written.")
 
-    found = (Path(root) / n for root, _, names in os.walk(media, onerror=unreadable) for n in names)
+    found: list[Path] = []
+    for root, dirs, names in os.walk(media, onerror=unreadable):
+        # os.walk does not go into a linked folder, so the link itself is reported.
+        found += [Path(root) / n for n in names]
+        found += [Path(root) / d for d in dirs if os.path.islink(os.path.join(root, d))]
     unmatched: list[str] = []
-    for f in sorted(p for p in found if p.is_file() and p.suffix.lower() in AUDIO_EXTS):
+    for f in sorted(found):
         rel = f.relative_to(archive).as_posix()
-        hits = [s for s in spaces if s.id in f.name]
+        usable = f.is_file() and f.suffix.lower() in AUDIO_EXTS
+        hits = [s for s in spaces if s.id in f.name] if usable else []
         if len(hits) == 1:
             hits[0].audio_files.append(rel)
         else:
@@ -344,7 +380,7 @@ def render_md(
         audio = ", ".join(s.audio_files) or "none"
         lines.append(f"| {(s.created_at or '-')[:10]} | {s.id} | {hosts} | {who} | {audio} |")
     if unmatched:
-        lines += ["", "Audio files that matched no Space:", ""] + [f"- {u}" for u in unmatched]
+        lines += ["", "Files in spaces_media that were not used:", ""] + [f"- {u}" for u in unmatched]
     if skipped and any(skipped.values()):
         lines += ["", "Skipped while reading:", ""] + [f"- {k}: {v}" for k, v in skipped.items() if v]
     if warnings:
@@ -363,7 +399,7 @@ def build(archive: Path, out: Path, names_csv: Path | None = None) -> dict:
     skipped: dict[str, int] = {}
     warnings: list[str] = []
     entries = read_ytd(archive / "data" / "spaces-metadata.js")
-    spaces = parse_spaces(entries, skipped)
+    spaces = parse_spaces(entries, skipped, warnings)
     if entries and not spaces:
         raise ArchiveError(
             f"spaces-metadata.js has {len(entries)} entries but none has a Space id; "
@@ -427,7 +463,7 @@ def main(argv: list[str] | None = None) -> int:
     for k, v in index["skipped"].items():
         if v:
             print(f"spaces-archive: skipped {v} ({k})", file=sys.stderr)
-    print(f"spaces {c['spaces']}, with audio {c['with_audio']}, unmatched audio files {c['unmatched_audio']}")
+    print(f"spaces {c['spaces']}, with audio {c['with_audio']}, unused media files {c['unmatched_audio']}")
     print(f"wrote {args.out / 'index.json'} and index.md")
     return 0
 
