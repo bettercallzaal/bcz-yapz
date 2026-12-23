@@ -49,6 +49,19 @@ entities:
     - ZAOstock
     - ZABAL
     - Clanker
+takeaways:
+  - "A community can set a quest around a specific action, and people can try quests for free."
+  - "Proof of humanity helps reserve certain tasks for people as the team experiments with agents."
+  - "Members earn Respect by participating in The ZAO. Zaal describes The ZABAL separately as his personal project."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Danny"
+  - timestamp: "10:41"
+    title: "Starting a quest"
+  - timestamp: "13:00"
+    title: "Tasks that require a person"
+  - timestamp: "35:33"
+    title: "Participation and The ZABAL"
 summary: "Danny, founder of P2E Inferno, tells how a friend's Ponzi scheme led him to Bitcoin, how losing a front-end job and playing Axie Infinity led him to Unlock Protocol through a Build Guild bounty, and why he built P2E Inferno as a learn-by-doing platform where communities create incentive loops for actions that matter to them. He walks through the live quests and daily quests, the move to stablecoin rewards, the human and agent layer, and composable verifiers for a WaveStation integration. Danny then asks Zaal how ZAOstock went, which leads into Down East ZAO, ZAO Respect versus the ZABAL token, and Zaal's idea for a launcher where an idea comes before a token."
 thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 ---

@@ -6,6 +6,11 @@ export interface Chapter {
   title: string
 }
 
+export function chapterToSec(timestamp: string): number {
+  return timestamp.split(':').reduce((seconds, field) => seconds * 60 + Number(field), 0)
+}
+
+// YouTube description drafts have their own chapters separate from the site.
 const DESCRIPTIONS_DIR = path.join(
   process.cwd(),
   'content/youtube-descriptions'

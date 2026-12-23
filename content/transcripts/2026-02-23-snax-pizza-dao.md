@@ -31,6 +31,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/bczyapzw_snax.docx
+takeaways:
+  - "A pitch about accounting and disclosure became easier to explain when it focused on a local pizzeria."
+  - "Pizzerias give people a place to meet outside home and work."
+  - "A spreadsheet can hold the whole structure of an organization and still leave a newcomer unsure where to start."
+chapters:
+  - timestamp: "0:05"
+    title: "Opening with SNAX"
+  - timestamp: "4:22"
+    title: "From disclosure rules to pizza"
+  - timestamp: "12:51"
+    title: "Pizzerias as gathering places"
+  - timestamp: "20:09"
+    title: "Finding a role in Pizza DAO"
 summary: |
   In Episode 9 of BCZ YapZ, Zaal sits down with Snax from Pizza DAO to talk about the global pizza party movement, DAO-native community building, and how crypto energy turns into real-world impact. Snax shares how Pizza DAO was born out of the Clubhouse NFT era in 2020, how they went from idea to treasury to 300+ pizzerias in just three months, and how Bitcoin Pizza Day evolved into a global coordination experiment spanning hundreds of cities.
 action_items: []

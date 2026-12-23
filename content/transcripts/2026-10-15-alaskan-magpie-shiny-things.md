@@ -29,6 +29,19 @@ entities:
     - Fable Boy
     - Waypoint
     - Doctrine
+takeaways:
+  - "Players follow a clue to a sector and ask the AI at a station for more information."
+  - "Fable Boy recreates a handheld console with a working directional pad and buttons."
+  - "Alaskan Magpie proposes offering whole solar systems as a service."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Alaskan Magpie"
+  - timestamp: "9:45"
+    title: "Following clues between stations"
+  - timestamp: "12:33"
+    title: "Fable Boy controls"
+  - timestamp: "31:12"
+    title: "Custom solar systems"
 summary: "Alaskan Magpie spent years in web3 gaming partnerships before going solo in February. He demos Fable Boy, a retro console that runs in any browser with 30 games, and Waypoint, a space game where you own a solar system and AI crews fly your fleet, and shows Doctrine, a card RTS."
 youtube_url: https://www.youtube.com/watch?v=TzDSfjPffcA
 youtube_video_id: TzDSfjPffcA

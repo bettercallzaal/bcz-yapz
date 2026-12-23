@@ -36,6 +36,19 @@ source:
   docx: >-
     Movies/bcz stream/BCZyapz/transcripts/BCZ Yaps #1 W_ Deepa from
     GrantOrb.docx
+takeaways:
+  - "Deepa traces her interest in crypto to a campaign that raised money for COVID relief in India."
+  - "AI can help applicants describe a project even when they are less comfortable writing in the funder's language."
+  - "GrantOrb splits the work of preparing an application across several language models."
+chapters:
+  - timestamp: "0:08"
+    title: "Opening with Deepa"
+  - timestamp: "2:16"
+    title: "India's COVID relief campaign"
+  - timestamp: "9:22"
+    title: "Language barriers in grant applications"
+  - timestamp: "22:35"
+    title: "Inside GrantOrb's AI tools"
 summary: |
   BetterCallZaal kicks off the first episode of BCZ YapZ with Deepa, founder of GrantOrb, a tool that uses AI to make grant writing fast and accessible for creators and nonprofits. We talk about how Deepa entered Web3 through Polygon’s India COVID relief campaign in 2021, saw crypto’s social impact potential, and built GrantOrb to help people turn ideas into funded projects in minutes. This episode dives into how AI and Web3 are reshaping the grant process, why writing funding applications is a bottleneck for artists, and how automation can make fundraising accessible to anyone with a cause.
 action_items: []

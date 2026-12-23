@@ -31,6 +31,19 @@ entities:
   projects: []
 source:
   docx: 'Movies/bcz stream/BCZyapz/transcripts/bczyapz w:ali.docx'
+takeaways:
+  - "A friend's request for a transfer gave Ali a practical reason to learn about crypto."
+  - "Inflynce ties a participant's share of campaign payouts to their share of attention."
+  - "Showing people a new project gives them a chance to explore it without requiring a reaction."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Ali"
+  - timestamp: "4:57"
+    title: "A first crypto transfer"
+  - timestamp: "15:49"
+    title: "How campaign payouts work"
+  - timestamp: "23:35"
+    title: "Discovery and engagement"
 summary: |
   In Episode 13 of BCZ YapZ, Zaal sits down with Ali, founder of Inflynce, to break down how one of the earliest Farcaster marketing tools came to life. Ali shares his journey from trading crypto and losing everything to contributing in a Discord, earning a role through pure effort, and eventually building Inflynce after getting rejected from over 180 job applications. The conversation highlights how real opportunity in Web3 often comes from participation, not credentials.
 action_items: []

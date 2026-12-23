@@ -30,6 +30,19 @@ entities:
   projects: []
 source:
   docx: Movies/bcz stream/BCZyapz/transcripts/bczyapz2w_rich.docx
+takeaways:
+  - "Rich Bartuc connects his interest in PowerPacks to following the GameStop story."
+  - "Multiplying the number of packs by the price gives a rough sales figure before costs."
+  - "The starter pack walkthrough shows how collectors can look up the cards they pull."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Rich Bartuc"
+  - timestamp: "9:15"
+    title: "Discovering PowerPacks"
+  - timestamp: "19:06"
+    title: "Estimating pack sales"
+  - timestamp: "22:57"
+    title: "Starter packs and card prices"
 summary: |
   Rich Bartuc brings the story of PowerPacks to life. From GameStop memes to graded collectibles, he breaks down how a community of collectors and investors turned a moment into a movement. Zaal and Rich go deep on finance, culture, and the psychology of holding through chaos - the true Diamondhands mindset.
 action_items: []

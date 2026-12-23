@@ -75,6 +75,19 @@ entities:
     - Distribution Is Hard
     - Nature Channel
 thumbnail_override: /thumbnails/2026-05-12-eriks-jonathan-fotocaster.jpg
+takeaways:
+  - "Frustration with minting photographs pushed Erik and Jonathan to build their own tools."
+  - "Fotocaster lets an artist mint a photo without putting it up for sale."
+  - "The profile walkthrough shows where creators can find analytics after launch."
+chapters:
+  - timestamp: "0:00"
+    title: "Opening with Erik and Jonathan"
+  - timestamp: "9:07"
+    title: "Why the photographers started building"
+  - timestamp: "13:58"
+    title: "Separating minting and selling"
+  - timestamp: "24:40"
+    title: "The profile analytics tab"
 summary: |
   Zaal sits with Erik and Jonathan (JC), the two builders behind Fotocaster,
   a Farcaster mini app for putting photography on chain. Both came to
