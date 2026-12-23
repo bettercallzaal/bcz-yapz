@@ -9,7 +9,7 @@ const VIDEO_SECONDS = 2133
 describe('episode 35 timestamp links', () => {
   it('never offers a seek past the end of the video', async () => {
     const page = await EpisodePage({
-      params: Promise.resolve({ slug: '2026-12-22-aaron-eat' }),
+      params: Promise.resolve({ slug: '35' }),
     })
     const html = renderToStaticMarkup(createElement(() => page))
     const seeks = [...html.matchAll(/<button[^>]*>\[(?:(\d+):)?(\d+):(\d+)\]/g)].map(
