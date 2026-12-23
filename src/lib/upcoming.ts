@@ -1,3 +1,4 @@
+import { currentUpcoming } from './upcoming-state'
 import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
@@ -45,6 +46,11 @@ export function parseUpcoming(slug: string, raw: string): Upcoming | null {
     return null
   }
   return { ...result.data, slug }
+}
+
+export function getLiveSchedule() {
+  const upcoming = getAllUpcoming()
+  return { upcoming, initial: currentUpcoming(upcoming, Date.now()) }
 }
 
 export function getAllUpcoming(): Upcoming[] {
