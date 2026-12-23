@@ -3,7 +3,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
-import { episodeCanonicalPath, episodeStaticParams, resolveEpisodeParam } from '@/lib/episode-path'
+import {
+  adjacentEpisodes,
+  episodeCanonicalPath, episodeStaticParams, resolveEpisodeParam,
+} from '@/lib/episode-path'
 import { parseChapters } from '@/lib/chapters'
 import { parseTranscript, formatTimestamp } from '@/lib/transcript'
 import { relatedEpisodes } from '@/lib/related'
@@ -89,6 +92,7 @@ export default async function EpisodePage({ params }: PageProps) {
   const chapters = await parseChapters(ep.slug)
   const transcript = parseTranscript(ep.slug)
   const related = relatedEpisodes(ep, episodes, 3)
+  const { previous, next } = adjacentEpisodes(episodes, ep)
 
   const youtubeId = fm.youtube_video_id
   const youtubeUrl = fm.youtube_url
@@ -151,6 +155,20 @@ export default async function EpisodePage({ params }: PageProps) {
           </h1>
           {fm.summary ? (
             <p className="mt-3 text-sm text-white/80 sm:text-base">{fm.summary}</p>
+          ) : null}
+          {previous || next ? (
+            <nav aria-label="Previous and next episode" className="mt-4 flex flex-wrap gap-5 text-sm text-[#f5a623]">
+              {previous ? (
+                <Link href={episodeCanonicalPath(previous, episodes)} className="hover:underline">
+                  Previous: ep {previous.frontmatter.episode}, {previous.frontmatter.guest}
+                </Link>
+              ) : null}
+              {next ? (
+                <Link href={episodeCanonicalPath(next, episodes)} className="hover:underline">
+                  Next: ep {next.frontmatter.episode}, {next.frontmatter.guest}
+                </Link>
+              ) : null}
+            </nav>
           ) : null}
           <div className="mt-5">
             <ShareButtons
@@ -272,7 +290,11 @@ export default async function EpisodePage({ params }: PageProps) {
             </div>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <p className="mx-auto max-w-3xl px-4 py-8 text-sm text-white/70 sm:px-6 lg:px-0">
+          Transcript pending.{youtubeId ? ' Watch the replay above.' : ''}
+        </p>
+      )}
 
       <Comments slug={ep.slug} />
 

@@ -71,3 +71,15 @@ export function resolveEpisodeParam(episodes: Episode[], param: string): Resolve
 export function searchHitHref(hit: { path: string }, startSec: number): string {
   return `${hit.path}#t-${startSec}`
 }
+
+/** The nearest lower and higher numbered episodes. Gaps in numbering are skipped. */
+export function adjacentEpisodes(episodes: Episode[], current: Episode) {
+  const n = publicEpisodeNumber(current)
+  const numbered = episodes
+    .filter((episode) => publicEpisodeNumber(episode) !== null)
+    .sort((a, b) => publicEpisodeNumber(a)! - publicEpisodeNumber(b)!)
+  return {
+    previous: n === null ? undefined : numbered.filter((e) => publicEpisodeNumber(e)! < n).at(-1),
+    next: n === null ? undefined : numbered.find((e) => publicEpisodeNumber(e)! > n),
+  }
+}
