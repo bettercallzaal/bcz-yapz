@@ -6,6 +6,7 @@ All data here is made up. No real Space, user id or username appears.
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -250,6 +251,82 @@ class SkippedAndWarningsTest(unittest.TestCase):
                 ["--archive", str(archive), "--out", str(root / "lib2"), "--names", str(root / "nope.csv")]
             )
             self.assertEqual(code, 1)
+
+
+class OutputFolderTest(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.root = Path(t.name)
+        self.archive = make_archive(self.root, [])
+
+    def git_repo(self, ignore: str = "") -> Path:
+        repo = self.root / "clone"
+        repo.mkdir()
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        (repo / ".gitignore").write_text(ignore, encoding="utf-8")
+        return repo
+
+    def test_inside_check_compares_folders_not_text(self):
+        # On a Mac, resolve() keeps the capitals as typed, so two texts can name one folder.
+        # Stand in for that with a link and a resolve() that leaves the text alone.
+        (self.root / "repo").mkdir()
+        make_link(self.root / "repo", self.root / "alias")
+        with mock.patch.object(Path, "resolve", lambda self, strict=False: self):
+            self.assertTrue(
+                spaces_archive.is_inside(self.root / "alias" / "content", self.root / "repo")
+            )
+
+    def test_refuses_the_public_repo_typed_in_other_capitals(self):
+        repo = spaces_archive.REPO_ROOT
+        other = repo.parent / repo.name.swapcase()
+        if not (other.exists() and os.path.samefile(other, repo)):
+            self.skipTest("this file system tells capitals apart")
+        with self.assertRaises(spaces_archive.ArchiveError):
+            spaces_archive.build(self.archive, other / "content" / f"caps-test-{uuid.uuid4().hex}")
+
+    def test_refuses_a_folder_in_another_git_repo(self):
+        out = self.git_repo() / "library"
+        with self.assertRaises(spaces_archive.ArchiveError):
+            spaces_archive.build(self.archive, out)
+        self.assertFalse(out.exists())
+
+    def test_allows_a_folder_that_git_ignores(self):
+        out = self.git_repo("private/\n") / "private" / "library"
+        spaces_archive.build(self.archive, out)
+        spaces_archive.build(self.archive, out)
+        self.assertTrue((out / "index.json").is_file())
+
+    def test_does_not_overwrite_a_file_it_did_not_make(self):
+        for name, text in (("index.json", '{"mine": true}'), ("index.md", "# My notes\n")):
+            with self.subTest(name=name):
+                out = self.root / f"notes-{name}"
+                out.mkdir()
+                (out / name).write_text(text, encoding="utf-8")
+                with self.assertRaises(spaces_archive.ArchiveError):
+                    spaces_archive.build(self.archive, out)
+                self.assertEqual((out / name).read_text(encoding="utf-8"), text)
+                self.assertEqual([p.name for p in out.iterdir()], [name])
+
+    def test_warns_about_a_second_metadata_file(self):
+        (self.archive / "data" / "spaces-metadata-part1.js").write_text("x", encoding="utf-8")
+        index = spaces_archive.build(self.archive, self.root / "library")
+        self.assertEqual(len(index["warnings"]), 1)
+        self.assertIn("spaces-metadata-part1.js", index["warnings"][0])
+
+    def test_unreadable_media_folder_is_an_error(self):
+        real_scandir = os.scandir
+
+        def denied(path="."):
+            if str(path).endswith("spaces_media"):
+                raise PermissionError(13, "Permission denied", str(path))
+            return real_scandir(path)
+
+        out = self.root / "library"
+        with mock.patch("os.scandir", denied):
+            with self.assertRaises(spaces_archive.ArchiveError):
+                spaces_archive.build(self.archive, out)
+        self.assertFalse((out / "index.json").exists())
 
 
 if __name__ == "__main__":

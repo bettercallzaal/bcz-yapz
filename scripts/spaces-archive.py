@@ -14,8 +14,10 @@ Sources it reads, all inside the archive Zaal downloads himself:
 The archive gives speakers as user ids only. To show @usernames for other
 people, pass --names with a CSV of user_id,username. Without it, ids stay ids.
 
-Speaker names and voices are other people's data: the index stays private
-(this repo is public, so the output folder may not be inside it).
+Speaker names and voices are other people's data: the index stays private.
+This repo is public, so the output folder may not be inside it. It may not be
+inside any other git repo either, unless git ignores it. An index.json or
+index.md that this script did not make is never overwritten.
 
 Usage:
   python3 scripts/spaces-archive.py --archive ~/Downloads/twitter-archive \\
@@ -28,12 +30,15 @@ import argparse
 import csv
 import json
 import os
+import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".mp4", ".wav", ".ogg", ".opus"}
 REPO_ROOT = Path(__file__).resolve().parent.parent
+GENERATOR = "scripts/spaces-archive.py"
+MD_MARKER = f"<!-- made by {GENERATOR} -->"
 
 
 class ArchiveError(Exception):
@@ -188,8 +193,12 @@ def attach_audio(spaces: list[Space], archive: Path) -> list[str]:
     media = archive / "data" / "spaces_media"
     if not media.is_dir():
         return []
+    def unreadable(exc: OSError) -> None:
+        raise ArchiveError(f"cannot read {exc.filename}: {exc.strerror}. Nothing was written.")
+
+    found = (Path(root) / n for root, _, names in os.walk(media, onerror=unreadable) for n in names)
     unmatched: list[str] = []
-    for f in sorted(p for p in media.rglob("*") if p.is_file() and p.suffix.lower() in AUDIO_EXTS):
+    for f in sorted(p for p in found if p.is_file() and p.suffix.lower() in AUDIO_EXTS):
         rel = f.relative_to(archive).as_posix()
         hits = [s for s in spaces if s.id in f.name]
         if len(hits) == 1:
@@ -200,11 +209,31 @@ def attach_audio(spaces: list[Space], archive: Path) -> list[str]:
 
 
 def is_inside(child: Path, parent: Path) -> bool:
+    # Compare the folders on disk, not their text: a Mac opens one folder under any capitals.
+    real = child.resolve()
+    return any(os.path.exists(p) and os.path.samefile(p, parent) for p in (real, *real.parents))
+
+
+def check_git(path: Path) -> None:
+    """Refuse a path that sits in any git repo, unless git ignores it."""
+    real = path.resolve()
+    repo = next((p for p in real.parents if os.path.lexists(p / ".git")), None)
+    if repo is None:
+        return
+    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
     try:
-        child.resolve().relative_to(parent.resolve())
-        return True
-    except ValueError:
-        return False
+        code = subprocess.run(
+            ["git", "-C", str(repo), "check-ignore", "-q", "--", str(real)],
+            env=env,
+            capture_output=True,
+        ).returncode
+    except OSError as exc:
+        raise ArchiveError(f"{path} is in the git repo {repo} and git could not be run ({exc})") from exc
+    if code != 0:
+        raise ArchiveError(
+            f"{path} is in the git repo {repo} and git does not ignore it. Speaker data is private: "
+            "write the library outside any repo, or to a folder git ignores."
+        )
 
 
 def is_link(path: Path) -> bool:
@@ -231,6 +260,24 @@ def check_target(target: Path) -> None:
         raise ArchiveError(f"{target} is a link or junction; refusing to write through it")
     if is_inside(target, REPO_ROOT):
         raise ArchiveError(f"{target} resolves inside this public repo; refusing to write it")
+    check_git(target)
+
+
+def made_here(target: Path) -> bool:
+    """True if an existing index file carries this script's mark."""
+    try:
+        text = target.read_text(encoding="utf-8")
+        if target.suffix == ".json":
+            data = json.loads(text)
+            return isinstance(data, dict) and data.get("generator") == GENERATOR
+        return text.startswith(MD_MARKER)
+    except (OSError, ValueError):
+        return False
+
+
+def check_existing(target: Path) -> None:
+    if os.path.lexists(target) and not made_here(target):
+        raise ArchiveError(f"{target} exists and this script did not make it; refusing to overwrite it")
 
 
 def write_pair(out: Path, files: dict[str, str]) -> None:
@@ -238,6 +285,7 @@ def write_pair(out: Path, files: dict[str, str]) -> None:
     targets = {name: out / name for name in files}
     for target in targets.values():
         check_target(target)
+        check_existing(target)
     pid = os.getpid()
     temps: dict[str, Path] = {}
     backups: dict[str, Path] = {}
@@ -281,6 +329,7 @@ def render_md(
 ) -> str:
     with_audio = sum(1 for s in spaces if s.audio_files)
     lines = [
+        MD_MARKER,
         "# X Spaces library (private)",
         "",
         f"Archive owner: @{owner}" if owner else "Archive owner: unknown (no account.js)",
@@ -309,6 +358,8 @@ def build(archive: Path, out: Path, names_csv: Path | None = None) -> dict:
             f"--out {out} is inside this repo, which is public. Speaker data is private: "
             "write the library somewhere outside the repo."
         )
+    for name in ("index.json", "index.md"):  # before mkdir, so a refusal leaves nothing behind
+        check_git(out / name)
     skipped: dict[str, int] = {}
     warnings: list[str] = []
     entries = read_ytd(archive / "data" / "spaces-metadata.js")
@@ -322,6 +373,9 @@ def build(archive: Path, out: Path, names_csv: Path | None = None) -> dict:
         warnings.append("data/account.js is missing: the owner's @username is unknown")
     if not (archive / "data" / "spaces_media").is_dir():
         warnings.append("data/spaces_media is missing: no audio files were matched")
+    extra = sorted(p.name for p in (archive / "data").glob("spaces-metadata?*.js"))
+    if extra:
+        warnings.append(f"not read, so their Spaces are missing from this index: {', '.join(extra)}")
     owner_id, owner_name = read_owner(archive)
     names, skipped["names_rows"] = read_names(names_csv)
     if owner_id and owner_name:
@@ -331,6 +385,7 @@ def build(archive: Path, out: Path, names_csv: Path | None = None) -> dict:
             sp.username = names.get(sp.user_id)
     unmatched = attach_audio(spaces, archive)
     index = {
+        "generator": GENERATOR,
         "owner": {"account_id": owner_id, "username": owner_name},
         "counts": {
             "spaces": len(spaces),
