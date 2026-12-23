@@ -57,7 +57,7 @@ export function HeroSection() {
           <iframe
             src={NEWSLETTER_EMBED}
             title="Subscribe to The ZAO newsletter"
-            className="mt-3 h-[45px] w-full rounded-md bg-white"
+            className="mt-3 h-[70px] w-full rounded-md bg-white"
             loading="lazy"
             scrolling="no"
           />
