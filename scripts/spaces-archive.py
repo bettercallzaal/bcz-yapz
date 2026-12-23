@@ -208,14 +208,20 @@ def is_inside(child: Path, parent: Path) -> bool:
 
 
 def is_link(path: Path) -> bool:
-    """True for a symlink, a Windows junction, or any path that resolves somewhere else."""
+    """True if the last part of the path is a symlink, a junction, or resolves somewhere else.
+
+    Links in the parent folders do not count: macOS reaches /var through one. check_target
+    still refuses a target that resolves inside the repo.
+    """
     if os.path.islink(path):
         return True
     is_junction = getattr(os.path, "isjunction", None)  # Python 3.12+
     if is_junction is not None and is_junction(path):
         return True
     if os.path.lexists(path):
-        return os.path.normcase(os.path.realpath(path)) != os.path.normcase(os.path.abspath(path))
+        absolute = os.path.abspath(path)
+        expected = os.path.join(os.path.realpath(os.path.dirname(absolute)), os.path.basename(absolute))
+        return os.path.normcase(os.path.realpath(path)) != os.path.normcase(expected)
     return False
 
 

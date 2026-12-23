@@ -154,6 +154,19 @@ class SafetyTest(unittest.TestCase):
             self.assertEqual(list(elsewhere.iterdir()), [])
             self.assertFalse((out / "index.md").exists())
 
+    def test_a_linked_parent_folder_does_not_make_a_plain_file_a_link(self):
+        # macOS reaches its temp folder through the /var -> /private/var link.
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            archive = make_archive(root, [])
+            (root / "real").mkdir()
+            make_link(root / "real", root / "alias")
+            out = root / "alias" / "library"
+            spaces_archive.build(archive, out)
+            spaces_archive.build(archive, out)  # second run: both index files already exist
+            self.assertFalse(spaces_archive.is_link(out / "index.json"))
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["index.json", "index.md"])
+
     def test_refuses_target_file_that_resolves_inside_the_repo(self):
         target = spaces_archive.REPO_ROOT / "content" / "index.json"
         with self.assertRaises(spaces_archive.ArchiveError):
