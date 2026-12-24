@@ -6,8 +6,9 @@ with [HH:MM:SS], the same rule as src/lib/transcript.ts. The ## Transcript
 heading is recorded, and a missing heading does not hide those lines.
 
 Does not download captions, call a network API, or edit episode files.
-Exit 0 when every file has a youtube_url and the catalog matches the
-baseline below. Exit 1 when it does not.
+Exit 0 when every file has a youtube_url and every file is either
+timestamped or says "Transcript pending." Exit 1 when one does not. The
+totals are printed and never fail, so a new episode does not break this.
 
     python3 scripts/catalog-audit.py
 """
@@ -26,30 +27,6 @@ TIMESTAMP_LINE = re.compile(r"^\[(\d{2}):(\d{2}):(\d{2})\]", re.M)
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
 PENDING_BODY = "Transcript pending."
 
-# Locked to bettercallzaal/bcz-yapz main at 8a028ce7d171829036e1960967392460f6677150
-# (2026-12-09). Update these in the same commit that changes the catalog.
-PENDING = frozenset(
-    {
-        "2026-08-26-dank-phart",
-        "2026-10-13-gabriel-found-some",
-        "2026-11-17-krem-beats",
-        "2026-11-21-moses-polyraiders",
-        "2026-11-22-gneric-vibez",
-        "2026-11-26-iman-afrikah-songchainn",
-        "2026-12-08-tom-jubjub",
-    }
-)
-# Episode 18 has a full body and no ## Transcript heading.
-MISSING_HEADING = frozenset({"2026-04-26-andy-minton-hangry-animals"})
-ANDY_BYTES = 37854
-ANDY_LINE_STARTS = 82
-# Krem has its own image. Dank still falls through to the shared default.
-THUMBNAIL_PRESENT = frozenset({"2026-11-17-krem-beats"})
-THUMBNAIL_ABSENT = frozenset({"2026-08-26-dank-phart"})
-TIMESTAMPED_COUNT = 26
-# Line-start timestamps across all 26 files, including Andy's 82.
-LINE_START_TOTAL = 4600
-
 
 @dataclass
 class FileRecord:
@@ -59,7 +36,6 @@ class FileRecord:
     youtube_url: str | None
     thumbnail_override: str | None
     has_heading: bool
-    size_bytes: int
 
 
 @dataclass
@@ -117,65 +93,26 @@ def audit(transcripts_dir: Path) -> Catalog:
     if not transcripts_dir.is_dir():
         return catalog
     for path in sorted(transcripts_dir.glob("*.md")):
-        raw = path.read_bytes()
         kind, stamps, youtube, thumbnail, has_heading = classify_text(
-            raw.decode("utf-8")
+            path.read_text(encoding="utf-8")
         )
         catalog.records.append(
-            FileRecord(
-                path.stem, kind, stamps, youtube, thumbnail, has_heading, len(raw)
-            )
+            FileRecord(path.stem, kind, stamps, youtube, thumbnail, has_heading)
         )
     return catalog
 
 
-def baseline_failures(catalog: Catalog) -> list[str]:
+def rule_failures(catalog: Catalog) -> list[str]:
+    """Check each file against the rules. Totals are not a rule."""
     failures: list[str] = []
+    if not catalog.records:
+        failures.append("no transcript files found")
     if catalog.missing_youtube:
         failures.append("missing youtube_url: " + ", ".join(catalog.missing_youtube))
-    timestamped = catalog.of("timestamped")
-    no_section = catalog.of("no_section")
-    pending = catalog.of("pending")
-    other = catalog.of("other")
-    if len(timestamped) != TIMESTAMPED_COUNT:
-        failures.append(
-            f"timestamped {len(timestamped)}, baseline {TIMESTAMPED_COUNT}"
-        )
-    if catalog.missing_heading != MISSING_HEADING:
-        failures.append(f"timestamped files without a heading: {sorted(catalog.missing_heading)}")
-    if no_section:
-        failures.append(f"no transcript body: {sorted(no_section)}")
-    if pending != PENDING:
-        failures.append(f"pending stubs: {sorted(pending)}")
-    if other:
-        failures.append(f"unclassified: {sorted(other)}")
-    line_starts = sum(row.timestamp_lines for row in catalog.records)
-    if line_starts != LINE_START_TOTAL:
-        failures.append(f"line-start timestamps {line_starts}, baseline {LINE_START_TOTAL}")
-    andy = next((row for row in catalog.records if row.slug in MISSING_HEADING), None)
-    if andy is None:
-        failures.append("Andy Minton file missing")
-    elif andy.size_bytes != ANDY_BYTES or andy.timestamp_lines != ANDY_LINE_STARTS:
-        failures.append(
-            f"Andy Minton bytes {None if andy is None else andy.size_bytes} "
-            f"line-starts {None if andy is None else andy.timestamp_lines}"
-        )
-    present = {
-        row.slug
-        for row in catalog.records
-        if row.slug in THUMBNAIL_PRESENT and row.thumbnail_override
-    }
-    if present != THUMBNAIL_PRESENT:
-        failures.append(f"expected own thumbnail missing: {sorted(THUMBNAIL_PRESENT - present)}")
-    absent = {
-        row.slug
-        for row in catalog.records
-        if row.slug in THUMBNAIL_ABSENT and not row.thumbnail_override
-    }
-    if absent != THUMBNAIL_ABSENT:
-        failures.append(
-            f"expected default thumbnail now has an override: {sorted(THUMBNAIL_ABSENT - absent)}"
-        )
+    # A file with no timestamps has to say it is pending. It is not assumed.
+    unmarked = sorted(catalog.of("no_section") | catalog.of("other"))
+    if unmarked:
+        failures.append("no timestamps and not marked pending: " + ", ".join(unmarked))
     return failures
 
 
@@ -186,7 +123,7 @@ def main() -> None:
     print(f"timestamped {len(catalog.of('timestamped'))} line-starts {timestamp_lines}")
     print(f"missing heading {sorted(catalog.missing_heading)}")
     print(f"pending {sorted(catalog.of('pending'))}")
-    failures = baseline_failures(catalog)
+    failures = rule_failures(catalog)
     if failures:
         for failure in failures:
             print(f"FAIL {failure}", file=sys.stderr)

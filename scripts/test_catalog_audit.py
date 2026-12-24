@@ -1,6 +1,7 @@
 """Regression tests for scripts/catalog-audit.py. Run: npm run test:py"""
 
 import importlib.util
+import shutil
 import sys
 import tempfile
 import unittest
@@ -99,26 +100,58 @@ class CatalogTest(unittest.TestCase):
             catalog = catalog_audit.audit(root / "content" / "transcripts")
             self.assertEqual(catalog.missing_youtube, ["ep"])
 
-    def test_live_catalog_matches_main_baseline(self):
-        catalog = catalog_audit.audit(catalog_audit.TRANSCRIPTS)
-        self.assertEqual(catalog_audit.baseline_failures(catalog), [])
-        self.assertEqual(len(catalog.records), 33)
-        self.assertEqual(len(catalog.of("timestamped")), 26)
-        self.assertEqual(catalog.of("no_section"), set())
-        self.assertEqual(len(catalog.of("pending")), 7)
-        andy = next(
-            row
-            for row in catalog.records
-            if row.slug == "2026-04-26-andy-minton-hangry-animals"
-        )
-        self.assertEqual(andy.kind, "timestamped")
-        self.assertFalse(andy.has_heading)
-        self.assertEqual(andy.size_bytes, 37854)
-        self.assertEqual(andy.timestamp_lines, 82)
+    def test_file_without_timestamps_must_say_pending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            url = "https://youtu.be/abc"
+            write_episode(root, "stub", "## Transcript\n\nTranscript pending.\n", url, None)
+            write_episode(root, "empty", "## Transcript\n\n", url, None)
+            write_episode(root, "notes", "## Topics\n\n- one\n", url, None)
+            catalog = catalog_audit.audit(root / "content" / "transcripts")
+            self.assertEqual(catalog.of("pending"), {"stub"})
+            self.assertEqual(
+                catalog_audit.rule_failures(catalog),
+                ["no timestamps and not marked pending: empty, notes"],
+            )
+
+    def test_missing_youtube_fails_the_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_episode(root, "ep", "## Transcript\n\n[00:00:01] hi\n", None, None)
+            catalog = catalog_audit.audit(root / "content" / "transcripts")
+            self.assertEqual(catalog_audit.rule_failures(catalog), ["missing youtube_url: ep"])
+
+    def test_empty_catalog_fails(self):
         self.assertEqual(
-            sum(row.timestamp_lines for row in catalog.records),
-            4600,
+            catalog_audit.rule_failures(catalog_audit.Catalog()),
+            ["no transcript files found"],
         )
+
+    def test_live_catalog_follows_the_rules(self):
+        catalog = catalog_audit.audit(catalog_audit.TRANSCRIPTS)
+        self.assertEqual(catalog_audit.rule_failures(catalog), [])
+
+    def test_adding_episodes_to_the_live_catalog_still_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "content" / "transcripts"
+            shutil.copytree(catalog_audit.TRANSCRIPTS, folder)
+            before = len(catalog_audit.audit(folder).records)
+            url = "https://youtu.be/abc"
+            write_episode(root, "new-full", "## Transcript\n\n[00:00:01] hi\n", url, None)
+            write_episode(root, "new-stub", "## Transcript\n\nTranscript pending.\n", url, None)
+            catalog = catalog_audit.audit(folder)
+            self.assertEqual(len(catalog.records), before + 2)
+            self.assertEqual(catalog_audit.rule_failures(catalog), [])
+
+    def test_andy_minton_is_timestamped_without_a_heading(self):
+        path = catalog_audit.TRANSCRIPTS / "2026-04-26-andy-minton-hangry-animals.md"
+        # Drop the heading if one is ever added, so the example keeps its point.
+        text = path.read_text(encoding="utf-8").replace("## Transcript", "")
+        kind, count, _youtube, _thumb, has_heading = catalog_audit.classify_text(text)
+        self.assertEqual(kind, "timestamped")
+        self.assertGreater(count, 0)
+        self.assertFalse(has_heading)
 
 
 if __name__ == "__main__":
