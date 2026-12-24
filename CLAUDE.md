@@ -4,13 +4,15 @@
 
 BCZ YapZ archive site. Long-form interviews hosted by Zaal. Episodes drop on YouTube; transcripts archived here.
 
-Static content site. No DB, no auth, no API routes. Markdown in `content/` is the source of truth; everything else renders from it.
+Static content site. Markdown in `content/` is the source of truth; every archive page renders from it and stays static.
+
+One small dynamic layer sits on top (Zaal's ask, 16 Dec 2026): Farcaster sign-in, comments on episodes, and an admin panel (`/admin`) with admins and per-episode guest admins. It lives only in `src/app/api/`, `src/lib/server/`, `src/lib/roles.ts`, `src/app/admin/`, `src/app/login/` and the `Comments` / `SignInButton` components. Tables are in `supabase/schema.sql`; env vars in `.env.example`. Without the env vars the site builds and runs as before and the comment box stays hidden.
 
 ## Stack
 
 Next 16 App Router, React 19, Tailwind v4, TypeScript strict, Vitest.
 
-Deps: `gray-matter`, `zod`, `next`, `react`, `react-dom`. That's it.
+Deps: `gray-matter`, `zod`, `next`, `react`, `react-dom`. That's it. The comment layer talks to Supabase over plain `fetch` (no supabase-js).
 
 ## Conventions
 
@@ -38,6 +40,8 @@ Deps: `gray-matter`, `zod`, `next`, `react`, `react-dom`. That's it.
 
 Shortcut for the local steps: `npm run ep:publish -- --slug <slug>` runs 4, 8 and 9 and prints which of the other steps are still open for that episode. Add `--check` to report without running anything. It never posts, uploads or pushes. Python tests: `npm run test:py`.
 
+X Spaces archive (ORD-926): `npm run spaces:index -- --archive <extracted X archive> --out <private folder>` builds a private index of past Spaces (ids, hosts, speakers, matching audio files) from Zaal's own X data archive. Read only and offline; it refuses an output folder inside this public repo or inside any other git repo (unless git ignores it), and will not overwrite an index file it did not make. Speaker lists are other people's data and never get committed here.
+
 `npm run assemble` reads the intro and outro from `BCZ_INTRO` / `BCZ_OUTRO` when set, else `~/Movies/templetes/`.
 
 ## Skill location
@@ -53,11 +57,12 @@ The `bcz-yapz-description` skill lives in this repo at `.claude/skills/bcz-yapz-
 
 ## Don't
 
-- Don't add a database. The whole point of graduating from ZAO OS was to be a static archive.
-- Don't add auth. There's nothing to authenticate.
-- Don't add API routes unless YouTube/Vimeo embedding genuinely needs server-side fetching - prefer client-side embeds.
+- Don't let the archive depend on the database. Episode, topic and guest pages stay static; only the comment layer reads Supabase, client-side.
+- Don't widen auth beyond the comment layer. Sign-in is Farcaster only, verified server-side with Neynar; never trust a fid from the browser.
+- Don't add API routes outside `src/app/api/auth`, `api/me`, `api/comments` and `api/admin` without a reason written in the PR.
+- Never import `src/lib/server/*` from a client component: it holds the Supabase service role key.
 - Don't break the frontmatter schema without updating `EpisodeFrontmatterSchema` and tests.
-- Don't commit `.env`. There are no secrets in this project; if you find yourself wanting one, ask first.
+- Don't commit `.env`. The only secrets are the comment layer's (Neynar, Supabase service role, session secret); they live in Vercel env vars.
 
 ## History
 
