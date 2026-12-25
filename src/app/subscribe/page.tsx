@@ -9,7 +9,7 @@ const GUEST_EMAIL = 'zaalp99@gmail.com'
 export const metadata: Metadata = {
   title: 'Subscribe - BCZ YapZ',
   description:
-    'Every way to follow BCZ YapZ - YouTube, Apple Podcasts, Spotify, RSS, Farcaster, X, and live on Twitch.',
+    'Every way to follow BCZ YapZ - YouTube, RSS, Farcaster, X, and live on Twitch.',
   alternates: { canonical: `${SITE_URL}/subscribe` },
   openGraph: {
     images: [SITE_SHARE_IMAGE],
@@ -23,7 +23,8 @@ export const metadata: Metadata = {
 interface Channel {
   label: string
   desc: string
-  url: string
+  /** Left out while the show is not there yet, so the row is not a link. */
+  url?: string
   primary?: boolean
   badge?: string
 }
@@ -37,19 +38,17 @@ const channels: Channel[] = [
   },
   {
     label: 'Apple Podcasts',
-    desc: 'Audio episodes via the BCZ YapZ feed.',
-    url: 'https://podcasts.apple.com/podcast/bcz-yapz',
+    desc: 'Audio episodes are not there yet.',
     badge: 'coming soon',
   },
   {
     label: 'Spotify',
-    desc: 'Audio episodes via the BCZ YapZ feed.',
-    url: 'https://open.spotify.com/show/bcz-yapz',
+    desc: 'Audio episodes are not there yet.',
     badge: 'coming soon',
   },
   {
-    label: 'Pocket Casts / Overcast / any podcast app',
-    desc: 'Add the feed URL directly.',
+    label: 'RSS feed',
+    desc: 'New episodes in any feed reader. No audio in the feed yet, so podcast apps cannot play it.',
     url: `${SITE_URL}/feed.xml`,
   },
   {
@@ -146,20 +145,8 @@ export default function SubscribePage() {
             Every channel
           </h2>
           <div className="mt-4 space-y-3">
-            {channels.map((c) => (
-              <Link
-                key={c.label}
-                href={c.url}
-                target={c.url.startsWith('http') ? '_blank' : undefined}
-                rel={
-                  c.url.startsWith('http') ? 'noopener noreferrer' : undefined
-                }
-                className={`group flex items-center justify-between gap-4 rounded-xl border px-5 py-4 transition ${
-                  c.primary
-                    ? 'border-[#f5a623]/40 bg-[#f5a623]/[0.06] hover:border-[#f5a623]/70'
-                    : 'border-white/10 bg-white/[0.04] hover:border-[#f5a623]/40 hover:bg-white/[0.07]'
-                }`}
-              >
+            {channels.map((c) => {
+              const row = (
                 <div className="flex-1">
                   <div className="flex items-center gap-3">
                     <div className="text-base font-semibold text-white sm:text-lg">
@@ -175,11 +162,38 @@ export default function SubscribePage() {
                     {c.desc}
                   </div>
                 </div>
-                <div className="text-[#f5a623] transition group-hover:translate-x-1">
-                  &rarr;
-                </div>
-              </Link>
-            ))}
+              )
+              if (!c.url) {
+                return (
+                  <div
+                    key={c.label}
+                    className="flex items-center rounded-xl border border-white/10 px-5 py-4"
+                  >
+                    {row}
+                  </div>
+                )
+              }
+              return (
+                <Link
+                  key={c.label}
+                  href={c.url}
+                  target={c.url.startsWith('http') ? '_blank' : undefined}
+                  rel={
+                    c.url.startsWith('http') ? 'noopener noreferrer' : undefined
+                  }
+                  className={`group flex items-center justify-between gap-4 rounded-xl border px-5 py-4 transition ${
+                    c.primary
+                      ? 'border-[#f5a623]/40 bg-[#f5a623]/[0.06] hover:border-[#f5a623]/70'
+                      : 'border-white/10 bg-white/[0.04] hover:border-[#f5a623]/40 hover:bg-white/[0.07]'
+                  }`}
+                >
+                  {row}
+                  <div className="text-[#f5a623] transition group-hover:translate-x-1">
+                    &rarr;
+                  </div>
+                </Link>
+              )
+            })}
           </div>
 
           <div
