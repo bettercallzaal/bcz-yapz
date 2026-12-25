@@ -21,3 +21,9 @@ it('keeps the labelled guest links on the scheduled guest', () => {
   expect(html).toMatch(/href="https:\/\/example\.com\/a"[^>]*>Follow Sample Guest</)
   expect(html).toMatch(/href="https:\/\/example\.com\/b"[^>]*>Listen</)
 })
+
+test('with nobody planned it says so and links to the subscribe page', () => {
+  const html = renderToStaticMarkup(<LiveGuest upcoming={[]} initial={null} />)
+  expect(html).toContain('The next guest has not been announced yet.')
+  expect(html).toContain('href="/subscribe"')
+})
