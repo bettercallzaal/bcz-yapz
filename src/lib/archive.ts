@@ -10,7 +10,7 @@ export interface ArchiveTab {
 export const ARCHIVE_TABS: readonly ArchiveTab[] = [
   { id: 'yapz', label: 'BCZ YapZ', ready: true },
   { id: 'x-spaces', label: 'X Spaces', ready: false },
-  { id: 'zabal-gamez', label: 'ZABAL Gamez', ready: false },
+  { id: 'zabal-gamez', label: 'ZABAL Gamez', ready: true },
   { id: 'earned-media', label: 'Earned media', ready: true },
 ]
 
