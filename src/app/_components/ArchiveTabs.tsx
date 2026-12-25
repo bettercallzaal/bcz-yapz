@@ -42,7 +42,7 @@ export function ArchiveTabs({ panels }: ArchiveTabsProps) {
         <div
           role="tablist"
           aria-label="Archive"
-          className="-mx-4 mt-3 flex gap-1 overflow-x-auto border-b border-white/10 px-4 sm:mx-0 sm:px-0"
+          className="-mx-4 mt-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-white/10 px-4 sm:mx-0 sm:px-0"
         >
           {ARCHIVE_TABS.map((tab) =>
             live.some((t) => t.id === tab.id) ? (
