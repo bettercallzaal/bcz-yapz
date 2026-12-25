@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { episodeCanonicalPath } from '@/lib/episode-path'
 import { getAllEpisodes } from '@/lib/episodes'
+import { guestLinks } from '@/lib/guest-links'
 import type { Episode } from '@/lib/types'
+import AboutPage from '../about/page'
+import PressPage from '../press/page'
 import { HeroSection } from '../_components/HeroSection'
 import EpisodePage from '../ep/[slug]/page'
 import SubscribePage from '../subscribe/page'
@@ -30,10 +33,21 @@ describe('links and labels that match what is really there', () => {
 
   it('shows the length and the guest links on an episode page', async () => {
     const all = await getAllEpisodes()
-    const untimed = all.find((e) => !e.frontmatter.duration_min && e.durationMin)!
-    expect(await pageHtml(untimed, all)).toContain(`${untimed.durationMin} min`)
-    const yerb = all.find((e) => e.frontmatter.guest_links.includes('farcaster: @yerbearserker'))!
-    const html = await pageHtml(yerb, all)
-    expect(html).toContain('href="https://farcaster.xyz/yerbearserker"')
+    const timed = all.filter((e) => e.durationMin)
+    const ep = timed.find((e) => !e.frontmatter.duration_min) ?? timed[0]
+    expect(ep, 'no episode has a length').toBeDefined()
+    expect(await pageHtml(ep, all)).toContain(`${ep.durationMin} min`)
+    const linked = all.find((e) => guestLinks(e.frontmatter.guest_links).length > 0)
+    expect(linked, 'no episode has guest links').toBeDefined()
+    const [first] = guestLinks(linked!.frontmatter.guest_links)
+    expect(await pageHtml(linked!, all)).toContain(`href="${first.url}"`)
+  })
+
+  it('does not call the feed ready for podcast apps on About or Press', async () => {
+    for (const Page of [AboutPage, PressPage]) {
+      const html = renderToStaticMarkup(await Page())
+      expect(html).toContain('No audio yet.')
+      expect(html).not.toMatch(/Apple|Spotify|Overcast/)
+    }
   })
 })

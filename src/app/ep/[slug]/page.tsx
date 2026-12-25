@@ -235,7 +235,7 @@ export default async function EpisodePage({ params }: PageProps) {
             <p className="mt-1 text-xs text-white/50">
               Click any chapter to jump to that point in the player.
             </p>
-            <ol className="mt-3 space-y-1 font-mono text-sm">
+            <ol className="mt-3 font-mono text-sm">
               {chapters.map((ch) => {
                 const sec = chapterToSec(ch.timestamp)
                 const label = `${ch.timestamp}  -  ${ch.title}`
@@ -245,14 +245,14 @@ export default async function EpisodePage({ params }: PageProps) {
                       <SeekButton
                         sec={sec}
                         label={label}
-                        className="text-left text-white/80 transition hover:text-[#f5a623]"
+                        className="min-h-11 w-full py-2 text-left text-white/80 transition hover:text-[#f5a623]"
                       />
                     ) : (
-                      <>
+                      <div className="py-1">
                         <span className="text-[#f5a623]">{ch.timestamp}</span>
                         <span className="mx-2">-</span>
                         <span className="text-white/80">{ch.title}</span>
-                      </>
+                      </div>
                     )}
                   </li>
                 )
@@ -270,7 +270,7 @@ export default async function EpisodePage({ params }: PageProps) {
                 <li key={topic}>
                   <Link
                     href={`/topic/${topic}`}
-                    className="inline-block rounded-full border border-white/10 px-2 py-0.5 text-white/60 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
+                    className="inline-flex min-h-11 items-center rounded-full border border-white/10 px-3 text-white/60 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
                   >
                     {topic.replace(/-/g, ' ')}
                   </Link>

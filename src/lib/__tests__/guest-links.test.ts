@@ -18,6 +18,14 @@ describe('guestLinks', () => {
     ])
   })
 
+  it('tells two pages on one site apart and only names a platform the address is on', () => {
+    expect(guestLinks(['web: eat.ong/challenge', 'https://x.com/jubjubapp', 'x: https://example.com/a'])).toEqual([
+      { label: 'eat.ong/challenge', url: 'https://eat.ong/challenge' },
+      { label: 'x.com/jubjubapp', url: 'https://x.com/jubjubapp' },
+      { label: 'example.com/a', url: 'https://example.com/a' },
+    ])
+  })
+
   it('leaves out plain names, topics, other schemes and direct-message links', () => {
     expect(
       guestLinks(['instagram: Erik P. Smit', 'web3-gaming', 'web: javascript:alert(1)', 'telegram: https://t.me/a']),

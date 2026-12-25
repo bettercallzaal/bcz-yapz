@@ -34,6 +34,16 @@ function webUrl(value: string): URL | null {
   }
 }
 
+const MAX_LABEL = 32
+
+// The platform's name only when the address really is on that platform; otherwise the address itself.
+function linkLabel(url: URL, platform?: string, name?: string): string {
+  const host = url.hostname.replace(/^www\./, '')
+  if (name && host.split('.').includes(platform!)) return name
+  const full = `${host}${url.pathname.replace(/\/$/, '')}`
+  return full.length <= MAX_LABEL ? full : host
+}
+
 function toLink(raw: string): GuestLink | null {
   const entry = raw.trim()
   const match = /^https?:/i.test(entry) ? null : entry.match(/^(\w+)\s*:\s*(.+)$/)
@@ -52,7 +62,7 @@ function toLink(raw: string): GuestLink | null {
 
   const url = webUrl(value)
   if (!url) return null
-  return { label: name ?? url.hostname.replace(/^www\./, ''), url: url.href }
+  return { label: linkLabel(url, platform, name), url: url.href }
 }
 
 /** Frontmatter guest_links as links. Entries that are not a handle or a web address are left out. */
