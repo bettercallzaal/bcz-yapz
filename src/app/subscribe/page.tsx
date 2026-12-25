@@ -4,7 +4,7 @@ import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE } from '@/lib/config'
 import { LiveEmbed } from './LiveEmbed'
 
 const SITE_URL = 'https://bczyapz.com'
-const GUEST_EMAIL = 'zaalp99@gmail.com'
+const GUEST_EMAIL = 'info@thezao.com'
 
 export const metadata: Metadata = {
   title: 'Subscribe - BCZ YapZ',
