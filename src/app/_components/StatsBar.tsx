@@ -1,27 +1,12 @@
 import type { Episode } from '@/lib/types'
-import { countGuests } from '@/lib/archive'
+import { showStats } from '@/lib/archive'
 
 interface StatsBarProps {
   episodes: Episode[]
 }
 
 export function StatsBar({ episodes }: StatsBarProps) {
-  const published = episodes.filter((e) => e.frontmatter.youtube_url)
-  const totalMinutes = published.reduce(
-    (sum, e) => sum + (e.durationMin ?? 0),
-    0
-  )
-  const totalHours = Math.floor(totalMinutes / 60)
-  const topics = new Set<string>()
-  for (const e of published) for (const t of e.frontmatter.topics) topics.add(t)
-  const guestCount = countGuests(published)
-
-  const stats: Array<{ value: string; label: string }> = [
-    { value: String(published.length), label: 'episodes' },
-    { value: `${totalHours}+`, label: 'hours of conversation' },
-    { value: String(guestCount), label: 'guests' },
-    { value: String(topics.size), label: 'topics covered' },
-  ]
+  const stats = showStats(episodes)
 
   return (
     <section className="border-y border-white/10 bg-[#0a1628]/80 px-4 py-6 sm:px-6 lg:px-8">

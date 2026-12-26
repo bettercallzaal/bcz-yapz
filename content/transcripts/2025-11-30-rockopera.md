@@ -37,6 +37,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: 43GPWLE6W5Q
+thumbnail_override: /thumbnails/2025-11-30-rockopera.jpg
 ---
 
 ## Transcript
