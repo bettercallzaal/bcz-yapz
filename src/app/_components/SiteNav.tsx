@@ -26,7 +26,7 @@ export function SiteNav() {
         Skip to content
       </a>
       <nav aria-label="Primary" className="border-b border-white/10 px-4 text-sm sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-5xl grid-cols-4 items-center gap-x-2 py-2 sm:flex sm:gap-x-5">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-4 items-center gap-x-2 py-2 sm:flex sm:gap-x-5">
           <a href={HOME} className="col-span-2 mr-auto py-2 font-bold text-[#f5a623]">
             BCZ YapZ
           </a>

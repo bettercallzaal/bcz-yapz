@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE } from '@/lib/config'
+import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE, GUEST_EMAIL } from '@/lib/config'
 import { LiveEmbed } from './LiveEmbed'
 
 const SITE_URL = 'https://bczyapz.com'
-const GUEST_EMAIL = 'zaalp99@gmail.com'
 
 export const metadata: Metadata = {
   title: 'Subscribe - BCZ YapZ',
@@ -216,7 +215,11 @@ export default function SubscribePage() {
                 {GUEST_EMAIL}
               </a>
               . If you&apos;re building something he should know about, the door
-              is open.
+              is open.{' '}
+              <Link href="/guest" className="text-[#f5a623] hover:underline">
+                See how it works
+              </Link>
+              .
             </p>
           </div>
         </div>

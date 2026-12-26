@@ -1,5 +1,8 @@
 export const SITE_URL = 'https://bczyapz.com'
 
+/** Where guests write to Zaal. Every page reads it from here. */
+export const GUEST_EMAIL = 'zaalp99@gmail.com'
+
 /**
  * The one share card for every page that has no image of its own. Pages put
  * this same URL in openGraph.images and twitter.images, so X and every other

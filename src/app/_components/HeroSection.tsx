@@ -123,7 +123,7 @@ export function HeroSection() {
           <Link href="/subscribe" className="hover:text-[#f5a623]">
             All ways to subscribe
           </Link>
-          <Link href="/subscribe#guest" className="hover:text-[#f5a623]">
+          <Link href="/guest" className="hover:text-[#f5a623]">
             Be a guest
           </Link>
         </nav>

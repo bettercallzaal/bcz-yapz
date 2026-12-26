@@ -41,6 +41,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: 3vUAFwXqdeo
+thumbnail_override: /thumbnails/2025-08-22-deepa-grantorb.jpg
 ---
 
 ## Transcript
