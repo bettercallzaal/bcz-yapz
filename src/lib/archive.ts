@@ -1,3 +1,5 @@
+import type { Episode } from './types'
+
 // The media archive on the home page is split into tabs (Zaal, 27 Nov):
 // BCZ YapZ first, then X Spaces, ZABAL Gamez and Earned media.
 // A tab shows as "Soon" until it has content and `ready` is set.
@@ -36,6 +38,26 @@ export function sharedTopics(episodes: Filterable[], min = 2, limit = 10): Array
 /** People, not episodes: "Erik and Jonathan" is two, and a returning guest is one. */
 export function countGuests(episodes: Filterable[]): number {
   return new Set(episodes.flatMap((ep) => ep.frontmatter.guest.split(' and '))).size
+}
+
+/** The show in numbers, counted from the published episodes. */
+export function showStats(episodes: Episode[]): Array<{ value: string; label: string }> {
+  const published = episodes.filter((e) => e.frontmatter.youtube_url)
+  const totalMinutes = published.reduce(
+    (sum, e) => sum + (e.durationMin ?? 0),
+    0
+  )
+  const totalHours = Math.floor(totalMinutes / 60)
+  const topics = new Set<string>()
+  for (const e of published) for (const t of e.frontmatter.topics) topics.add(t)
+  const guestCount = countGuests(published)
+
+  return [
+    { value: String(published.length), label: 'episodes' },
+    { value: `${totalHours}+`, label: 'hours of conversation' },
+    { value: String(guestCount), label: 'guests' },
+    { value: String(topics.size), label: 'topics covered' },
+  ]
 }
 
 /** Case-insensitive match on guest name or project; an empty query matches everything. */

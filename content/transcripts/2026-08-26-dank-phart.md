@@ -12,6 +12,7 @@ language: en
 status: raw
 youtube_url: https://www.youtube.com/watch?v=lrL5ePokqOc
 youtube_video_id: lrL5ePokqOc
+thumbnail_override: /thumbnails/2026-08-26-dank-phart.jpg
 duration_min: 29
 topics:
   - poetry

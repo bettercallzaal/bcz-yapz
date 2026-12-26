@@ -35,6 +35,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: AOcp8Jpyw3k
+thumbnail_override: /thumbnails/2025-10-14-rich-bartuc.jpg
 ---
 
 ## Transcript

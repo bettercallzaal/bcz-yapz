@@ -10,6 +10,7 @@ language: en
 status: raw
 youtube_url: https://www.youtube.com/watch?v=Danx6-YSQ5E
 youtube_video_id: Danx6-YSQ5E
+thumbnail_override: /thumbnails/2026-12-15-paperhand.jpg
 duration_min: 28
 topics:
   - hip-hop
