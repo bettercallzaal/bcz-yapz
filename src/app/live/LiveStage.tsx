@@ -8,8 +8,7 @@ import { Video } from './Video'
 const control =
   'inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 bg-white/5 px-4 text-sm text-white/85 transition hover:border-gold/60 hover:text-gold'
 
-const statusText: Record<Status, string> = {
-  unknown: 'Status unknown',
+const statusText: Record<Exclude<Status, 'unknown'>, string> = {
   live: 'Live',
   offline: 'Offline',
 }
@@ -82,17 +81,20 @@ export function LiveStage() {
   return (
     <div className={`mx-auto ${cinema ? 'max-w-[1680px]' : 'max-w-6xl'}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <span
-          role="status"
-          aria-label="Twitch status"
-          className={`rounded-md border px-2.5 py-1 text-xs font-semibold uppercase tracking-widest ${
-            status === 'live'
-              ? 'border-red-500 bg-red-600 text-white'
-              : 'border-white/10 bg-white/5 text-white/75'
-          }`}
-        >
-          {statusText[status]}
-        </span>
+        {/* Only the player knows the status, so nothing shows until it says so. */}
+        <div role="status" aria-label="Twitch status">
+          {status === 'unknown' ? null : (
+            <span
+              className={`rounded-md border px-2.5 py-1 text-xs font-semibold uppercase tracking-widest ${
+                status === 'live'
+                  ? 'border-red-500 bg-red-600 text-white'
+                  : 'border-white/10 bg-white/5 text-white/75'
+              }`}
+            >
+              {statusText[status]}
+            </span>
+          )}
+        </div>
         <div className="flex gap-2">
           <button type="button" onClick={toggleCinema} className={control}>
             {cinema ? 'Exit cinema' : 'Cinema mode'}
