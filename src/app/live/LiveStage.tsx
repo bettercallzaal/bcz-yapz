@@ -36,7 +36,7 @@ function Chat({ hosts }: { hosts: string[] }) {
               ? 'Loading chat...'
               : state === 'failed'
                 ? 'Chat unavailable'
-                : 'Chat not loading?'}
+                : 'Twitch chat'}
           </strong>
           <a
             className="text-gold hover:underline"

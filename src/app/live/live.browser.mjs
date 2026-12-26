@@ -45,7 +45,7 @@ test('a blocked chat keeps its fallback through a misleading load event', async 
   await page.getByRole('button', { name: 'Show chat' }).click()
   const chat = page.getByRole('complementary', { name: 'Twitch chat' })
   const frame = chat.locator('iframe')
-  await chat.getByText('Chat not loading?').waitFor()
+  await chat.getByText('Twitch chat', { exact: true }).waitFor()
   await frame.dispatchEvent('error')
   await chat.getByText('Chat unavailable').waitFor({ timeout: 2000 })
   await frame.dispatchEvent('load')
