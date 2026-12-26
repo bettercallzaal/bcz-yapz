@@ -4,6 +4,7 @@ import { FeaturedEpisode } from './_components/FeaturedEpisode'
 import { EpisodeList } from './_components/EpisodeList'
 import { ArchiveTabs } from './_components/ArchiveTabs'
 import { EarnedMediaList } from './_components/EarnedMediaList'
+import { ZabalGamezList } from './_components/ZabalGamezList'
 import { FollowFooter } from './_components/FollowFooter'
 import { StatsBar } from './_components/StatsBar'
 import { getAllEpisodes } from '@/lib/episodes'
@@ -40,6 +41,7 @@ export default async function BczYapzPage() {
               featuredSlug={latest?.slug}
             />
           ),
+          'zabal-gamez': <ZabalGamezList />,
           'earned-media': <EarnedMediaList />,
         }}
       />

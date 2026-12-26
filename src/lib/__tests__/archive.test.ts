@@ -6,9 +6,9 @@ const ep = (guest: string, guest_org: string | undefined, topics: string[]) => (
 })
 
 describe('ARCHIVE_TABS', () => {
-  it('lists the four tabs in Zaal order with BCZ YapZ and Earned media ready', () => {
+  it('lists the four tabs in Zaal order with X Spaces still to come', () => {
     expect(ARCHIVE_TABS.map((t) => t.label)).toEqual(['BCZ YapZ', 'X Spaces', 'ZABAL Gamez', 'Earned media'])
-    expect(ARCHIVE_TABS.filter((t) => t.ready).map((t) => t.id)).toEqual(['yapz', 'earned-media'])
+    expect(ARCHIVE_TABS.filter((t) => t.ready).map((t) => t.id)).toEqual(['yapz', 'zabal-gamez', 'earned-media'])
   })
 })
 
