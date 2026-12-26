@@ -58,8 +58,8 @@ export default async function AboutPage() {
               experiments, Maine community infrastructure, and more.
             </p>
             <p>
-              Episodes run 25-35 minutes and drop on YouTube, Twitch, and
-              (soon) Apple Podcasts + Spotify. Full transcripts are archived
+              Episodes run 25-35 minutes and go out on YouTube and Twitch.
+              Audio for podcast apps is not there yet. Full transcripts are archived
               here so the entire catalog stays searchable - click any timestamp
               on an episode page to jump to that point in the conversation.
             </p>
@@ -150,10 +150,10 @@ export default async function AboutPage() {
               className="rounded-lg border border-white/10 bg-white/5 px-5 py-4 transition hover:border-[#f5a623]/40 hover:bg-white/[0.08]"
             >
               <div className="text-sm font-semibold text-white">
-                Podcast RSS
+                RSS feed
               </div>
               <div className="mt-1 text-xs text-white/60">
-                For Apple / Spotify / Overcast / Pocket Casts
+                New episodes in any feed reader. No audio yet.
               </div>
             </Link>
           </div>

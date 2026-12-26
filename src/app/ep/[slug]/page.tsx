@@ -8,6 +8,7 @@ import { adjacentEpisodes, episodeCanonicalPath, episodeStaticParams, resolveEpi
 import { parseChapters } from '@/lib/chapters'
 import { parseTranscript, formatTimestamp } from '@/lib/transcript'
 import { relatedEpisodes } from '@/lib/related'
+import { guestLinks } from '@/lib/guest-links'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
 import { ShareButtons } from '@/app/_components/ShareButtons'
 import { SeekButton } from '@/app/_components/SeekButton'
@@ -15,7 +16,7 @@ import { Comments } from '@/app/_components/Comments'
 
 const SITE_URL = 'https://bczyapz.com'
 
-function isoDuration(min: number | undefined): string | undefined {
+function isoDuration(min: number | null): string | undefined {
   if (!min) return undefined
   return `PT${min}M`
 }
@@ -89,6 +90,7 @@ export default async function EpisodePage({ params }: PageProps) {
   const epNum = fm.episode
   const chapters = await parseChapters(ep.slug)
   const transcript = parseTranscript(ep.slug)
+  const links = guestLinks(fm.guest_links)
   const related = relatedEpisodes(ep, episodes, 3)
   const { previous, next } = adjacentEpisodes(ep, episodes)
 
@@ -106,7 +108,7 @@ export default async function EpisodePage({ params }: PageProps) {
     url: episodeUrl,
     description: fm.summary || `${fm.guest} on BCZ YapZ`,
     datePublished: ep.displayDate ?? undefined,
-    timeRequired: isoDuration(fm.duration_min),
+    timeRequired: isoDuration(ep.durationMin),
     image: ep.thumbnailUrl ? absoluteImageUrl(ep.thumbnailUrl) : undefined,
     inLanguage: fm.language ?? 'en',
     partOfSeries: {
@@ -143,7 +145,7 @@ export default async function EpisodePage({ params }: PageProps) {
           <p className="mt-3 text-xs text-white/60">
             {epNum ? <span className="font-semibold text-[#f5a623]">Ep {epNum}</span> : null}
             {ep.displayDate ? <>{epNum ? ' · ' : ''}{ep.displayDate}</> : null}
-            {fm.duration_min ? <> · {fm.duration_min} min</> : null}
+            {ep.durationMin ? <> · {ep.durationMin} min</> : null}
           </p>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
             {fm.guest}
@@ -153,6 +155,22 @@ export default async function EpisodePage({ params }: PageProps) {
           </h1>
           {fm.summary ? (
             <p className="mt-3 text-sm text-white/80 sm:text-base">{fm.summary}</p>
+          ) : null}
+          {links.length > 0 ? (
+            <ul aria-label="Guest links" className="mt-3 flex flex-wrap gap-x-5 text-sm">
+              {links.map((link) => (
+                <li key={link.url}>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block py-3 text-[#f5a623] hover:underline"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           ) : null}
           {previous || next ? (
             <nav
@@ -218,7 +236,7 @@ export default async function EpisodePage({ params }: PageProps) {
             <p className="mt-1 text-xs text-white/50">
               Click any chapter to jump to that point in the player.
             </p>
-            <ol className="mt-3 space-y-1 font-mono text-sm">
+            <ol className="mt-3 font-mono text-sm">
               {chapters.map((ch) => {
                 const sec = chapterToSec(ch.timestamp)
                 const label = `${ch.timestamp}  -  ${ch.title}`
@@ -228,14 +246,14 @@ export default async function EpisodePage({ params }: PageProps) {
                       <SeekButton
                         sec={sec}
                         label={label}
-                        className="text-left text-white/80 transition hover:text-[#f5a623]"
+                        className="min-h-11 w-full py-2 text-left text-white/80 transition hover:text-[#f5a623]"
                       />
                     ) : (
-                      <>
+                      <div className="py-1">
                         <span className="text-[#f5a623]">{ch.timestamp}</span>
                         <span className="mx-2">-</span>
                         <span className="text-white/80">{ch.title}</span>
-                      </>
+                      </div>
                     )}
                   </li>
                 )
@@ -253,7 +271,7 @@ export default async function EpisodePage({ params }: PageProps) {
                 <li key={topic}>
                   <Link
                     href={`/topic/${topic}`}
-                    className="inline-block rounded-full border border-white/10 px-2 py-0.5 text-white/60 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
+                    className="inline-flex min-h-11 items-center rounded-full border border-white/10 px-3 text-white/60 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
                   >
                     {topic.replace(/-/g, ' ')}
                   </Link>
@@ -278,7 +296,7 @@ export default async function EpisodePage({ params }: PageProps) {
                     <SeekButton
                       sec={para.startSec}
                       label={`[${formatTimestamp(para.startSec)}]`}
-                      className="mr-2 inline-block font-mono text-xs text-[#f5a623] hover:underline"
+                      className="-my-3.5 mr-1 inline-block py-3.5 pr-1 font-mono text-xs text-[#f5a623] hover:underline"
                     />
                   ) : (
                     <span className="mr-2 inline-block font-mono text-xs text-white/50">
