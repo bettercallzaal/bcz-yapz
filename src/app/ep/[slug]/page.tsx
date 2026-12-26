@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
+import { episodeCommentSlug } from '@/lib/invite'
 import { adjacentEpisodes, episodeCanonicalPath, episodeStaticParams, resolveEpisodeParam } from '@/lib/episode-path'
 import { parseChapters } from '@/lib/chapters'
 import { parseTranscript, formatTimestamp } from '@/lib/transcript'
@@ -301,7 +302,7 @@ export default async function EpisodePage({ params }: PageProps) {
         </section>
       )}
 
-      <Comments slug={ep.slug} />
+      <Comments slug={episodeCommentSlug(ep)} />
 
       {related.length > 0 ? (
         <section className="border-t border-white/10 bg-[#0a1628] px-4 py-8 sm:px-6 lg:px-8">

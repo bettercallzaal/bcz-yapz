@@ -26,6 +26,8 @@ export const UpcomingSchema = z.object({
   watch_url: z.string().url(),
   youtube_video_id: z.string().optional(),
   thumbnail: z.string().optional(),
+  /** Overrides the comment key, normally episode-<number>. See commentSlug. */
+  episode_slug: z.string().optional(),
   announce_urls: z.array(z.string().url()).optional().default([]),
   topics: z.array(z.string()).optional().default([]),
   summary: z.string().optional().default(''),
