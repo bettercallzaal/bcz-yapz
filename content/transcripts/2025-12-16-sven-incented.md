@@ -35,6 +35,7 @@ summary: |
 action_items: []
 status: raw-undated
 youtube_video_id: O7-1weR0Qog
+thumbnail_override: /thumbnails/2025-12-16-sven-incented.jpg
 ---
 
 ## Transcript

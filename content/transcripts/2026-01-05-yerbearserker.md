@@ -37,6 +37,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: EH-FWD7ySKk
+thumbnail_override: /thumbnails/2026-01-05-yerbearserker.jpg
 ---
 
 ## Transcript

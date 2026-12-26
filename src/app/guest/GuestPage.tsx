@@ -1,0 +1,390 @@
+'use client'
+
+import { useEffect, useState, type CSSProperties } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { BCZ_YAPZ_PAGE } from '@/lib/config'
+import { jakarta, plate } from '../_fonts'
+import s from './guest.module.css'
+
+/** Zaal has not confirmed this one yet. Set it to false to take it off the page. */
+const DEEP_DIVE = true
+
+/** Stills from the episodes, one per guest who takes the other seat. */
+const SEATS = [
+  { episode: 33, name: 'Tom', about: 'Jub Jub' },
+  { episode: 26, name: 'Retrospect', about: 'Episode 26' },
+  { episode: 1, name: 'Deepa', about: 'GrantOrb' },
+  { episode: 28, name: 'Krem Beats', about: 'Episode 28' },
+  { episode: 31, name: 'IMan Afrikah', about: 'SONGCHAINN' },
+] as const
+const YOUR_SEAT = SEATS.length
+
+/** Word for word from the episode 31 transcript. */
+const TRANSCRIPT = [
+  ['04:09', 'He was just like, yo, dude, I just found this really cool place where'],
+  ['04:13', "I know a person like you, you're going to have a blast. I'm like, all right,"],
+  ['04:17', 'cool, point me in that direction. So, I started learning about the blockchain'],
+] as const
+
+export interface WallGuest {
+  episode: number
+  name: string
+  org?: string
+  href: string
+}
+
+interface GuestPageProps {
+  email: string
+  stats: ReadonlyArray<{ value: string; label: string }>
+  wall: readonly WallGuest[]
+  transcriptHref: string
+  videoHref: string
+}
+
+function mailto(email: string, name: string, building: string) {
+  const intro = name ? `I'm ${name} and I'd` : "I'd"
+  const body = `Hi Zaal, ${intro} like to come on BCZ YapZ.\n\nWhat I'm building: ${building}\nA link to it:\n`
+  const subject = name ? `BCZ YapZ guest: ${name}` : 'BCZ YapZ guest'
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
+
+function initials(name: string) {
+  const words = name.split(/\s+/).slice(0, 2)
+  return words.map((w) => [...w][0]).join('').toUpperCase()
+}
+
+/** Long names shrink so a word never breaks in the middle of the seat. */
+function seatSize(name: string): CSSProperties | undefined {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length))
+  return longest > 5 ? { fontSize: `min(${(128 / longest).toFixed(1)}cqw, 74px)` } : undefined
+}
+
+function useStill() {
+  const [still, setStill] = useState(true)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setStill(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return still
+}
+
+function Arrow() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 10h12M11 5l5 5-5 5" />
+    </svg>
+  )
+}
+
+function OtherWays({ email }: { email: string }) {
+  const { x, farcaster } = BCZ_YAPZ_PAGE.follow
+  return (
+    <p className={s.or}>
+      {email}
+      <br />
+      Or message{' '}
+      <a href={x.url} target="_blank" rel="noopener noreferrer">
+        {x.handle}
+      </a>{' '}
+      on X,{' '}
+      <a href={farcaster.url} target="_blank" rel="noopener noreferrer">
+        {farcaster.handle}
+      </a>{' '}
+      on Farcaster
+    </p>
+  )
+}
+
+function WallRow({ guests, reverse }: { guests: readonly WallGuest[]; reverse?: boolean }) {
+  // The row is laid out twice so it can loop; the copy is hidden from readers and the keyboard.
+  return (
+    <div className={`${s.row} ${reverse ? s.b : ''}`}>
+      <div className={s.belt}>
+        {[false, true].flatMap((copy) =>
+          guests.map((g) => (
+            <Link
+              key={`${copy}-${g.episode}`}
+              className={s.tile}
+              href={g.href}
+              prefetch={false}
+              tabIndex={copy ? -1 : undefined}
+              aria-hidden={copy || undefined}
+            >
+              <Image src={`/guest/wall-${g.episode}.webp`} alt="" width={592} height={324} loading="eager" />
+              <span>
+                <b>{g.name}</b>
+                {g.org}
+              </span>
+              <i>EP {g.episode}</i>
+            </Link>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: GuestPageProps) {
+  const still = useStill()
+  const [seat, setSeat] = useState(0)
+  const [turning, setTurning] = useState(true)
+  const [paused, setPaused] = useState(false)
+  const [line, setLine] = useState(0)
+  const [name, setName] = useState('')
+  const [building, setBuilding] = useState('')
+
+  useEffect(() => {
+    if (still || !turning) return
+    const timer = setInterval(() => setSeat((n) => (n + 1) % (YOUR_SEAT + 1)), 2600)
+    return () => clearInterval(timer)
+  }, [still, turning])
+
+  useEffect(() => {
+    if (still) return
+    const timer = setInterval(() => setLine((n) => (n + 1) % TRANSCRIPT.length), 3200)
+    return () => clearInterval(timer)
+  }, [still])
+
+  function sit(n: number) {
+    setTurning(false)
+    setSeat(n)
+  }
+
+  const you = name.trim()
+  const what = building.trim()
+  const mail = mailto(email, you, what)
+  const yours = seat === YOUR_SEAT
+  const half = Math.ceil(wall.length / 2)
+
+  return (
+    <div className={`${jakarta.variable} ${plate.variable} ${s.root}`}>
+      <div className={s.hero}>
+        <div className={s.w}>
+          <div className={s.txt0}>
+            <h1>Come on the show.</h1>
+            <p className={s.lead}>
+              A long-form conversation with Zaal about what you are building, live on video. The
+              other seat is open.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                window.location.href = mail
+              }}
+            >
+              <label>
+                Your name
+                <input
+                  value={name}
+                  onFocus={() => sit(YOUR_SEAT)}
+                  onChange={(e) => {
+                    setName(e.target.value)
+                    sit(YOUR_SEAT)
+                  }}
+                  autoComplete="name"
+                  maxLength={22}
+                  placeholder="Type it, take the seat"
+                />
+              </label>
+              <label>
+                What you are building
+                <input
+                  value={building}
+                  onChange={(e) => {
+                    setBuilding(e.target.value)
+                    sit(YOUR_SEAT)
+                  }}
+                  maxLength={60}
+                  placeholder="An app, an album, a farm"
+                />
+              </label>
+              <a className={s.btn} href={mail}>
+                Email Zaal <Arrow />
+              </a>
+            </form>
+            <OtherWays email={email} />
+          </div>
+
+          <div className={s.call}>
+            <div className={s.seats}>
+              <div className={s.seat}>
+                <Image src="/guest/seat-zaal.webp" alt="Zaal laughing on a video call" width={520} height={650} priority />
+                <div className={s.tag}>
+                  Zaal<small>Your host</small>
+                </div>
+              </div>
+              <div className={s.seat}>
+                {SEATS.map((g, i) => (
+                  <Image
+                    key={g.episode}
+                    className={`${s.g} ${seat === i ? s.on : ''}`}
+                    src={`/guest/seat-${g.episode}.webp`}
+                    alt=""
+                    width={520}
+                    height={626}
+                    loading="eager"
+                  />
+                ))}
+                <div className={`${s.you} ${yours ? s.on : ''}`} aria-hidden="true">
+                  <b style={seatSize(you)}>{you || 'You'}</b>
+                </div>
+                <div className={s.tag}>
+                  {yours ? you || 'You' : SEATS[seat].name}
+                  <small>{yours ? what || 'Next guest' : SEATS[seat].about}</small>
+                </div>
+              </div>
+            </div>
+            <div className={s.bar}>
+              <span>{yours ? 'This seat is open' : 'Real calls from the show'}</span>
+              <span className={s.dots}>
+                {[...SEATS.map((g) => g.name), 'Your seat'].map((label, i) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-label={label}
+                    aria-pressed={seat === i}
+                    onClick={() => sit(i)}
+                  />
+                ))}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={s.nums}>
+        <div className={s.w}>
+          {stats.map((n) => (
+            <div key={n.label}>
+              <b>{n.value}</b>
+              <span>{n.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <section className={`${s.wall} ${paused ? s.stop : ''}`}>
+        <div className={`${s.w} ${s.head} ${s.two}`}>
+          <h2>They took the seat.</h2>
+          <p>
+            Founders, musicians, artists and people shipping their first thing. Tap anyone to open
+            their episode.
+          </p>
+        </div>
+        <WallRow guests={wall.slice(0, half)} />
+        <WallRow guests={wall.slice(half)} reverse />
+        <div className={`${s.w} ${s.after}`}>
+          <Link href="/guests">See every guest</Link>
+          <button type="button" className={s.pause} onClick={() => setPaused(!paused)}>
+            {paused ? 'Play' : 'Pause'}
+          </button>
+        </div>
+      </section>
+
+      <section className={s.tight}>
+        <div className={s.w}>
+          <div className={s.head}>
+            <h2>{DEEP_DIVE ? 'Two ways to do it.' : 'How it works.'}</h2>
+          </div>
+          <div className={s.ways}>
+            <div className={s.way}>
+              <Image src="/guest/talk.webp" alt="Zaal and Retrospect smiling on a video call" width={1280} height={720} />
+              <div>
+                <h3>A conversation</h3>
+                <p>You and Zaal on a video call. What you are making, how you got here and where it goes next.</p>
+                <small>Retrospect, episode 26</small>
+              </div>
+            </div>
+            {DEEP_DIVE ? (
+              <div className={s.way}>
+                <Image src="/guest/deep.webp" alt="Alaskan Magpie sharing a screen full of game boxes" width={1280} height={720} />
+                <div>
+                  <h3>A deep dive</h3>
+                  <p>Share your screen and build something live, with Zaal asking the questions along the way.</p>
+                  <small>Alaskan Magpie, episode 25</small>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section className={s.tight}>
+        <div className={s.w}>
+          <div className={s.head}>
+            <h2>You leave with all of this.</h2>
+          </div>
+          <div className={s.get}>
+            <div className={`${s.box} ${s.pic}`}>
+              <h3>Your show picture</h3>
+              <p>Your face and your name on the card that goes out with the episode.</p>
+              <div className={s.show}>
+                <Image src="/guest/show.webp" alt="The BCZ YapZ show picture with your name on it" width={1280} height={720} />
+                <div className={s.cir}>{you ? initials(you) : 'You'}</div>
+                <div className={s.pl}>{you || 'Your name'}</div>
+              </div>
+            </div>
+            <div className={`${s.box} ${s.txt}`}>
+              <h3>Every word, searchable</h3>
+              <p>Your own page with the full transcript. Every timestamp jumps to that moment in the video.</p>
+              <div className={s.tr}>
+                {TRANSCRIPT.map(([time, words], i) => (
+                  <p key={time} className={line === i ? s.on : undefined}>
+                    <time>{time}</time>
+                    <span>{words}</span>
+                  </p>
+                ))}
+              </div>
+              <Link className={s.lnk} href={transcriptHref}>
+                Read IMan Afrikah, episode 31 <Arrow />
+              </Link>
+            </div>
+            <div className={`${s.box} ${s.vid}`}>
+              <div>
+                <h3>The full video</h3>
+                <p>On Zaal&apos;s YouTube channel, {BCZ_YAPZ_PAGE.follow.youtube.handle}, with one link to share.</p>
+              </div>
+              <a
+                className={s.yt}
+                href={videoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Watch IMan Afrikah's episode on YouTube"
+              >
+                <Image src="/guest/video.webp" alt="" width={1280} height={720} />
+                <i />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={`${s.end} ${s.tight}`}>
+        <div className={s.w}>
+          <div>
+            <h2>Building something? Come and talk about it.</h2>
+            <a className={s.btn} href={mail}>
+              Email Zaal <Arrow />
+            </a>
+            <OtherWays email={email} />
+          </div>
+          <Image src="/guest/laugh.webp" alt="Krem Beats and Zaal laughing on a video call" width={1280} height={720} />
+        </div>
+      </section>
+    </div>
+  )
+}

@@ -34,6 +34,7 @@ summary: |
 action_items: []
 status: raw
 youtube_video_id: 9ePU4qEc67Y
+thumbnail_override: /thumbnails/2025-12-11-daya-flix-fun.jpg
 ---
 
 ## Transcript
