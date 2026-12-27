@@ -2,6 +2,7 @@
 title: BCZ Yaps w/Daya (Flix.Fun)
 show: BCZ YapZ
 episode: 5
+short_name: daya
 guest: Daya
 guest_org: Flix.Fun
 host: Zaal

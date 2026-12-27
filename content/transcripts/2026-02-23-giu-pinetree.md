@@ -2,6 +2,7 @@
 title: BCZ YapZ w/GIU (Pinetree)
 show: BCZ YapZ
 episode: 10
+short_name: giu
 guest: Juliano
 guest_alias: GIU
 guest_origin: Brazil

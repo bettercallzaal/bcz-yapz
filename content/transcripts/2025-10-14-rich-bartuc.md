@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Rich Bartuc
 show: BCZ YapZ
 episode: 2
+short_name: rich-bartuc
 guest: Rich Bartuc
 guest_org: PowerPacks Diamondhands Club
 guest_links:

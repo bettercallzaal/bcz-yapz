@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Erik and Jonathan (Fotocaster)
 show: BCZ YapZ
 episode: 20
+short_name: erik-and-jonathan
 guest: Erik and Jonathan
 guest_org: Fotocaster
 guest_links:

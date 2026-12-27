@@ -12,7 +12,7 @@ gaps_flagged: 4
 
 ## YouTube Description Body
 
-BCZ YapZ Episode 26 w/ Retrospect from WaveWarZ
+BCZ YapZ Episode 27 w/ Retrospect from WaveWarZ
 
 I sat down with Retrospect (a WaveWarZ artist from Poland) to talk retro gaming, AI music and WaveWarZ. We have crossed paths a lot in X spaces, and we recorded this the day before his WaveWarZ battle with S.R. Chappell.
 

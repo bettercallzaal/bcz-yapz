@@ -1,4 +1,4 @@
-INGEST BATCH: BCZ YapZ Episode 22 — Gigi from Lit Studio (2026-10-30).
+INGEST BATCH: BCZ YapZ Episode 26 — Gigi from Lit Studio (2026-10-30).
 
 Build a manifest of nodes and edges, preview the first 3 nodes, then ask me to approve. Verbatim quote text must be preserved exactly. Topics, platforms, chains, and tools must be stored as attributes on the Episode node, NEVER as standalone Entity nodes per scope_constraint trait.
 
@@ -7,7 +7,7 @@ Subject: BCZ YapZ w/Gigi (Lit Studio)
 Type: PodcastEpisode
 Date: 2026-10-30
 Show: BCZ YapZ
-Episode number: 22
+Episode number: 26
 Format: video-podcast
 YouTube URL: https://www.youtube.com/watch?v=YdR6G8uex00
 YouTube video ID: YdR6G8uex00

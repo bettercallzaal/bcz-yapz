@@ -2,6 +2,7 @@
 title: BCZ YapZ w/paperhand
 show: BCZ YapZ
 episode: 34
+short_name: paperhand
 guest: paperhand
 host: Zaal
 date: 2026-12-15T00:00:00.000Z

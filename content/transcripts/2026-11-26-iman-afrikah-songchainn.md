@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/IMan Afrikah (SongChainn)
 show: BCZ YapZ
-episode: 31
+episode: 32
+short_name: iman-afrikah
 guest: IMan Afrikah
 guest_org: SongChainn
 host: Zaal

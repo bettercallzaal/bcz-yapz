@@ -37,6 +37,30 @@ def highest_ep_number() -> int:
     return max_n
 
 
+def short_name_from(guest: str) -> str:
+    """The short address for a guest: lowercase, a hyphen for a space, no other marks."""
+    return re.sub(r"[^a-z0-9]+", "-", guest.lower()).strip("-")
+
+
+def taken_short_names() -> set[str]:
+    names = set()
+    for f in TRANSCRIPTS_DIR.glob("*.md"):
+        m = re.search(r"^short_name:[ \t]*(\S+)", f.read_text(encoding="utf-8"), re.M)
+        if m:
+            names.add(m.group(1).strip("'\""))
+    return names
+
+
+def free_short_name(wanted: str, taken: set[str]) -> str:
+    """The plain name stays with the guest's first episode. A return visit gets name-2, name-3."""
+    if wanted not in taken:
+        return wanted
+    n = 2
+    while f"{wanted}-{n}" in taken:
+        n += 1
+    return f"{wanted}-{n}"
+
+
 def upcoming_comment_slug(episode: int) -> str | None:
     """The key the episode's upcoming page saved comments under, if it had one.
 
@@ -62,6 +86,11 @@ def main() -> None:
     ap.add_argument("--guest", required=True, help="guest name (display)")
     ap.add_argument("--org", default="", help="guest org / company")
     ap.add_argument("--episode", type=int, help="episode number (auto if omitted)")
+    ap.add_argument(
+        "--short-name",
+        help="the short address, bczyapz.com/<name>: the name people know the guest by "
+        "(from --guest if omitted; a guest who comes back gets name-2)",
+    )
     ap.add_argument("--date", help="YYYY-MM-DD; defaults to today")
     ap.add_argument(
         "--farcaster", help="optional Farcaster handle to seed guest_links"
@@ -83,6 +112,11 @@ def main() -> None:
     if filepath.exists():
         print(f"error: {filepath.name} already exists", file=sys.stderr)
         sys.exit(1)
+
+    wanted = args.short_name or short_name_from(args.guest)
+    if not re.match(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", wanted):
+        ap.error(f"short name {wanted!r} must start with a letter and use lowercase a-z 0-9 and hyphens; pass --short-name")
+    short_name = free_short_name(wanted, taken_short_names())
 
     key = upcoming_comment_slug(episode)
     comment_line = f"comment_slug: {key}\n" if key else ""
@@ -106,6 +140,7 @@ def main() -> None:
 title: {title}
 show: BCZ YapZ
 episode: {episode}
+short_name: {short_name}
 guest: {args.guest}
 {org_line}{links_block}host: Zaal
 date: {date_str}T00:00:00.000Z
@@ -131,6 +166,7 @@ Transcript pending.
     filepath.write_text(body, encoding="utf-8")
     print(f"created {filepath.relative_to(REPO)}")
     print(f"  ep {episode} | {args.guest}{' / ' + args.org if args.org else ''} | {date_str}")
+    print(f"  short address: bczyapz.com/{short_name}" + ("" if short_name == wanted else f" ({wanted} is taken)"))
     if key:
         print(f"  comments from the upcoming page carry over (comment_slug: {key})")
     print()

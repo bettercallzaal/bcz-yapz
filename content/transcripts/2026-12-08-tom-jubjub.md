@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Tom from Jub Jub
 show: BCZ YapZ
 episode: 33
+short_name: tom
 guest: Tom
 guest_org: Jub Jub
 guest_links:

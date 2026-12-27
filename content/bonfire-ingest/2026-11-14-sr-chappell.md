@@ -1,4 +1,4 @@
-INGEST BATCH: BCZ YapZ Episode 27 — S.R. Chappell (2026-11-14).
+INGEST BATCH: BCZ YapZ Episode 28 — S.R. Chappell (2026-11-14).
 
 Build a manifest of nodes and edges, preview the first 3 nodes, then ask me to approve. Verbatim quote text must be preserved exactly. Topics, platforms, chains, and tools must be stored as attributes on the Episode node, NEVER as standalone Entity nodes per scope_constraint trait.
 
@@ -7,7 +7,7 @@ Subject: BCZ YapZ w/S.R. Chappell
 Type: PodcastEpisode
 Date: 2026-11-14
 Show: BCZ YapZ
-Episode number: 27
+Episode number: 28
 Format: video-podcast
 YouTube URL: https://www.youtube.com/watch?v=qC-5H_Pulhc
 YouTube video ID: qC-5H_Pulhc

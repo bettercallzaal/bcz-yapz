@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/S.R. Chappell
 show: BCZ YapZ
-episode: 27
+episode: 28
+short_name: sr-chappell
 guest: S.R. Chappell
 guest_links:
   - "x: @SRChappell"

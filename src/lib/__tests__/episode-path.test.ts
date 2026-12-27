@@ -21,15 +21,15 @@ function stub(slug: string, episode?: number): Episode {
 }
 
 describe('episode paths', () => {
-  it('uses the frontmatter number when the recording date is later', async () => {
+  it('takes the number from the frontmatter, and 26 comes after 23, 24 and 25 by date', async () => {
     const episodes = await getAllEpisodes()
     const tom = episodes.find((ep) => ep.slug === '2026-12-08-tom-jubjub')
     const gigi = episodes.find((ep) => ep.slug === '2026-10-30-gigi-lit-studio')
     expect(tom?.frontmatter.episode).toBe(33)
     expect(episodeCanonicalPath(tom!, episodes)).toBe('/ep/33')
-    expect(gigi?.frontmatter.episode).toBe(22)
+    expect(gigi?.frontmatter.episode).toBe(26)
     expect(gigi?.displayDate).toBe('2026-10-30')
-    expect(episodeCanonicalPath(gigi!, episodes)).toBe('/ep/22')
+    expect(episodeCanonicalPath(gigi!, episodes)).toBe('/ep/26')
 
     for (const n of [23, 24, 25]) {
       const laterNumber = episodes.find((ep) => ep.frontmatter.episode === n)
@@ -47,13 +47,13 @@ describe('episode paths', () => {
     expect(numbers.every((n) => Number.isInteger(n) && (n ?? 0) >= 1)).toBe(true)
   })
 
-  it('resolves every episode number to its own slug, including 22', async () => {
+  it('resolves every episode number to its own slug, including 26', async () => {
     const episodes = await getAllEpisodes()
-    const gigi = resolveEpisodeParam(episodes, '22')
+    const gigi = resolveEpisodeParam(episodes, '26')
     expect(gigi.type).toBe('episode')
     if (gigi.type === 'episode') {
       expect(gigi.episode.slug).toBe('2026-10-30-gigi-lit-studio')
-      expect(gigi.canonicalPath).toBe('/ep/22')
+      expect(gigi.canonicalPath).toBe('/ep/26')
     }
 
     for (const episode of episodes) {

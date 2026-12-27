@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/Gigi (Lit Studio)
 show: BCZ YapZ
-episode: 22
+episode: 26
+short_name: gigi
 guest: Gigi
 guest_org: Lit Studio
 guest_links:

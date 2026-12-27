@@ -85,3 +85,70 @@ export function resolveEpisodeParam(episodes: Episode[], param: string): Resolve
 export function searchHitHref(hit: { path: string }, startSec: number): string {
   return `${hit.path}#t-${startSec}`
 }
+
+/** The short guest name an episode also opens at, bczyapz.com/<name>, if it has one. */
+export function episodeShortName(episode: Episode): string | null {
+  return episode.frontmatter.short_name ?? null
+}
+
+/** The episode a short guest name belongs to. A name two episodes share opens neither. */
+export function episodeByShortName(episodes: Episode[], name: string): Episode | null {
+  const matches = episodes.filter((episode) => episodeShortName(episode) === name)
+  return matches.length === 1 ? matches[0] : null
+}
+
+/**
+ * The address the share buttons hand out: the short guest name, which stays with
+ * the guest when episodes are renumbered. Without a usable name it is the page's
+ * own address.
+ */
+export function episodeSharePath(episode: Episode, episodes: Episode[]): string {
+  const name = episodeShortName(episode)
+  if (name && episodeByShortName(episodes, name) === episode) return `/${name}`
+  return episodeCanonicalPath(episode, episodes)
+}
+
+/**
+ * Numbers that do not follow the dates: read in number order, no episode may be
+ * dated before the one numbered below it. Two episodes on one day may be in
+ * either order, so a tie keeps the numbers it has. Returns one line per break.
+ */
+export function numbersOutOfDateOrder(episodes: Episode[]): string[] {
+  const numbered = episodes
+    .filter((episode) => publicEpisodeNumber(episode) !== null && episode.displayDate)
+    .sort((a, b) => publicEpisodeNumber(a)! - publicEpisodeNumber(b)!)
+  const breaks: string[] = []
+  for (let i = 1; i < numbered.length; i++) {
+    const before = numbered[i - 1]
+    const after = numbered[i]
+    if (after.displayDate! < before.displayDate!) {
+      breaks.push(
+        `episode ${publicEpisodeNumber(after)} (${after.displayDate}) is dated before episode ${publicEpisodeNumber(before)} (${before.displayDate})`
+      )
+    }
+  }
+  return breaks
+}
+
+/**
+ * What is wrong with the short names: an episode without one, a name two
+ * episodes share, or a name that is already a page of the site (`taken`).
+ * Returns one line per problem.
+ */
+export function shortNameProblems(episodes: Episode[], taken: Iterable<string>): string[] {
+  const pages = new Set(taken)
+  const problems: string[] = []
+  const owner = new Map<string, string>()
+  for (const episode of episodes) {
+    const name = episodeShortName(episode)
+    if (!name) {
+      problems.push(`${episode.slug} has no short_name`)
+      continue
+    }
+    if (pages.has(name)) problems.push(`${episode.slug}: "${name}" is already a page of the site`)
+    const first = owner.get(name)
+    if (first) problems.push(`${episode.slug} and ${first} share "${name}"`)
+    else owner.set(name, episode.slug)
+  }
+  return problems
+}

@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/Dank Phart
 show: BCZ YapZ
-episode: 32
+episode: 21
+short_name: dank-phart
 guest: Dank Phart
 guest_links:
   - "instagram: dankphart"

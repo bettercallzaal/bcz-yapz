@@ -24,7 +24,7 @@ describe('/guest', () => {
     }
   })
 
-  it('quotes episode 31 word for word', async () => {
+  it('quotes episode 32 word for word', async () => {
     const html = renderToStaticMarkup(await Page()).replaceAll('&#x27;', "'")
     const said = readFileSync('content/transcripts/2026-11-26-iman-afrikah-songchainn.md', 'utf8')
     for (const words of [

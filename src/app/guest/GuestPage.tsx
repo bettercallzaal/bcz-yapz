@@ -10,17 +10,21 @@ import s from './guest.module.css'
 /** Zaal has not confirmed this one yet. Set it to false to take it off the page. */
 const DEEP_DIVE = true
 
-/** Stills from the episodes, one per guest who takes the other seat. */
+/**
+ * Stills from the episodes, one per guest who takes the other seat.
+ * `picture` is the number in the file name, public/guest/seat-N.webp. It is the
+ * number the episode had when the still was made, and does not change.
+ */
 const SEATS = [
-  { episode: 33, name: 'Tom', about: 'Jub Jub' },
-  { episode: 26, name: 'Retrospect', about: 'Episode 26' },
-  { episode: 1, name: 'Deepa', about: 'GrantOrb' },
-  { episode: 28, name: 'Krem Beats', about: 'Episode 28' },
-  { episode: 31, name: 'IMan Afrikah', about: 'SONGCHAINN' },
+  { episode: 33, picture: 33, name: 'Tom', about: 'Jub Jub' },
+  { episode: 27, picture: 26, name: 'Retrospect', about: 'Episode 27' },
+  { episode: 1, picture: 1, name: 'Deepa', about: 'GrantOrb' },
+  { episode: 29, picture: 28, name: 'Krem Beats', about: 'Episode 29' },
+  { episode: 32, picture: 31, name: 'IMan Afrikah', about: 'SONGCHAINN' },
 ] as const
 const YOUR_SEAT = SEATS.length
 
-/** Word for word from the episode 31 transcript. */
+/** Word for word from the episode 32 transcript. */
 const TRANSCRIPT = [
   ['04:09', 'He was just like, yo, dude, I just found this really cool place where'],
   ['04:13', "I know a person like you, you're going to have a blast. I'm like, all right,"],
@@ -29,6 +33,8 @@ const TRANSCRIPT = [
 
 export interface WallGuest {
   episode: number
+  /** The number in the picture's file name, wall-N.webp. Not always the episode number. */
+  picture: number
   name: string
   org?: string
   href: string
@@ -124,7 +130,7 @@ function WallRow({ guests, reverse }: { guests: readonly WallGuest[]; reverse?: 
               tabIndex={copy ? -1 : undefined}
               aria-hidden={copy || undefined}
             >
-              <Image src={`/guest/wall-${g.episode}.webp`} alt="" width={592} height={324} loading="eager" />
+              <Image src={`/guest/wall-${g.picture}.webp`} alt="" width={592} height={324} loading="eager" />
               <span>
                 <b>{g.name}</b>
                 {g.org}
@@ -232,7 +238,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
                   <Image
                     key={g.episode}
                     className={`${s.g} ${seat === i ? s.on : ''}`}
-                    src={`/guest/seat-${g.episode}.webp`}
+                    src={`/guest/seat-${g.picture}.webp`}
                     alt=""
                     width={520}
                     height={626}
@@ -306,7 +312,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
               <div>
                 <h3>A conversation</h3>
                 <p>You and Zaal on a video call. What you are making, how you got here and where it goes next.</p>
-                <small>Retrospect, episode 26</small>
+                <small>Retrospect, episode 27</small>
               </div>
             </div>
             {DEEP_DIVE ? (
@@ -350,7 +356,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
                 ))}
               </div>
               <Link className={s.lnk} href={transcriptHref}>
-                Read IMan Afrikah, episode 31 <Arrow />
+                Read IMan Afrikah, episode 32 <Arrow />
               </Link>
             </div>
             <div className={`${s.box} ${s.vid}`}>

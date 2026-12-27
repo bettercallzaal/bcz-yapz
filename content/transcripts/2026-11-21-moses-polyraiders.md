@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/Moses (PolyRaiders)
 show: BCZ YapZ
-episode: 29
+episode: 30
+short_name: moses
 guest: Moses
 guest_org: PolyRaiders
 guest_links:

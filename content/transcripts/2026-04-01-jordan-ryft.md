@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Jordan (Ryft)
 show: BCZ YapZ
 episode: 14
+short_name: jordan
 guest: Jordan
 guest_org: Ryft
 guest_links:

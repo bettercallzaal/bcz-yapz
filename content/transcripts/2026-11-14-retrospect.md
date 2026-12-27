@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/Retrospect
 show: BCZ YapZ
-episode: 26
+episode: 27
+short_name: retrospect
 guest: Retrospect
 guest_links:
   - "x: @retrospect82"

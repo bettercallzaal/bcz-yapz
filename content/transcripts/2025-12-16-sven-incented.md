@@ -2,6 +2,7 @@
 title: BCZ Yaps w/Sven (Incented)
 show: BCZ YapZ
 episode: 6
+short_name: sven
 guest: Sven
 guest_org: Incented
 guest_links:

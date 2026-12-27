@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Rock Opera
 show: BCZ YapZ
 episode: 4
+short_name: rock-opera
 guest: Rock Opera
 guest_links:
   - "farcaster: @rockopera.eth"

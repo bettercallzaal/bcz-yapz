@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Deepa
 show: BCZ YapZ
 episode: 1
+short_name: deepa
 guest: Deepa
 guest_org: GrantOrb
 guest_links:

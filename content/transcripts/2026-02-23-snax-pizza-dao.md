@@ -2,6 +2,7 @@
 title: BCZ YapZ w/SNAX (Pizza DAO)
 show: BCZ YapZ
 episode: 9
+short_name: snax
 guest: SNAX
 guest_org: Pizza DAO
 guest_links:

@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Ali (Inflynce)
 show: BCZ YapZ
 episode: 13
+short_name: ali
 guest: Ali
 guest_org: Inflynce
 guest_links:
