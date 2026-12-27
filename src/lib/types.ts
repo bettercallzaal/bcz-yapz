@@ -21,6 +21,17 @@ export const EpisodeFrontmatterSchema = z.object({
   // as in the main archive. Every existing episode is 'yapz'.
   series: z.enum(['yapz', 'creatorz']).optional().default('yapz'),
   episode: z.number().int().positive().optional(),
+  /**
+   * The short address, bczyapz.com/<short_name>: the name people know the guest
+   * by, lowercase, a hyphen for a space. It never changes once shared. A guest
+   * who comes back keeps the plain name on the first visit and gets name-2,
+   * name-3 on the later ones. src/lib/__tests__/numbers-and-names.test.ts fails
+   * when two episodes share one or one matches a page of the site.
+   */
+  short_name: z
+    .string()
+    .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)
+    .optional(),
   guest: z.string(),
   guest_alias: z.string().optional(),
   guest_org: z.string().optional(),

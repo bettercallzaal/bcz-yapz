@@ -12,7 +12,7 @@ gaps_flagged: 6
 
 ## YouTube Description Body
 
-BCZ YapZ Episode 22 w/ Gigi from Lit Studio
+BCZ YapZ Episode 26 w/ Gigi from Lit Studio
 
 I sat down with Gigi (helping behind the scenes at Lit Studio) to talk Lit Studio, Stilo World and WaveWarZ. Gigi is not in crypto. She came in through music, and she has become a regular voice in the WaveWarZ spaces and part of the team around Stilo.
 

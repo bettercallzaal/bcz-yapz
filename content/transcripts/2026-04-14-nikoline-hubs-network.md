@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Nikoline (Hubs Network)
 show: BCZ YapZ
 episode: 15
+short_name: nikoline
 guest: Nikoline Arns
 guest_alias: Nikoline
 guest_org: Hubs Network

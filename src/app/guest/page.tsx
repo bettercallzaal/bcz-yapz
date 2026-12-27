@@ -32,22 +32,39 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600
 
-/** Episodes with a call still in public/guest/wall-N.webp, in the order they appear. */
+/**
+ * The calls on the wall, by picture: public/guest/wall-N.webp, in the order they appear.
+ * N is the number the episode had when the picture was made. Seven of them were
+ * renumbered by date on 26 Dec 2026 and the picture files kept their names, so
+ * those seven are found by their file, not by the number.
+ */
 const WALL = [33, 1, 28, 8, 31, 22, 25, 16, 29, 17, 11, 13, 26, 15, 30, 5, 18, 23, 14, 7, 21, 9, 19, 12]
-const SAMPLE = 31
+const RENUMBERED: Record<number, string> = {
+  21: '2026-10-07-danny-p2e-inferno',
+  22: '2026-10-30-gigi-lit-studio',
+  26: '2026-11-14-retrospect',
+  28: '2026-11-17-krem-beats',
+  29: '2026-11-21-moses-polyraiders',
+  30: '2026-11-22-gneric-vibez',
+  31: '2026-11-26-iman-afrikah-songchainn',
+}
+const SAMPLE = '2026-11-26-iman-afrikah-songchainn'
 
 export default async function Page() {
   const episodes = await getAllEpisodes()
-  const byNumber = (n: number) => episodes.find((ep) => ep.frontmatter.episode === n)
+  const byPicture = (n: number) =>
+    RENUMBERED[n]
+      ? episodes.find((ep) => ep.slug === RENUMBERED[n])
+      : episodes.find((ep) => ep.frontmatter.episode === n)
 
   const wall: WallGuest[] = WALL.flatMap((n) => {
-    const ep = byNumber(n)
-    if (!ep) return []
+    const ep = byPicture(n)
+    if (!ep || !ep.frontmatter.episode) return []
     const { guest, guest_org } = ep.frontmatter
     const org = guest_org === 'SongChainn' ? 'SONGCHAINN' : guest_org
-    return [{ episode: n, name: guest, org, href: episodeCanonicalPath(ep, episodes) }]
+    return [{ episode: ep.frontmatter.episode, picture: n, name: guest, org, href: episodeCanonicalPath(ep, episodes) }]
   })
-  const sample = byNumber(SAMPLE)
+  const sample = episodes.find((ep) => ep.slug === SAMPLE)
 
   return (
     <main>

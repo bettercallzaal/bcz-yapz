@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/Gneric Vibez
 show: BCZ YapZ
-episode: 30
+episode: 31
+short_name: gneric-vibez
 guest: Gneric Vibez
 host: Zaal
 date: 2026-11-22T00:00:00.000Z

@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Yerbearserker
 show: BCZ YapZ
 episode: 7
+short_name: yerbearserker
 guest: Yerbearserker
 guest_org: Empire Builder
 guest_links:

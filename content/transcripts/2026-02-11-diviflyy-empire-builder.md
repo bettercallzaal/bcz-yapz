@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Diviflyy
 show: BCZ YapZ
 episode: 8
+short_name: diviflyy
 guest: Diviflyy
 guest_org: Empire Builder
 guest_links:

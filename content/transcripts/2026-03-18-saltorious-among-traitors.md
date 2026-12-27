@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Saltorious.eth (Among Traitors)
 show: BCZ YapZ
 episode: 12
+short_name: saltorious
 guest: Saltorious.eth
 guest_org: Among Traitors
 guest_links:

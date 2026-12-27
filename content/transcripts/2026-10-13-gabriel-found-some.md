@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Gabriel (Found Some)
 show: BCZ YapZ
 episode: 23
+short_name: gabriel
 guest: Gabriel
 guest_org: Found Some
 host: Zaal

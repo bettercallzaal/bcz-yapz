@@ -12,7 +12,7 @@ gaps_flagged: 0
 
 ## YouTube Description Body
 
-BCZ YapZ Episode 27 w/ S.R. Chappell from WaveWarZ
+BCZ YapZ Episode 28 w/ S.R. Chappell from WaveWarZ
 
 I sat down with S.R. Chappell (a WaveWarZ artist and songwriter) to talk poetry, AI music and her first big battle. We recorded this the day before her WaveWarZ battle with Retrospect, and she had just finished a fresh song for it.
 

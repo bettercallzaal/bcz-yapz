@@ -1,4 +1,4 @@
-INGEST BATCH: BCZ YapZ Episode 26 — Retrospect (2026-11-14).
+INGEST BATCH: BCZ YapZ Episode 27 — Retrospect (2026-11-14).
 
 Build a manifest of nodes and edges, preview the first 3 nodes, then ask me to approve. Verbatim quote text must be preserved exactly. Topics, platforms, chains, and tools must be stored as attributes on the Episode node, NEVER as standalone Entity nodes per scope_constraint trait.
 
@@ -7,7 +7,7 @@ Subject: BCZ YapZ w/Retrospect
 Type: PodcastEpisode
 Date: 2026-11-14
 Show: BCZ YapZ
-Episode number: 26
+Episode number: 27
 Format: video-podcast
 YouTube URL: https://www.youtube.com/watch?v=06u0eKEZOgY
 YouTube video ID: 06u0eKEZOgY

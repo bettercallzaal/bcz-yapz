@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Roaring Sensei
 show: BCZ YapZ
 episode: 11
+short_name: roaring-sensei
 guest: Roaring Sensei
 guest_links:
   - "x: @roaringsensei"

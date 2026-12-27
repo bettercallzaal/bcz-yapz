@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Slava (Base Rooms)
 show: BCZ YapZ
 episode: 24
+short_name: slava
 guest: Slava
 guest_org: Base Rooms
 guest_links: []

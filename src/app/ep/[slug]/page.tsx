@@ -1,10 +1,16 @@
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
 import { episodeCommentSlug } from '@/lib/invite'
-import { adjacentEpisodes, episodeCanonicalPath, episodeStaticParams, resolveEpisodeParam } from '@/lib/episode-path'
+import {
+  adjacentEpisodes,
+  episodeCanonicalPath,
+  episodeSharePath,
+  episodeStaticParams,
+  resolveEpisodeParam,
+} from '@/lib/episode-path'
 import { parseChapters } from '@/lib/chapters'
 import { parseTranscript, formatTimestamp } from '@/lib/transcript'
 import { relatedEpisodes } from '@/lib/related'
@@ -83,7 +89,9 @@ export default async function EpisodePage({ params }: PageProps) {
   const episodes = await getAllEpisodes()
   const resolved = resolveEpisodeParam(episodes, slug)
   if (resolved.type === 'missing') notFound()
-  if (resolved.type === 'redirect') permanentRedirect(resolved.to)
+  // Temporary on purpose: the number in the target can move to another episode,
+  // and a browser keeps a permanent redirect for good.
+  if (resolved.type === 'redirect') redirect(resolved.to)
   const ep = resolved.episode
 
   const fm = ep.frontmatter
@@ -98,6 +106,7 @@ export default async function EpisodePage({ params }: PageProps) {
   const youtubeUrl = fm.youtube_url
   const videoEnd = fm.youtube_duration_sec ?? Infinity
   const episodeUrl = `${SITE_URL}${resolved.canonicalPath}`
+  const shareUrl = `${SITE_URL}${episodeSharePath(ep, episodes)}`
 
   const shareTitle = `${fm.guest}${fm.guest_org ? ` (${fm.guest_org})` : ''} on BCZ YapZ`
 
@@ -191,7 +200,7 @@ export default async function EpisodePage({ params }: PageProps) {
           ) : null}
           <div className="mt-5">
             <ShareButtons
-              url={episodeUrl}
+              url={shareUrl}
               guestName={fm.guest}
               guestOrg={fm.guest_org}
               guestLinks={fm.guest_links}

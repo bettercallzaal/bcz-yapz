@@ -50,5 +50,21 @@ class CommentSlugTest(unittest.TestCase):
         self.assertNotIn("comment_slug", out)
 
 
+
+class ShortNameTest(unittest.TestCase):
+    def test_new_episode_gets_the_guest_name_as_its_short_address(self):
+        out = scaffold("---\nepisode: 35\nstarts_at: 2026-12-23T01:00:00Z\n---\n")
+        self.assertIn("\nepisode: 35\nshort_name: aaron\nguest: Aaron\n", out)
+
+    def test_name_is_lowercase_with_hyphens(self):
+        self.assertEqual(new_ep.short_name_from("S.R. Chappell"), "s-r-chappell")
+        self.assertEqual(new_ep.short_name_from("Alaskan Magpie"), "alaskan-magpie")
+
+    def test_a_guest_who_comes_back_gets_the_next_free_name(self):
+        self.assertEqual(new_ep.free_short_name("gigi", {"tom"}), "gigi")
+        self.assertEqual(new_ep.free_short_name("gigi", {"gigi"}), "gigi-2")
+        self.assertEqual(new_ep.free_short_name("gigi", {"gigi", "gigi-2"}), "gigi-3")
+
+
 if __name__ == "__main__":
     unittest.main()

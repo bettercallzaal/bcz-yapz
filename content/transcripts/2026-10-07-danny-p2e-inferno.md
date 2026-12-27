@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/Danny (P2E Inferno)
 show: BCZ YapZ
-episode: 21
+episode: 22
+short_name: danny
 guest: Danny
 guest_org: P2E Inferno
 guest_links: []

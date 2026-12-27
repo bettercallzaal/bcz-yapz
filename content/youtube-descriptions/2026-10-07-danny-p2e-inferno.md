@@ -12,7 +12,7 @@ gaps_flagged: 0
 
 ## YouTube Description Body
 
-BCZ YapZ Episode 21 w/ Danny from P2E Inferno
+BCZ YapZ Episode 22 w/ Danny from P2E Inferno
 
 I sat down with Danny (founder of P2E Inferno) to talk learn-by-doing quests and incentive loops. We have met a few times through Unlock Protocol, and Danny came on to tell the story behind what he built.
 

@@ -15,9 +15,9 @@ describe('compareEpisodes', () => {
   })
 
   it('on the same date puts the higher episode number first, whatever the slug order', () => {
-    // EP 26 Retrospect and EP 27 S.R. Chappell share 2026-11-14; "retrospect" sorts before "sr-chappell".
+    // EP 27 Retrospect and EP 28 S.R. Chappell share 2026-11-14; "retrospect" sorts before "sr-chappell".
     expect(
-      order([ep('2026-11-14-retrospect', '2026-11-14', 26), ep('2026-11-14-sr-chappell', '2026-11-14', 27)])
+      order([ep('2026-11-14-retrospect', '2026-11-14', 27), ep('2026-11-14-sr-chappell', '2026-11-14', 28)])
     ).toEqual(['2026-11-14-sr-chappell', '2026-11-14-retrospect'])
   })
 

@@ -1,7 +1,8 @@
 ---
 title: BCZ YapZ w/Krem Beats
 show: BCZ YapZ
-episode: 28
+episode: 29
+short_name: krem-beats
 guest: Krem Beats
 host: Zaal
 date: 2026-11-17T00:00:00.000Z

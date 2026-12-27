@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Alaskan Magpie (Shiny Things)
 show: BCZ YapZ
 episode: 25
+short_name: alaskan-magpie
 guest: Alaskan Magpie
 guest_org: Shiny Things
 guest_links:

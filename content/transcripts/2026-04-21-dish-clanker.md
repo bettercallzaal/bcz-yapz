@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Dish (Clanker)
 show: BCZ YapZ
 episode: 16
+short_name: dish
 guest: Jack Dishman
 guest_alias: Dish
 guest_org: Clanker

@@ -1,9 +1,9 @@
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
-import { episodeCanonicalPath } from '@/lib/episode-path'
+import { episodeByShortName, episodeCanonicalPath, episodeShortName } from '@/lib/episode-path'
 import { getAllUpcoming, guestLink } from '@/lib/upcoming'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
 import { commentSlug, googleCalendarUrl } from '@/lib/invite'
@@ -13,9 +13,14 @@ import { StartTime } from './StartTime'
 
 const SITE_URL = 'https://bczyapz.com'
 
-// bczyapz.com/<episode number>. A number with a published page goes to it;
-// an upcoming one gets this page: thumbnail, guest, time and the live stream.
-// Once it has aired and has a YouTube id, the replay replaces the time and stream.
+// bczyapz.com/<episode number> and bczyapz.com/<short guest name>.
+// A number with a published page goes to it; an upcoming one gets this page:
+// thumbnail, guest, time and the live stream. Once it has aired and has a
+// YouTube id, the replay replaces the time and stream. A short guest name
+// (short_name in the transcript) goes to that guest's episode.
+//
+// Both go by a temporary redirect, never a permanent one. A browser keeps a
+// permanent redirect for good, and a number can move to another episode.
 export const dynamicParams = false
 export const revalidate = 3600
 
@@ -29,7 +34,8 @@ export async function generateStaticParams() {
     if (ep.frontmatter.episode) nums.add(ep.frontmatter.episode)
   }
   for (const u of getAllUpcoming()) nums.add(u.episode)
-  return [...nums].map((n) => ({ num: String(n) }))
+  const names = (await getAllEpisodes()).flatMap((ep) => episodeShortName(ep) ?? [])
+  return [...[...nums].map(String), ...new Set(names)].map((num) => ({ num }))
 }
 
 async function publishedPath(num: number): Promise<string | null> {
@@ -43,9 +49,10 @@ function findUpcoming(num: number) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const num = Number((await params).num)
-  const u = findUpcoming(num)
-  if (!u) return { title: `Ep ${num} - BCZ YapZ` }
+  const param = (await params).num
+  const num = Number(param)
+  const u = Number.isInteger(num) ? findUpcoming(num) : null
+  if (!u) return { title: Number.isInteger(num) ? `Ep ${num} - BCZ YapZ` : 'BCZ YapZ' }
   const title = `Ep ${u.episode} - ${u.guest} - BCZ YapZ`
   const description = u.summary || `${u.guest} on BCZ YapZ`
   const image = u.thumbnail ? `${SITE_URL}${u.thumbnail}` : undefined
@@ -71,11 +78,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function EpisodeNumberPage({ params }: PageProps) {
-  const num = Number((await params).num)
-  if (!Number.isInteger(num) || num <= 0) notFound()
+  const param = (await params).num
+  if (!/^[1-9]\d*$/.test(param)) {
+    const episodes = await getAllEpisodes()
+    const named = episodeByShortName(episodes, param)
+    if (!named) notFound()
+    redirect(episodeCanonicalPath(named, episodes))
+  }
+  const num = Number(param)
 
   const path = await publishedPath(num)
-  if (path) permanentRedirect(path)
+  if (path) redirect(path)
 
   const u = findUpcoming(num)
   if (!u) notFound()

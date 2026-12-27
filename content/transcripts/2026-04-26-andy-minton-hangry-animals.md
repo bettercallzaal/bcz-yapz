@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Andy Minton (Hangry Animals)
 show: BCZ YapZ
 episode: 18
+short_name: andy-minton
 guest: Andy Minton
 guest_alias: Hangry Andy
 guest_org: Hangry Animals

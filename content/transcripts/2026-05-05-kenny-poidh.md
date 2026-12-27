@@ -2,6 +2,7 @@
 title: BCZ YapZ w/Kenny (POIDH)
 show: BCZ YapZ
 episode: 19
+short_name: kenny
 guest: Kenny
 guest_alias: Kenny
 guest_org: POIDH
