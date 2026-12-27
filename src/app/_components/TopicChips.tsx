@@ -16,16 +16,16 @@ export function TopicChips({
   totalEpisodes,
 }: TopicChipsProps) {
   return (
-    <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-      <ul className="flex flex-nowrap gap-2 text-xs">
+    <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none]">
+      <ul className="flex flex-nowrap gap-2 text-[15px] font-semibold">
         <li>
           <button
             type="button"
             onClick={() => onSelect(null)}
-            className={`min-h-11 whitespace-nowrap rounded-full border px-4 transition ${
+            className={`min-h-11 whitespace-nowrap rounded-full px-4 transition ${
               active === null
-                ? 'border-[#f5a623] bg-[#f5a623]/15 text-[#f5a623]'
-                : 'border-white/10 bg-white/5 text-white/65 hover:border-white/25 hover:text-white'
+                ? 'bg-[#f5a623] text-[#0a1628]'
+                : 'bg-[#16243a] text-white/80 hover:bg-[#22334d] hover:text-white'
             }`}
           >
             All ({totalEpisodes})
@@ -36,10 +36,10 @@ export function TopicChips({
             <button
               type="button"
               onClick={() => onSelect(topic)}
-              className={`min-h-11 whitespace-nowrap rounded-full border px-4 transition ${
+              className={`min-h-11 whitespace-nowrap rounded-full px-4 transition ${
                 active === topic
-                  ? 'border-[#f5a623] bg-[#f5a623]/15 text-[#f5a623]'
-                  : 'border-white/10 bg-white/5 text-white/65 hover:border-white/25 hover:text-white'
+                  ? 'bg-[#f5a623] text-[#0a1628]'
+                  : 'bg-[#16243a] text-white/80 hover:bg-[#22334d] hover:text-white'
               }`}
             >
               {topic.replace(/-/g, ' ')} ({counts[topic] ?? 0})

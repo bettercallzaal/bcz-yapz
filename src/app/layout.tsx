@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/next'
 import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE, SITE_URL } from '@/lib/config'
 import { SiteNav } from './_components/SiteNav'
+import { jakarta, plate } from './_fonts'
 import './globals.css'
 
 export const viewport: Viewport = {
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${jakarta.variable} ${plate.variable}`}>
       <body>
         <SiteNav />
         <div id="main-content" tabIndex={-1} className="focus:outline-none">

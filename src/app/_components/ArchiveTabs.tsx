@@ -9,9 +9,10 @@ type TabId = ArchiveTab['id']
 interface ArchiveTabsProps {
   /** Content per tab. A tab shows as "Soon" unless it is ready and has a panel here. */
   panels: Partial<Record<TabId, ReactNode>>
+  heading?: string
 }
 
-export function ArchiveTabs({ panels }: ArchiveTabsProps) {
+export function ArchiveTabs({ panels, heading = 'The archive' }: ArchiveTabsProps) {
   const live = ARCHIVE_TABS.filter((t) => t.ready && panels[t.id] !== undefined)
   const [tab, setTab] = useArchiveParam('tab')
   const first: TabId = live[0]?.id ?? 'yapz'
@@ -31,18 +32,16 @@ export function ArchiveTabs({ panels }: ArchiveTabsProps) {
   }
 
   return (
-    <section id="archive" className="bg-[#0a1628]">
+    <section id="archive" className="bg-[#0a1628] text-white">
       <Suspense fallback={null}>
         <ArchiveAddressWatcher />
       </Suspense>
-      <div className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 lg:px-0">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
-          The archive
-        </h2>
+      <div className="mx-auto max-w-[1280px] px-5 pt-14 max-sm:pt-8 lg:pt-20">
+        <h2 className="text-balance text-[clamp(38px,9.4vw,72px)] max-sm:text-[24px] sm:max-lg:text-[44px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.98] tracking-[-0.05em]">{heading}</h2>
         <div
           role="tablist"
           aria-label="Archive"
-          className="-mx-4 mt-3 flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] border-b border-white/10 px-4 sm:mx-0 sm:px-0"
+          className="-mx-5 mt-5 flex gap-7 max-sm:gap-4 overflow-x-auto px-5 [scrollbar-width:none]"
         >
           {ARCHIVE_TABS.map((tab) =>
             live.some((t) => t.id === tab.id) ? (
@@ -56,11 +55,7 @@ export function ArchiveTabs({ panels }: ArchiveTabsProps) {
                 tabIndex={active === tab.id ? 0 : -1}
                 onClick={() => setActive(tab.id)}
                 onKeyDown={onKeyDown}
-                className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm transition ${
-                  active === tab.id
-                    ? 'border-[#f5a623] font-semibold text-white'
-                    : 'border-transparent text-white/60 hover:text-white'
-                }`}
+                className="inline-flex min-h-[50px] shrink-0 items-center gap-2 whitespace-nowrap border-b-[3px] text-[19px] max-sm:text-[16px] font-bold tracking-[-0.015em] cursor-pointer border-transparent text-white/70 hover:text-white aria-selected:border-[#f5a623] aria-selected:text-white"
               >
                 {tab.label}
               </button>
@@ -71,12 +66,10 @@ export function ArchiveTabs({ panels }: ArchiveTabsProps) {
                 aria-selected="false"
                 aria-disabled="true"
                 aria-label={`${tab.label}, coming soon`}
-                className="-mb-px inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-4 py-2.5 text-sm text-white/40"
+                className="inline-flex min-h-[50px] shrink-0 items-center gap-2 whitespace-nowrap border-b-[3px] text-[19px] max-sm:text-[16px] font-bold tracking-[-0.015em] border-transparent text-white/55"
               >
                 {tab.label}
-                <span className="rounded-full border border-white/15 px-1.5 py-px text-[10px] uppercase tracking-wider text-white/40">
-                  Soon
-                </span>
+                <small className="text-[14px] font-medium">soon</small>
               </span>
             )
           )}

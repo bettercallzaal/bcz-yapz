@@ -10,8 +10,8 @@ interface AuditRow { id: number; fid: number; action: string; comment_id: number
 interface Data { roles: RoleRow[]; users: UserRow[]; audit: AuditRow[]; envAdmins: number[] }
 export interface EpisodeOption { slug: string; label: string; href: string }
 
-const input = 'rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#f5a623] focus:outline-none'
-const button = 'rounded-lg bg-[#f5a623] px-4 py-2 text-sm font-semibold text-[#0a1628] disabled:opacity-40'
+const input = 'rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[16px] text-white placeholder:text-white/70 focus:border-[#f5a623] focus:outline-none'
+const button = 'rounded-lg bg-[#f5a623] px-4 py-2 text-[16px] font-semibold text-[#0a1628] disabled:opacity-40'
 
 export function AdminPanel({ episodes }: { episodes: EpisodeOption[] }) {
   const [viewer, setViewer] = useState<Viewer | null | undefined>(undefined)
@@ -60,19 +60,19 @@ export function AdminPanel({ episodes }: { episodes: EpisodeOption[] }) {
 
   const label = (s: string | null) => episodes.find((e) => e.slug === s)?.label ?? s ?? 'All episodes'
 
-  if (viewer === undefined) return <p className="text-sm text-white/60">Loading...</p>
+  if (viewer === undefined) return <p className="text-[16px] text-white/70">Loading...</p>
 
   if (!viewer)
     return (
       <div className="space-y-3">
-        <p className="text-sm text-white/70">Sign in with Farcaster to open the admin panel.</p>
+        <p className="text-[16px] text-white/70">Sign in with Farcaster to open the admin panel.</p>
         <SignInButton onSignedIn={load} />
       </div>
     )
 
   if (!viewer.admin)
     return (
-      <div className="space-y-3 text-sm text-white/80">
+      <div className="space-y-3 text-[16px] text-white/80">
         <p>Signed in as @{viewer.username}.</p>
         {viewer.moderates.length ? (
           <>
@@ -86,19 +86,19 @@ export function AdminPanel({ episodes }: { episodes: EpisodeOption[] }) {
         ) : (
           <p>You do not have an admin role yet. Zaal or IMan can add you.</p>
         )}
-        <button onClick={signOut} className="text-white/60 hover:text-[#f5a623]">Sign out</button>
+        <button onClick={signOut} className="text-white/70 hover:text-[#f5a623]">Sign out</button>
       </div>
     )
 
   return (
     <div className="space-y-8">
-      <p className="text-sm text-white/60">
+      <p className="text-[16px] text-white/70">
         Signed in as @{viewer.username} (admin). <button onClick={signOut} className="hover:text-[#f5a623]">Sign out</button>
       </p>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Add an admin</h2>
-        <p className="text-sm text-white/60">They need to sign in once first. A guest admin can hide and delete comments on their episode only. An admin runs everything.</p>
+        <h2 className="text-[28px] max-sm:text-[22px] font-extrabold tracking-[-0.04em]">Add an admin</h2>
+        <p className="text-[16px] text-white/70">They need to sign in once first. A guest admin can hide and delete comments on their episode only. An admin runs everything.</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Farcaster username" aria-label="Farcaster username" className={input} />
           <select value={role} onChange={(e) => setRole(e.target.value === 'admin' ? 'admin' : 'guest_admin')} aria-label="Role" className={input}>
@@ -112,52 +112,52 @@ export function AdminPanel({ episodes }: { episodes: EpisodeOption[] }) {
           ) : null}
           <button onClick={grant} disabled={!username.trim()} className={button}>Add</button>
         </div>
-        {msg ? <p className="text-sm text-[#f5a623]">{msg}</p> : null}
+        {msg ? <p className="text-[16px] text-[#f5a623]">{msg}</p> : null}
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Roles</h2>
+        <h2 className="text-[28px] max-sm:text-[22px] font-extrabold tracking-[-0.04em]">Roles</h2>
         <ul className="divide-y divide-white/10 rounded-lg border border-white/10">
           {(data?.envAdmins ?? []).map((fid) => (
-            <li key={`env-${fid}`} className="flex justify-between gap-3 p-3 text-sm">
-              <span>fid {fid} <span className="text-white/60">. admin (set in the site settings)</span></span>
+            <li key={`env-${fid}`} className="flex justify-between gap-3 p-3 text-[16px]">
+              <span>fid {fid} <span className="text-white/70">. admin (set in the site settings)</span></span>
             </li>
           ))}
           {(data?.roles ?? []).map((r) => (
-            <li key={r.id} className="flex items-center justify-between gap-3 p-3 text-sm">
+            <li key={r.id} className="flex items-center justify-between gap-3 p-3 text-[16px]">
               <span>
                 @{r.yapz_users?.username ?? r.fid}{' '}
-                <span className="text-white/60">. {r.role === 'admin' ? 'admin' : `guest admin, ${label(r.episode_slug)}`}</span>
+                <span className="text-white/70">. {r.role === 'admin' ? 'admin' : `guest admin, ${label(r.episode_slug)}`}</span>
               </span>
-              <button onClick={() => revoke(r.id)} className="text-white/60 hover:text-[#f5a623]">Remove</button>
+              <button onClick={() => revoke(r.id)} className="text-white/70 hover:text-[#f5a623]">Remove</button>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">People who signed in</h2>
-        <ul className="divide-y divide-white/10 rounded-lg border border-white/10 text-sm">
+        <h2 className="text-[28px] max-sm:text-[22px] font-extrabold tracking-[-0.04em]">People who signed in</h2>
+        <ul className="divide-y divide-white/10 rounded-lg border border-white/10 text-[16px]">
           {(data?.users ?? []).map((u) => (
             <li key={u.fid} className="flex justify-between gap-3 p-3">
-              <span>{u.display_name || u.username} <span className="text-white/60">@{u.username}</span></span>
-              <span className="text-white/40">{new Date(u.last_seen).toLocaleDateString()}</span>
+              <span>{u.display_name || u.username} <span className="text-white/70">@{u.username}</span></span>
+              <span className="text-white/70">{new Date(u.last_seen).toLocaleDateString()}</span>
             </li>
           ))}
-          {data && data.users.length === 0 ? <li className="p-3 text-white/60">Nobody yet.</li> : null}
+          {data && data.users.length === 0 ? <li className="p-3 text-white/70">Nobody yet.</li> : null}
         </ul>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Recent moderation</h2>
-        <ul className="divide-y divide-white/10 rounded-lg border border-white/10 text-sm">
+        <h2 className="text-[28px] max-sm:text-[22px] font-extrabold tracking-[-0.04em]">Recent moderation</h2>
+        <ul className="divide-y divide-white/10 rounded-lg border border-white/10 text-[16px]">
           {(data?.audit ?? []).map((a) => (
             <li key={a.id} className="p-3 text-white/80">
               fid {a.fid} {a.action === 'hide' ? 'hid' : a.action === 'show' ? 'showed' : 'deleted'} comment {a.comment_id} on {label(a.episode_slug)}
-              <span className="text-white/40"> . {new Date(a.created_at).toLocaleString()}</span>
+              <span className="text-white/70"> . {new Date(a.created_at).toLocaleString()}</span>
             </li>
           ))}
-          {data && data.audit.length === 0 ? <li className="p-3 text-white/60">Nothing yet.</li> : null}
+          {data && data.audit.length === 0 ? <li className="p-3 text-white/70">Nothing yet.</li> : null}
         </ul>
       </section>
     </div>

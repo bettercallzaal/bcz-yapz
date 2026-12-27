@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
+import { callStills } from '@/lib/calls'
+import { EpisodeListCard } from '@/app/_components/EpisodeListCard'
+import { FollowFooter } from '@/app/_components/FollowFooter'
 import { episodeCanonicalPath } from '@/lib/episode-path'
 import { getAllEpisodes } from '@/lib/episodes'
 import { CREATORZ, creatorzEpisodes } from '@/lib/series'
@@ -27,68 +30,78 @@ export default async function CreatorzPage() {
   const all = await getAllEpisodes()
   const episodes = creatorzEpisodes(all)
 
+  const stills = callStills(all)
+  const shown = episodes.length > 0 ? episodes : all.slice(0, 3)
+
   return (
-    <main className="min-h-screen bg-[#0a1628] text-white">
-      <header className="border-b border-white/10 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <Link href="/" className="text-xs text-white/60 hover:text-[#f5a623]">
-            &larr; All episodes
-          </Link>
+    <main className="bg-[#0a1628] text-white">
+      <div className="mx-auto grid max-w-[1280px] gap-9 max-sm:gap-5 px-5 pb-16 max-sm:pb-8 pt-8 max-sm:pt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+        <div>
+          <h1 className="text-[clamp(58px,15vw,128px)] lg:max-xl:text-[92px] max-sm:text-[32px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.88] tracking-[-0.06em]">{CREATORZ.name}</h1>
+          <p className="mt-6 max-sm:mt-4 max-w-[30em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">{CREATORZ.lede}</p>
+          <p className="mt-4 text-[17px] max-sm:text-[16px] font-semibold text-[#f5a623]">A BCZ YapZ series</p>
         </div>
-      </header>
-
-      <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
-            A BCZ YapZ series
-          </p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">{CREATORZ.name}</h1>
-          <p className="mt-3 max-w-2xl text-sm text-white/65 sm:text-base">{CREATORZ.lede}</p>
-
-          {episodes.length === 0 ? (
-            <p className="mt-10 rounded-xl border border-white/10 bg-white/[0.04] p-6 text-sm text-white/70">
-              The first interview is on the way. Until then, the{' '}
-              <Link href="/" className="text-[#f5a623] underline hover:no-underline">
-                full archive
-              </Link>{' '}
-              has every BCZ YapZ episode.
-            </p>
+        <div className="grid grid-cols-2 gap-2">
+          <Image
+            src="/guest/seat-zaal.webp"
+            alt="Zaal, laughing on a video call"
+            width={520}
+            height={650}
+            priority
+            sizes="(max-width: 1024px) 50vw, 310px"
+            className="aspect-[4/5] h-auto w-full rounded-2xl object-cover"
+          />
+          {episodes[0] ? (
+            <Link
+              href={episodeCanonicalPath(episodes[0], all)}
+              className="relative block overflow-hidden rounded-2xl bg-black"
+            >
+              <Image
+                src={stills[episodes[0].slug] ?? episodes[0].thumbnailUrl}
+                alt={`${episodes[0].frontmatter.guest} on ${CREATORZ.name}`}
+                fill
+                sizes="(max-width: 1024px) 50vw, 310px"
+                className="object-cover"
+              />
+            </Link>
           ) : (
-            <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {episodes.map((ep) => {
-                const fm = ep.frontmatter
-                return (
-                  <li key={ep.slug}>
-                    <Link
-                      href={episodeCanonicalPath(ep, all)}
-                      className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] transition hover:border-[#f5a623]/40 hover:bg-white/[0.07]"
-                    >
-                      <div className="relative aspect-video w-full bg-black">
-                        <Image
-                          src={ep.thumbnailUrl}
-                          alt={`${fm.guest} on ${CREATORZ.name}`}
-                          fill
-                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          className="object-cover transition group-hover:scale-[1.03]"
-                        />
-                      </div>
-                      <div className="p-3">
-                        <div className="line-clamp-2 text-sm font-semibold leading-tight text-white">{fm.guest}</div>
-                        {fm.guest_org ? (
-                          <div className="mt-1 line-clamp-1 text-xs text-white/55">{fm.guest_org}</div>
-                        ) : null}
-                        {ep.displayDate ? (
-                          <div className="mt-2 text-[11px] text-white/40">{ep.displayDate}</div>
-                        ) : null}
-                      </div>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
+            <div className="relative isolate flex items-end overflow-hidden rounded-2xl bg-[#1b1048] p-4 lg:p-6">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 animate-breathe bg-[url(/guest/shards.svg)] bg-cover bg-center motion-reduce:animate-none"
+              />
+              <p className="text-balance text-[clamp(24px,6.4vw,44px)] max-sm:text-[18px] font-extrabold leading-[0.98] tracking-[-0.045em]">
+                The first interview is on the way.
+              </p>
+            </div>
           )}
         </div>
+      </div>
+
+      <section className="mx-auto max-w-[1280px] px-5 pb-20 max-sm:pb-10">
+        <h2 className="text-balance text-[clamp(32px,7vw,56px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">
+          {episodes.length > 0 ? 'The interviews' : 'Until then, watch BCZ YapZ.'}
+        </h2>
+        <ul className="mt-8 max-sm:mt-5 grid gap-x-5 gap-y-10 max-sm:gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((ep) => (
+            <li key={ep.slug}>
+              <EpisodeListCard
+                episode={ep}
+                href={episodeCanonicalPath(ep, all)}
+                chapters={null}
+                still={stills[ep.slug]}
+              />
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/#archive"
+          className="mt-10 max-sm:mt-6 inline-flex min-h-[54px] max-sm:min-h-12 items-center rounded-xl bg-[#16243a] px-6 text-[17px] max-sm:text-[16px] font-extrabold transition hover:bg-[#22334d]"
+        >
+          See the full archive
+        </Link>
       </section>
+      <FollowFooter />
     </main>
   )
 }

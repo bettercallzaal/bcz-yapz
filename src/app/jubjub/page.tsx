@@ -3,28 +3,16 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
+import { FollowFooter } from '@/app/_components/FollowFooter'
 import { getAllEpisodes } from '@/lib/episodes'
+import { longDate } from '@/lib/long-date'
 
 const SITE_URL = 'https://bczyapz.com'
 const EPISODE_SLUG = '2026-12-08-tom-jubjub'
 const YOUTUBE_THUMB = 'https://i.ytimg.com/vi/fI0S1-zAmBw/hqdefault.jpg'
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-]
-
 const focusRing =
   'rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5a623]'
-
-function recordedLabel(value: string | null | undefined): string | null {
-  if (!value) return null
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
-  if (!match) return null
-  const month = MONTHS[Number(match[2]) - 1]
-  if (!month) return null
-  return `${Number(match[3])} ${month} ${match[1]}`
-}
 
 export const metadata: Metadata = {
   title: 'BCZ YapZ x JubJub',
@@ -115,14 +103,14 @@ export default async function JubjubPage() {
   const episode = episodes.find((ep) => ep.slug === EPISODE_SLUG)
   const episodeHref = `/ep/${episode?.slug ?? EPISODE_SLUG}`
   const episodeNumber = episode?.frontmatter.episode
-  const recorded = recordedLabel(episode?.displayDate)
+  const recorded = longDate(episode?.displayDate ?? null)
   const minutes = episode?.frontmatter.duration_min
   const youtubeUrl = episode?.frontmatter.youtube_url
   const videoId = episode?.frontmatter.youtube_video_id
   const artwork = videoId ? YOUTUBE_THUMB : episode?.thumbnailUrl
 
   return (
-    <main className="min-h-screen bg-[#0a1628] text-white">
+    <main className="bg-[#0a1628] text-white">
       <a
         href="#content"
         className={`absolute left-4 top-4 z-20 -translate-y-24 bg-[#0a1628] px-3 py-2 text-sm text-[#f5a623] focus:translate-y-0 ${focusRing}`}
@@ -130,53 +118,46 @@ export default async function JubjubPage() {
         Skip to content
       </a>
 
-      <header className="border-b border-white/10 px-4 py-5 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-          <Link href="/" className={`text-sm text-white/80 hover:text-[#f5a623] ${focusRing}`}>
-            &larr; All episodes
-          </Link>
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f5a623]">
-            In development
-          </p>
-        </div>
-      </header>
-
-      <div id="content" className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1.45fr_0.8fr] lg:items-end">
+      <div id="content" className="mx-auto max-w-[1280px] px-5 pb-16 max-sm:pb-8 pt-8 max-sm:pt-5">
+        <div className="grid gap-9 max-sm:gap-5 lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-14">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
-              BCZ YapZ collaboration
-            </p>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">
+            <p className="text-[19px] max-sm:text-[16px] font-bold text-[#f5a623]">In development</p>
+            <h1 className="mt-2 text-[clamp(56px,14vw,128px)] max-sm:text-[32px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.88] tracking-[-0.06em]">
               BCZ YapZ <span className="text-[#f5a623]">x</span> JubJub
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/90">
+            <p className="mt-6 max-sm:mt-4 max-w-[34em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">
               Zaal sat down with Tom McCarthy, founder of JubJub. This is the home for
               that conversation and for the experiments that might follow it. This
               collaboration is in development. It is not a signed partnership. No player,
               payout, or wallet action is live on this site.
             </p>
           </div>
-          <aside className="rounded-2xl border border-[#f5a623]/50 bg-white/5 p-6">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f5a623]">
-              Read this first
-            </p>
-            <ul className="mt-4 space-y-3 text-base leading-relaxed text-white/90">
-              <li>Episode {episodeNumber ?? 33} is published on YouTube.</li>
-              <li>The archive transcript is still pending.</li>
-              <li>Every payout idea below is a proposal.</li>
-            </ul>
-          </aside>
+          <div className="overflow-hidden rounded-2xl">
+            <Image
+              src="/guest/seat-33.webp"
+              alt="Tom McCarthy on the call with Zaal"
+              width={520}
+              height={626}
+              priority
+              sizes="(max-width: 1024px) 100vw, 500px"
+              className="aspect-square max-sm:aspect-[4/3] h-auto w-full animate-breathe object-cover object-top max-sm:object-[50%_12%] motion-reduce:animate-none"
+            />
+          </div>
         </div>
+        <aside className="mt-12 max-sm:mt-7 border-t-[3px] border-[#f5a623] pt-5">
+          <h2 className="text-[17px] max-sm:text-[16px] font-bold text-[#f5a623]">Read this first</h2>
+          <ul className="mt-3 grid gap-x-10 gap-y-3 text-[clamp(20px,4.4vw,25px)] max-sm:text-[17px] font-bold leading-snug tracking-[-0.025em] md:grid-cols-3">
+            <li>Episode {episodeNumber ?? 33} is published on YouTube.</li>
+            <li>The archive transcript is still pending.</li>
+            <li>Every payout idea below is a proposal.</li>
+          </ul>
+        </aside>
 
-        <nav aria-label="On this page" className="mx-auto mt-10 max-w-5xl">
-          <ul className="flex flex-wrap gap-2">
+        <nav aria-label="On this page" className="mt-10 max-sm:mt-6">
+          <ul className="flex flex-wrap gap-x-7 gap-y-1 text-[17px] max-sm:text-[16px] font-semibold">
             {contents.map((item) => (
               <li key={item.href}>
-                <a
-                  href={item.href}
-                  className={`inline-block border border-white/15 px-3 py-2 text-sm text-white/90 hover:border-[#f5a623] hover:text-[#f5a623] ${focusRing}`}
-                >
+                <a href={item.href} className={`inline-flex min-h-11 items-center underline decoration-white/30 underline-offset-4 hover:text-[#f5a623] ${focusRing}`}>
                   {item.label}
                 </a>
               </li>
@@ -192,19 +173,16 @@ export default async function JubjubPage() {
           They are not a BCZ YapZ promise, and the example figures on the JubJub homepage
           are illustrations, so they are not repeated here.
         </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="mt-8 max-sm:mt-5 grid gap-x-8 gap-y-7 max-sm:gap-y-4 md:grid-cols-3">
           <Offer
-            index="01"
             title="Publish from one place"
             body="A creator uploads a video and can send it to YouTube, TikTok, Instagram, Facebook, LinkedIn and Vimeo from one workflow."
           />
           <Offer
-            index="02"
             title="An ownership record"
             body="JubJub says each piece is hashed, signed and written on-chain, tied to the creator's address."
           />
           <Offer
-            index="03"
             title="Paid when people watch"
             body="Viewers can pay per second in USDC on Base. Collaborators on a split are paid from the same earning. JubJub's pricing page says no card is needed to start, and a small fee is taken on settled revenue only when content earns. No percentage is stated here."
           />
@@ -212,10 +190,10 @@ export default async function JubjubPage() {
       </Section>
 
       <Section id="episode" eyebrow="Featured conversation" title="Episode 33 with Tom McCarthy">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
+        <div className="grid gap-8 max-sm:gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
           <div>
             {artwork ? (
-              <div className="overflow-hidden rounded-2xl border border-white/10">
+              <div className="overflow-hidden rounded-2xl">
                 <Image
                   src={artwork}
                   alt="YouTube thumbnail for BCZ YapZ episode 33 with Tom McCarthy"
@@ -235,14 +213,14 @@ export default async function JubjubPage() {
               <Fact label="Length" value={minutes ? `${minutes} minutes` : '23 minutes'} />
               <Fact label="Archive transcript" value="Pending" />
             </dl>
-            <p className="mt-6 text-base leading-relaxed text-white/90">
+            <p className="mt-6 max-sm:mt-4">
               The video is the source. This page does not quote the conversation, because
               the written transcript is not on the archive yet.
             </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 max-sm:mt-4 flex flex-wrap gap-3 [&>a]:whitespace-nowrap">
               <Link
                 href={episodeHref}
-                className={`inline-flex items-center justify-center bg-[#f5a623] px-5 py-3 text-center text-base font-semibold text-[#0a1628] hover:bg-[#f5a623]/90 ${focusRing}`}
+                className={`inline-flex min-h-[54px] max-sm:min-h-12 items-center justify-center rounded-xl bg-[#f5a623] px-6 text-[17px] max-sm:text-[16px] font-extrabold text-[#0a1628] transition hover:bg-[#ffbd4a] ${focusRing}`}
               >
                 Watch episode {episodeNumber ?? 33}
               </Link>
@@ -251,7 +229,7 @@ export default async function JubjubPage() {
                   href={youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center justify-center border border-[#f5a623] px-5 py-3 text-center text-base font-semibold text-[#f5a623] hover:bg-[#f5a623]/10 ${focusRing}`}
+                  className={`inline-flex min-h-[54px] max-sm:min-h-12 items-center justify-center rounded-xl bg-[#16243a] px-6 text-[17px] max-sm:text-[16px] font-extrabold text-white transition hover:bg-[#22334d] ${focusRing}`}
                 >
                   Open on YouTube
                   <span className="sr-only"> (opens in a new tab)</span>
@@ -270,7 +248,7 @@ export default async function JubjubPage() {
           installed that SDK. No price, split, or revenue figure is set, and nothing here
           promises that a payout will happen.
         </p>
-        <ol className="mt-8 space-y-4">
+        <ol className="mt-8 max-sm:mt-5 border-t border-white/15">
           <Step n="1" title="Choose one published episode">
             One replay, not the whole archive. Episode 33 is the conversation with Tom.
             It is not registered with JubJub.
@@ -342,7 +320,7 @@ export default async function JubjubPage() {
           Nothing below has started. Each step waits for the one before it, and every
           step that touches money waits for a written yes from both Tom and Zaal.
         </p>
-        <ol className="mt-8 space-y-4">
+        <ol className="mt-8 max-sm:mt-5 border-t border-white/15">
           <Step n="1" title="Guest consent first">
             Tom agrees in writing that episode 33 may be used in the test, which version
             of the video, and that he can ask for it to come down at any time.
@@ -372,7 +350,7 @@ export default async function JubjubPage() {
           These are the open technical questions. Answers here decide whether the pilot
           goes ahead.
         </p>
-        <ul className="mt-6 list-disc space-y-3 pl-6">
+        <ul className="mt-6 max-sm:mt-4 list-disc space-y-3 pl-6">
           <li>Which wallet should episode 33 be signed to: yours, Zaal&apos;s, or a shared one?</li>
           <li>How is a split set up, and can it be changed after the video is registered?</li>
           <li>What fee applies to settled revenue for a pilot like this one?</li>
@@ -389,7 +367,7 @@ export default async function JubjubPage() {
           already happened. Proposed means it is an idea, not a build. Pending means it
           is still open and not decided.
         </p>
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <div className="mt-8 max-sm:mt-5 grid gap-8 max-sm:gap-5 lg:grid-cols-3">
           <Roadmap
             status="Completed"
             items={[
@@ -419,31 +397,31 @@ export default async function JubjubPage() {
       <Section id="resources" eyebrow="Public sources" title="JubJub and developer resources">
         <ul className="divide-y divide-white/10 border-y border-white/10">
           {resources.map((item) => (
-            <li key={item.href} className="py-4">
+            <li key={item.href} className="py-5">
               <a
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`text-base font-semibold text-[#f5a623] hover:underline ${focusRing}`}
+                className={`text-[25px] max-sm:text-[19px] font-extrabold tracking-[-0.035em] hover:text-[#f5a623] ${focusRing}`}
               >
                 {item.label}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-              <p className="mt-1 text-base leading-relaxed text-white/85">{item.note}</p>
+              <p className="mt-1 text-[17px] max-sm:text-[16px] leading-relaxed text-white/80">{item.note}</p>
             </li>
           ))}
           {youtubeUrl ? (
-            <li className="py-4">
+            <li className="py-5">
               <a
                 href={youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`text-base font-semibold text-[#f5a623] hover:underline ${focusRing}`}
+                className={`text-[25px] max-sm:text-[19px] font-extrabold tracking-[-0.035em] hover:text-[#f5a623] ${focusRing}`}
               >
                 Episode {episodeNumber ?? 33} on YouTube
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-              <p className="mt-1 text-base leading-relaxed text-white/85">
+              <p className="mt-1 text-[17px] max-sm:text-[16px] leading-relaxed text-white/80">
                 The recording with Tom. The archive page is the same video, at{' '}
                 <Link href={episodeHref} className={`text-[#f5a623] hover:underline ${focusRing}`}>
                   {episodeHref}
@@ -453,12 +431,18 @@ export default async function JubjubPage() {
             </li>
           ) : null}
         </ul>
-        <p className="mt-8 text-base leading-relaxed text-white/90">
+        <p className="mt-8 max-sm:mt-5">
           This page stays marked in development until a player is actually running and
           the terms are written down. Until then, treat every payout, split and
           integration above as a proposal.
         </p>
+        <p>
+          <Link href="/" className={`font-bold text-[#f5a623] underline decoration-2 underline-offset-4 hover:text-white ${focusRing}`}>
+            All episodes
+          </Link>
+        </p>
       </Section>
+      <FollowFooter />
     </main>
   )
 }
@@ -475,64 +459,60 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-6 border-t border-white/10 px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-      <div className="mx-auto max-w-5xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f5a623]">{eyebrow}</p>
-        <h2 id={`${id}-heading`} className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          {title}
-        </h2>
-        <div className="mt-6 space-y-4 text-base leading-relaxed text-white/90 sm:text-lg">
-          {children}
+    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-6 px-5">
+      <div className="mx-auto grid max-w-[1240px] gap-x-16 gap-y-7 max-sm:gap-y-4 border-t border-white/15 py-14 max-sm:py-8 lg:grid-cols-[4fr_8fr] lg:py-20">
+        <div>
+          <h2
+            id={`${id}-heading`}
+            className="text-balance text-[clamp(34px,8vw,52px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.98] tracking-[-0.045em] lg:sticky lg:top-8"
+          >
+            {title}
+            <span className="mt-3 block text-[17px] max-sm:text-[16px] font-bold leading-normal tracking-normal text-[#f5a623]">{eyebrow}</span>
+          </h2>
         </div>
+        <div className="space-y-4 text-[18px] max-sm:text-[16px] leading-relaxed text-white/85">{children}</div>
       </div>
     </section>
   )
 }
 
-function Offer({ index, title, body }: { index: string; title: string; body: string }) {
+function Offer({ title, body }: { title: string; body: string }) {
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/5 p-5">
-      <p className="text-sm font-semibold tracking-[0.14em] text-[#f5a623]">{index}</p>
-      <h3 className="mt-3 text-xl font-semibold">{title}</h3>
-      <p className="mt-3 text-base leading-relaxed text-white/85">{body}</p>
+    <article>
+      <h3 className="text-[25px] max-sm:text-[19px] font-extrabold leading-tight tracking-[-0.035em] text-white">{title}</h3>
+      <p className="mt-2 text-[17px] max-sm:text-[16px]">{body}</p>
     </article>
   )
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border-t border-white/10 pt-3">
-      <dt className="text-sm font-semibold uppercase tracking-[0.14em] text-[#f5a623]">{label}</dt>
-      <dd className="mt-1 text-base text-white">{value}</dd>
+    <div>
+      <dt className="text-[15px] text-white/70">{label}</dt>
+      <dd className="text-[19px] max-sm:text-[16px] font-bold leading-snug text-white">{value}</dd>
     </div>
   )
 }
 
 function Step({ n, title, children }: { n: string; title: string; children: ReactNode }) {
   return (
-    <li className="flex gap-4 rounded-2xl border border-white/10 bg-white/5 p-5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#f5a623] text-sm font-semibold text-[#f5a623]">
-        {n}
-      </span>
+    <li className="grid grid-cols-[44px_1fr] gap-x-3 border-b border-white/15 py-6 max-sm:py-4 sm:grid-cols-[72px_1fr]">
+      <span className="text-[56px] max-sm:text-[30px] font-bold leading-[0.8] text-[#f5a623] [font-family:var(--font-plate)]">{n}</span>
       <div>
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
-        <p className="mt-2 text-base leading-relaxed text-white/85">{children}</p>
+        <h3 className="text-[25px] max-sm:text-[19px] font-extrabold leading-tight tracking-[-0.035em] text-white">{title}</h3>
+        <p className="mt-2 text-[17px] max-sm:text-[16px]">{children}</p>
       </div>
     </li>
   )
 }
 
 function Roadmap({ status, items }: { status: 'Completed' | 'Proposed' | 'Pending'; items: string[] }) {
-  const border =
-    status === 'Completed'
-      ? 'border-[#f5a623]'
-      : status === 'Proposed'
-        ? 'border-white/40'
-        : 'border-dashed border-white/30'
+  const line =
+    status === 'Completed' ? 'border-[#f5a623]' : status === 'Proposed' ? 'border-white/50' : 'border-dashed border-white/40'
   return (
-    <article className={`rounded-2xl border bg-white/5 p-5 ${border}`}>
-      <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f5a623]">{status}</h3>
-      <ul className="mt-4 space-y-3 text-base leading-relaxed text-white/90">
+    <article className={`border-t-[3px] pt-4 ${line}`}>
+      <h3 className="text-[25px] max-sm:text-[19px] font-extrabold tracking-[-0.035em] text-white">{status}</h3>
+      <ul className="mt-3 space-y-4 text-[17px] max-sm:text-[16px]">
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}

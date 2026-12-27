@@ -1,5 +1,4 @@
 import { notFound, redirect } from 'next/navigation'
-import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { getAllEpisodes } from '@/lib/episodes'
@@ -10,6 +9,9 @@ import { commentSlug, googleCalendarUrl } from '@/lib/invite'
 import { Comments } from '@/app/_components/Comments'
 import { LiveStage } from '@/app/live/LiveStage'
 import { StartTime } from './StartTime'
+import { Replays } from '@/app/live/Replays'
+import { FollowFooter } from '@/app/_components/FollowFooter'
+import { callStills } from '@/lib/calls'
 
 const SITE_URL = 'https://bczyapz.com'
 
@@ -77,6 +79,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
+const BUTTON = 'inline-flex min-h-[54px] max-sm:min-h-12 items-center rounded-xl px-6 text-[17px] max-sm:text-[16px] font-extrabold transition'
+const QUIET = `${BUTTON} bg-[#16243a] text-white hover:bg-[#22334d]`
+
 export default async function EpisodeNumberPage({ params }: PageProps) {
   const param = (await params).num
   if (!/^[1-9]\d*$/.test(param)) {
@@ -94,24 +99,27 @@ export default async function EpisodeNumberPage({ params }: PageProps) {
   if (!u) notFound()
 
   const youtubeId = u.youtube_video_id
+  const episodes = await getAllEpisodes()
 
   return (
-    <main className="min-h-screen bg-[#0a1628] text-white">
-      <header className="border-b border-white/10 bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link href="/" className="text-xs text-white/60 hover:text-[#f5a623]">
-            &larr; All episodes
-          </Link>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#f5a623]">
-            Episode {u.episode}
-          </p>
-        </div>
-      </header>
+    <main className="bg-[#0a1628] text-white">
+      <div className="mx-auto max-w-[1280px] px-5 pt-8 max-sm:pt-5">
+        <p className="text-[19px] max-sm:text-[16px] font-bold text-[#f5a623]">Episode {u.episode}</p>
+        <h1 className="mt-1 text-balance text-[clamp(42px,10vw,72px)] max-sm:text-[30px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.93] tracking-[-0.055em]">
+          {u.title}
+        </h1>
+        <p className="mt-4 text-[21px] max-sm:text-[17px] font-semibold">
+          With {u.guest}
+          {u.guest_org ? <span className="text-[#f5a623]"> {u.guest_org}</span> : null}
+        </p>
+      </div>
 
-      <section className="px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="mx-auto max-w-5xl">
+      <div
+        className={`mx-auto mt-8 max-sm:mt-5 grid max-w-[1280px] gap-8 max-sm:gap-5 px-5 ${youtubeId ? '' : 'lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12'}`}
+      >
+        <div>
           {youtubeId ? (
-            <div className="aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
+            <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
                 title={`BCZ YapZ episode ${u.episode} with ${u.guest}`}
@@ -121,126 +129,72 @@ export default async function EpisodeNumberPage({ params }: PageProps) {
               />
             </div>
           ) : u.thumbnail ? (
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
               <Image
                 src={u.thumbnail}
                 alt={`BCZ YapZ episode ${u.episode} with ${u.guest}`}
                 fill
                 priority
-                sizes="(min-width: 1024px) 1024px, 100vw"
+                sizes="(min-width: 1024px) 900px, 100vw"
                 className="object-cover"
               />
             </div>
           ) : null}
-
-          <div
-            className={
-              youtubeId
-                ? 'mt-6'
-                : 'mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_300px]'
-            }
-          >
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{u.title}</h1>
-              <p className="mt-2 text-base text-white/75">
-                With {u.guest}
-                {u.guest_org ? <span className="text-white/50"> - {u.guest_org}</span> : null}
-              </p>
-              {u.summary ? (
-                <p className="mt-4 text-sm leading-relaxed text-white/80 sm:text-base">{u.summary}</p>
-              ) : null}
-              {u.topics.length > 0 ? (
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {u.topics.map((t) => (
-                    <li
-                      key={t}
-                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/80"
-                    >
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <div className="mt-6 flex flex-wrap gap-3 text-sm">
-                <a
-                  href={youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : u.watch_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-md bg-[#f5a623] px-4 py-2 font-semibold text-[#0a1628] transition hover:opacity-90"
-                >
-                  {youtubeId ? 'Watch on YouTube' : 'Watch live'}
-                </a>
-                {u.guest_links.map((entry) => guestLink(entry, u.guest)).map(({ url, label }) => (
-                  <a
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
-                  >
-                    {label}
-                  </a>
-                ))}
-              </div>
-            </div>
-            {youtubeId ? null : (
-              <div className="space-y-3">
-                <StartTime startsAt={u.starts_at} durationMin={u.duration_min} />
-                <div className="flex flex-wrap gap-2 text-sm">
-                  <a
-                    href={googleCalendarUrl(u)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
-                  >
-                    Add to Google Calendar
-                  </a>
-                  <a
-                    href={`/${u.episode}/invite.ics`}
-                    className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
-                  >
-                    Apple or Outlook
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
         </div>
-      </section>
+        {youtubeId ? null : (
+          <div className="grid content-start gap-5">
+            <StartTime startsAt={u.starts_at} durationMin={u.duration_min} />
+            <div className="grid gap-3">
+              <a href={googleCalendarUrl(u)} target="_blank" rel="noopener noreferrer" className={QUIET}>
+                Add to Google Calendar
+              </a>
+              <a href={`/${u.episode}/invite.ics`} className={QUIET}>
+                Apple or Outlook
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="mx-auto max-w-[1280px] px-5 pb-16 max-sm:pb-8 pt-8 max-sm:pt-5">
+        {u.summary ? <p className="max-w-[38em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">{u.summary}</p> : null}
+        {u.topics.length > 0 ? (
+          <p className="mt-4 text-[17px] max-sm:text-[16px] text-white/70">
+            {u.topics.map((t) => t.replace(/-/g, ' ')).join(', ')}
+          </p>
+        ) : null}
+        <div className="mt-7 max-sm:mt-4 flex flex-wrap gap-3">
+          <a
+            href={youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : u.watch_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${BUTTON} bg-[#f5a623] text-[#0a1628] hover:bg-[#ffbd4a]`}
+          >
+            {youtubeId ? 'Watch on YouTube' : 'Watch live'}
+          </a>
+          {u.guest_links.map((entry) => guestLink(entry, u.guest)).map(({ url, label }) => (
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer" className={QUIET}>
+              {label}
+            </a>
+          ))}
+        </div>
+      </div>
 
       {youtubeId ? null : (
-        <section className="px-4 pb-10 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl">
-            <h2 className="mb-4 text-lg font-semibold text-white">The stream</h2>
-            <LiveStage />
-          </div>
+        <section className="px-5 pb-10 max-sm:pb-6">
+          <h2 className="mx-auto mb-6 max-sm:mb-4 max-w-[1240px] text-[clamp(32px,7vw,56px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">
+            The stream
+          </h2>
+          <LiveStage />
         </section>
       )}
 
       <Comments slug={commentSlug(u)} />
 
-      <section className="border-t border-white/10 px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-lg font-semibold text-white">More from Zaal</h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Link
-              href="/"
-              className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-[#f5a623]/60"
-            >
-              <p className="text-sm font-semibold text-white">BCZ YapZ interviews</p>
-              <p className="mt-1 text-xs text-white/60">Every episode, searchable.</p>
-            </Link>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-              <p className="text-sm font-semibold text-white">ZABAL Gamez</p>
-              <p className="mt-1 text-xs text-white/60">Coming soon.</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-              <p className="text-sm font-semibold text-white">X Spaces</p>
-              <p className="mt-1 text-xs text-white/60">Coming soon.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div className="px-5 pb-20 max-sm:pb-10">
+        <Replays episodes={episodes} stills={callStills(episodes)} />
+      </div>
+      <FollowFooter />
     </main>
   )
 }

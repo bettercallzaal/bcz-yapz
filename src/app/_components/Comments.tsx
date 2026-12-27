@@ -87,14 +87,14 @@ export function Comments({ slug }: { slug: string }) {
   if (!loaded || !enabled) return null
 
   return (
-    <section className="bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8" aria-labelledby="comments-heading">
-      <div className="mx-auto max-w-3xl">
+    <section className="bg-[#0a1628] px-5 py-10 max-sm:py-6" aria-labelledby="comments-heading">
+      <div className="mx-auto max-w-[1240px]">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="comments-heading" className="text-lg font-semibold">
+          <h2 id="comments-heading" className="text-[clamp(32px,7vw,48px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">
             Comments{comments.length ? <span className="text-white/60"> ({comments.filter((c) => !c.hidden).length})</span> : null}
           </h2>
           {viewer ? (
-            <p className="text-xs text-white/60">
+            <p className="text-[15px] text-white/60">
               Signed in as @{viewer.username}
               {viewer.admin ? <> . <Link href="/admin" className="text-[#f5a623] hover:underline">Admin</Link></> : null}
               {' . '}
@@ -109,19 +109,19 @@ export function Comments({ slug }: { slug: string }) {
             const mine = viewer?.fid === c.fid
             return (
               <li key={c.id} className={`rounded-lg border border-white/10 p-3 ${c.hidden ? 'opacity-50' : ''}`}>
-                <div className="flex items-center gap-2 text-xs text-white/60">
+                <div className="flex items-center gap-2 text-[15px] text-white/60">
                   {c.yapz_users?.pfp_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.yapz_users.pfp_url} alt="" className="h-6 w-6 rounded-full" />
+                    <img src={c.yapz_users.pfp_url} alt="" className="h-9 w-9 rounded-full" />
                   ) : null}
                   <span className="font-semibold text-white">{name}</span>
                   {c.yapz_users?.username ? <span>@{c.yapz_users.username}</span> : null}
                   <span>. {when(c.created_at)}</span>
                   {c.hidden ? <span className="text-[#f5a623]">. hidden</span> : null}
                 </div>
-                <p className="mt-2 whitespace-pre-line text-sm text-white/90">{c.body}</p>
+                <p className="mt-2 whitespace-pre-line text-[17px] max-sm:text-[16px] text-white/90">{c.body}</p>
                 {canModerate || mine ? (
-                  <div className="mt-2 flex gap-3 text-xs text-white/60">
+                  <div className="mt-2 flex gap-3 text-[15px] text-white/60">
                     {canModerate ? (
                       <button onClick={() => act(c.id, 'PATCH', !c.hidden)} className="hover:text-[#f5a623]">
                         {c.hidden ? 'Show' : 'Hide'}
@@ -133,7 +133,7 @@ export function Comments({ slug }: { slug: string }) {
               </li>
             )
           })}
-          {loaded && comments.length === 0 ? <li className="text-sm text-white/60">No comments yet. Start the conversation.</li> : null}
+          {loaded && comments.length === 0 ? <li className="text-[17px] max-sm:text-[16px] text-white/60">No comments yet. Start the conversation.</li> : null}
         </ul>
 
         <div className="mt-5">
@@ -147,14 +147,14 @@ export function Comments({ slug }: { slug: string }) {
                 maxLength={2000}
                 rows={3}
                 placeholder="Say something about this episode"
-                className="w-full rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-white placeholder:text-white/40 focus:border-[#f5a623] focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-white/5 p-3 text-[17px] max-sm:text-[16px] text-white placeholder:text-white/60 focus:border-[#f5a623] focus:outline-none"
               />
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/40">{draft.length}/2000</span>
+                <span className="text-[15px] text-white/60">{draft.length}/2000</span>
                 <button
                   onClick={post}
                   disabled={posting || !draft.trim()}
-                  className="rounded-lg bg-[#f5a623] px-4 py-2 text-sm font-semibold text-[#0a1628] disabled:opacity-40"
+                  className="rounded-lg bg-[#f5a623] px-4 py-2 text-[17px] max-sm:text-[16px] font-semibold text-[#0a1628] disabled:opacity-40"
                 >
                   {posting ? 'Posting...' : 'Post'}
                 </button>
@@ -162,11 +162,11 @@ export function Comments({ slug }: { slug: string }) {
             </div>
           ) : loaded ? (
             <div className="space-y-2">
-              <p className="text-sm text-white/70">Sign in with Farcaster to comment.</p>
+              <p className="text-[17px] max-sm:text-[16px] text-white/70">Sign in with Farcaster to comment.</p>
               <SignInButton onSignedIn={load} />
             </div>
           ) : null}
-          {error ? <p className="mt-2 text-sm text-[#f5a623]">{error}</p> : null}
+          {error ? <p className="mt-2 text-[17px] max-sm:text-[16px] text-[#f5a623]">{error}</p> : null}
         </div>
       </div>
     </section>

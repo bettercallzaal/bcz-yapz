@@ -3,6 +3,36 @@
 @theme inline {
   --color-navy: #0a1628;
   --color-gold: #f5a623;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jakarta), system-ui, sans-serif;
+}
+
+@theme {
+  --animate-drift: drift 110s linear infinite;
+  --animate-turns: turns 18s ease-in-out infinite;
+  --animate-breathe: breathe 16s ease-in-out infinite alternate;
+
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes breathe {
+    to {
+      transform: scale(1.07);
+    }
+  }
+
+  /* Three pictures take turns, each a third of the way behind the last. */
+  @keyframes turns {
+    0%, 30%, 100% {
+      opacity: 1;
+    }
+    36%, 94% {
+      opacity: 0;
+    }
+  }
 }
 
 :root {
@@ -19,6 +49,6 @@ html, body {
   padding: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

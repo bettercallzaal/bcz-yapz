@@ -66,13 +66,13 @@ export function ShareButtons({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
-      <span className="text-white/55">Share this episode</span>
+    <div className="flex flex-wrap items-center gap-2 text-[16px]">
+      <h2 className="basis-full text-[22px] max-sm:text-[18px] font-extrabold tracking-[-0.03em]">Share it</h2>
       <a
         href={farcasterHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
+        className="inline-flex min-h-12 items-center rounded-xl bg-[#16243a] px-5 font-bold text-white transition hover:bg-[#22334d]"
       >
         Farcaster
       </a>
@@ -80,16 +80,16 @@ export function ShareButtons({
         href={xHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
+        className="inline-flex min-h-12 items-center rounded-xl bg-[#16243a] px-5 font-bold text-white transition hover:bg-[#22334d]"
       >
         X
       </a>
       <button
         type="button"
         onClick={copyShare}
-        className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
+        className="inline-flex min-h-12 items-center rounded-xl bg-[#16243a] px-5 font-bold text-white transition hover:bg-[#22334d]"
       >
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? 'Copied' : 'Copy link'}
       </button>
     </div>
   )

@@ -58,7 +58,7 @@ export const MEDIA_GROUPS: MediaGroup[] = [
       { label: 'ZAO 101', url: 'https://101.thezao.com' },
       { label: 'ZAO Fractal', url: 'https://zaofractal.vercel.app' },
       { label: 'Hats tree', url: 'https://hats.thezao.com' },
-      { label: 'GitHub, ZAO DEVZ', url: 'https://github.com/ZAODEVZ' },
+      { label: 'GitHub, ZAO CreatorZ', url: 'https://github.com/ZAODEVZ' },
       { label: 'Context box for AI agents', url: 'https://context.thezao.com/thezao', note: 'Plain text' },
     ],
   },

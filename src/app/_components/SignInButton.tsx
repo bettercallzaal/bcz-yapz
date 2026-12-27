@@ -55,7 +55,7 @@ export function SignInButton({ onSignedIn }: { onSignedIn?: () => void }) {
     }
   }, [clientId, onSignedIn])
 
-  if (!clientId) return <p className="text-sm text-white/60">Sign-in is not set up yet.</p>
+  if (!clientId) return <p className="text-[17px] max-sm:text-[16px] text-white/70">Sign-in is not set up yet.</p>
 
   return (
     <div className="space-y-2">
@@ -66,8 +66,8 @@ export function SignInButton({ onSignedIn }: { onSignedIn?: () => void }) {
         data-theme="dark"
         data-variant="farcaster"
       />
-      {busy ? <p className="text-sm text-white/60">Signing you in...</p> : null}
-      {error ? <p className="text-sm text-[#f5a623]">{error}</p> : null}
+      {busy ? <p className="text-[17px] max-sm:text-[16px] text-white/70">Signing you in...</p> : null}
+      {error ? <p className="text-[17px] max-sm:text-[16px] text-[#f5a623]">{error}</p> : null}
     </div>
   )
 }

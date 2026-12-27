@@ -127,12 +127,12 @@ export function SearchBox() {
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-white/45">
+      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-white/70">
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
           fill="none"
-          className="h-4 w-4"
+          className="h-5 w-5"
         >
           <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.6" />
           <path
@@ -153,22 +153,22 @@ export function SearchBox() {
           setOpen(true)
         }}
         placeholder="Search every transcript..."
-        className="w-full rounded-lg border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder-white/40 transition focus:border-[#f5a623] focus:outline-none focus:ring-1 focus:ring-[#f5a623]/40"
+        className="w-full h-14 rounded-xl border border-white/15 bg-[#16243a] pl-12 pr-4 text-base font-medium text-white placeholder-white/60 transition focus:border-[#f5a623] focus:outline-none focus:ring-1 focus:ring-[#f5a623]/40"
         aria-label="Search transcripts"
       />
       {open && query.trim().length > 0 ? (
-        <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-md border border-white/10 bg-[#0d1b2a] shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-xl border border-white/15 bg-[#16243a] shadow-2xl">
           {failed ? (
-            <p role="alert" className="px-3 py-2 text-xs text-white/60">
+            <p role="alert" className="px-4 py-3 text-base text-white/75">
               Search could not load.{' '}
               <button type="button" onClick={loadIndex} className="text-[#f5a623] underline">
                 Retry
               </button>
             </p>
           ) : !index ? (
-            <p className="px-3 py-2 text-xs text-white/60">Loading transcripts...</p>
+            <p className="px-4 py-3 text-base text-white/75">Loading transcripts...</p>
           ) : results.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-white/60">No matches.</p>
+            <p className="px-4 py-3 text-base text-white/75">No matches.</p>
           ) : (
             <ul className="divide-y divide-white/5">
               {results.map((r) => (
@@ -176,14 +176,14 @@ export function SearchBox() {
                   <Link
                     href={r.anchor ? `${r.path}#${r.anchor}` : searchHitHref(r, r.startSec)}
                     onClick={() => setOpen(false)}
-                    className="block px-3 py-2 text-sm transition hover:bg-white/5"
+                    className="block px-4 py-3 text-base transition hover:bg-white/5"
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs text-white/60">
+                    <div className="flex items-center justify-between gap-2 text-[15px] text-white/70">
                       <span className="font-semibold text-[#f5a623]">
                         {r.ep} - {r.guest}
                         {r.guestOrg ? ` (${r.guestOrg})` : ''}
                       </span>
-                      <span className="font-mono">{formatTimestamp(r.startSec)}</span>
+                      <span className="tabular-nums">{formatTimestamp(r.startSec)}</span>
                     </div>
                     <p className="mt-1 text-white/80">
                       {highlight(r.text, query)}
