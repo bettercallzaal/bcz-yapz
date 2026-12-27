@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { StartTime } from '@/app/[num]/StartTime'
 import { nextScheduled, guestLink } from '@/lib/upcoming-state'
 import type { Upcoming } from '@/lib/upcoming'
@@ -23,7 +24,20 @@ export function LiveGuest({ upcoming, initial }: Props) {
     return () => clearInterval(id)
   }, [upcoming])
 
-  if (!u) return null
+  // A guest also drops off once their show starts, so this must stay true mid-stream.
+  if (!u) {
+    return (
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
+        <p className="text-sm text-white/80">The next guest has not been announced yet.</p>
+        <Link
+          href="/subscribe"
+          className="inline-flex min-h-11 items-center rounded-md border border-white/10 bg-white/5 px-4 text-sm text-white/85 transition hover:border-gold/60 hover:text-gold"
+        >
+          Ways to follow the show
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <div className="mb-8">
