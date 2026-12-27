@@ -55,8 +55,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${jakarta.variable} ${plate.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${plate.variable}`}>
+      <body>
         <SiteNav />
         <div id="main-content" tabIndex={-1} className="focus:outline-none">
           {children}

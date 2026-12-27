@@ -178,12 +178,12 @@ export function SearchBox() {
                     onClick={() => setOpen(false)}
                     className="block px-4 py-3 text-base transition hover:bg-white/5"
                   >
-                    <div className="flex items-center justify-between gap-2 text-sm text-white/70">
+                    <div className="flex items-center justify-between gap-2 text-[15px] text-white/70">
                       <span className="font-semibold text-[#f5a623]">
                         {r.ep} - {r.guest}
                         {r.guestOrg ? ` (${r.guestOrg})` : ''}
                       </span>
-                      <span className="font-mono">{formatTimestamp(r.startSec)}</span>
+                      <span className="tabular-nums">{formatTimestamp(r.startSec)}</span>
                     </div>
                     <p className="mt-1 text-white/80">
                       {highlight(r.text, query)}

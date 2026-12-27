@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PhoneMenu } from './PhoneMenu'
 
 // Home links are plain links, not router links. They open the first archive tab,
 // so #search is never hidden, and they drop filters: after landing on /?topic=x
@@ -14,8 +15,27 @@ const LINKS = [
   ['Subscribe', '/subscribe'],
 ] as const
 
+const PHONE_ONLY = [
+  ['Come on the show', '/guest'],
+  ['Media', '/media'],
+  ['About', '/about'],
+] as const
+
+function NavLink({ label, href, className }: { label: string; href: string; className: string }) {
+  return href.startsWith('/#') ? (
+    <a href={href} className={className}>
+      {label}
+    </a>
+  ) : (
+    <Link href={href} className={className}>
+      {label}
+    </Link>
+  )
+}
+
 const LINK_CLASS = 'shrink-0 py-3 text-white/85 hover:text-[#f5a623]'
 
+/** One row on every screen. A phone gets Live and a menu, a wider screen gets every link. */
 export function SiteNav() {
   return (
     <>
@@ -25,22 +45,24 @@ export function SiteNav() {
       >
         Skip to content
       </a>
-      <nav aria-label="Primary" className="relative z-10 bg-[#0a1628] px-5 text-[16px] font-semibold">
-        <div className="mx-auto flex max-w-[1240px] items-center gap-x-5 overflow-x-auto [scrollbar-width:none] md:gap-x-7">
+      <nav aria-label="Primary" className="relative z-20 bg-[#0a1628] px-5 text-[16px] font-semibold">
+        <div className="mx-auto flex max-w-[1240px] items-center gap-x-5 md:gap-x-7">
           <a href={HOME} className="mr-auto shrink-0 py-3 text-[20px] font-extrabold tracking-tight text-[#f5a623]">
             BCZ YapZ
           </a>
-          {LINKS.map(([label, href]) =>
-            href.startsWith('/#') ? (
-              <a key={href} href={href} className={LINK_CLASS}>
-                {label}
-              </a>
-            ) : (
-              <Link key={href} href={href} className={LINK_CLASS}>
-                {label}
-              </Link>
-            )
-          )}
+          {LINKS.map(([label, href]) => (
+            <NavLink
+              key={href}
+              label={label}
+              href={href}
+              className={`${LINK_CLASS} ${href === '/live' ? '' : 'max-sm:hidden'}`}
+            />
+          ))}
+          <PhoneMenu>
+            {[...LINKS.filter(([, href]) => href !== '/live'), ...PHONE_ONLY].map(([label, href]) => (
+              <NavLink key={href} label={label} href={href} className="flex min-h-11 items-center hover:text-[#f5a623]" />
+            ))}
+          </PhoneMenu>
         </div>
       </nav>
     </>

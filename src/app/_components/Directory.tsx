@@ -16,7 +16,7 @@ export function Directory({ label, className, entries }: DirectoryProps) {
 
   return (
     <>
-      <label className="mt-8 block max-w-md text-[17px] font-bold">
+      <label className="mt-8 max-sm:mt-5 block max-w-md text-[17px] max-sm:text-[16px] font-bold">
         {label}
         <input
           type="search"

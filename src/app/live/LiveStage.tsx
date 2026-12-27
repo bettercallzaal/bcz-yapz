@@ -29,7 +29,7 @@ function Chat({ hosts }: { hosts: string[] }) {
       className="relative h-[440px] overflow-hidden rounded-2xl border border-white/10 bg-black lg:h-full lg:min-h-[440px]"
     >
       <div className="absolute inset-0 flex flex-col">
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 px-4 text-sm">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 px-4 text-[15px]">
           <strong role="status">
             {state === 'loading'
               ? 'Loading chat...'

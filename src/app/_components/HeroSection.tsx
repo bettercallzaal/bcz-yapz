@@ -15,7 +15,7 @@ export function HeroSection({ quotes = [] }: { quotes?: OpeningQuote[] }) {
         quotes={quotes}
         intro={
           <div>
-            <h1 className="text-[30px] font-extrabold leading-none tracking-[-0.04em] text-[#f5a623] lg:text-[28px]">{title}</h1>
+            <h1 className="text-[30px] max-sm:text-[22px] font-extrabold leading-none tracking-[-0.04em] text-[#f5a623] lg:text-[28px]">{title}</h1>
             <p className="mt-2 max-w-[34em] leading-snug text-white/85">{tagline} Hosted by Zaal.</p>
           </div>
         }
@@ -40,7 +40,7 @@ export function HeroSection({ quotes = [] }: { quotes?: OpeningQuote[] }) {
           </div>
           <nav
             aria-label="Watch the show"
-            className="flex gap-7 text-[17px] font-bold lg:flex-col lg:justify-end lg:gap-0"
+            className="flex gap-7 max-sm:gap-4 text-[17px] max-sm:text-[16px] font-bold lg:flex-col lg:justify-end lg:gap-0"
           >
             <Link href="/live" className="inline-flex min-h-11 items-center hover:text-[#f5a623]">Watch live</Link>
             <a

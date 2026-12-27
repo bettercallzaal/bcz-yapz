@@ -67,7 +67,7 @@ export function ShareButtons({
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-[16px]">
-      <h2 className="basis-full text-[22px] font-extrabold tracking-[-0.03em]">Share it</h2>
+      <h2 className="basis-full text-[22px] max-sm:text-[18px] font-extrabold tracking-[-0.03em]">Share it</h2>
       <a
         href={farcasterHref}
         target="_blank"

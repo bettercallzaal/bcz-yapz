@@ -46,12 +46,12 @@ export default async function AboutPage() {
 
   return (
     <main className="bg-[#0a1628] text-white">
-      <div className="mx-auto max-w-[1280px] px-5 grid items-center gap-9 pb-14 pt-8 lg:grid-cols-[6fr_7fr] lg:gap-14 lg:pt-10">
+      <div className="mx-auto max-w-[1280px] px-5 grid items-center gap-9 max-sm:gap-5 pb-14 max-sm:pb-8 pt-8 max-sm:pt-5 lg:grid-cols-[6fr_7fr] lg:gap-14 lg:pt-10">
         <div>
-          <h1 className="text-balance text-[clamp(46px,11vw,76px)] font-extrabold leading-[0.95] tracking-[-0.055em]">
+          <h1 className="text-balance text-[clamp(46px,11vw,76px)] max-sm:text-[32px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.95] tracking-[-0.055em]">
             Zaal calls. People talk.
           </h1>
-          <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-white/85">
+          <p className="mt-6 max-sm:mt-4 max-w-[34em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">
             BCZ YapZ is a long-form interview show. Each episode is one conversation with a builder, founder or
             organizer working on something worth understanding.
           </p>
@@ -71,7 +71,7 @@ export default async function AboutPage() {
         </div>
       </div>
 
-      <p className="mx-auto max-w-[1280px] px-5 py-10 text-balance text-[clamp(36px,8.6vw,84px)] font-extrabold leading-none tracking-[-0.05em] text-[#f5a623]">
+      <p className="mx-auto max-w-[1280px] px-5 py-10 max-sm:py-6 text-balance text-[clamp(36px,8.6vw,84px)] max-sm:text-[24px] sm:max-lg:text-[44px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.05em] text-[#f5a623]">
         {[`${shows.value} episodes.`, `${guests.value} guests.`, `${hours.value} hours.`].map((fact) => (
           <span key={fact} className="mr-[0.25em] inline-block">
             {fact}
@@ -79,10 +79,10 @@ export default async function AboutPage() {
         ))}
       </p>
 
-      <div className="mx-auto max-w-[1280px] px-5 grid gap-10 py-12 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto max-w-[1280px] px-5 grid gap-10 max-sm:gap-6 py-12 max-sm:py-7 lg:grid-cols-2 lg:gap-16">
         <section>
-          <h2 className="text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">The show</h2>
-          <div className="mt-6 grid gap-5 text-[18px] leading-relaxed text-white/85">
+          <h2 className="text-[clamp(32px,7vw,56px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">The show</h2>
+          <div className="mt-6 max-sm:mt-4 grid gap-5 text-[18px] max-sm:text-[16px] leading-relaxed text-white/85">
             <p>
               Web3 music, decentralized governance, AI tools, coordination experiments, community work in Maine, and
               more. Episodes run {Math.min(...minutes)} to {Math.max(...minutes)} minutes and go out on YouTube and
@@ -101,7 +101,7 @@ export default async function AboutPage() {
             </p>
           </div>
         </section>
-        <section className="grid gap-6 sm:grid-cols-[200px_1fr] sm:items-start">
+        <section className="grid gap-6 max-sm:gap-4 sm:grid-cols-[200px_1fr] sm:items-start">
           <Image
             src="/guest/seat-zaal.webp"
             alt="Zaal, smiling on a call"
@@ -111,8 +111,8 @@ export default async function AboutPage() {
             className="aspect-[4/5] h-auto w-full rounded-2xl object-cover"
           />
           <div>
-            <h2 className="text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">Your host, Zaal</h2>
-            <div className="mt-6 grid gap-5 text-[18px] leading-relaxed text-white/85">
+            <h2 className="text-[clamp(32px,7vw,56px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">Your host, Zaal</h2>
+            <div className="mt-6 max-sm:mt-4 grid gap-5 text-[18px] max-sm:text-[16px] leading-relaxed text-white/85">
               <p>
                 Zaal founded The ZAO to bring profit-margin data and IP rights back to independent artists. He runs ZAO
                 OS, COC Concertz, WaveWarZ and more, where music, web3 and coordination meet.
@@ -123,9 +123,9 @@ export default async function AboutPage() {
         </section>
       </div>
 
-      <section className="mx-auto max-w-[1280px] px-5 pb-16 pt-6">
-        <h2 className="text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">Start here</h2>
-        <ul className="mt-6 border-t border-white/15">
+      <section className="mx-auto max-w-[1280px] px-5 pb-16 max-sm:pb-8 pt-6 max-sm:pt-4">
+        <h2 className="text-[clamp(32px,7vw,56px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">Start here</h2>
+        <ul className="mt-6 max-sm:mt-4 border-t border-white/15">
           {WAYS.map(([label, href, text]) => {
             const away = href.startsWith('http')
             return (
@@ -136,16 +136,16 @@ export default async function AboutPage() {
                   rel={away ? 'noopener noreferrer' : undefined}
                   className="group grid gap-1 py-5 sm:grid-cols-[1fr_1fr] sm:items-baseline"
                 >
-                  <strong className="text-[28px] font-extrabold tracking-[-0.035em] group-hover:text-[#f5a623]">
+                  <strong className="text-[28px] max-sm:text-[22px] font-extrabold tracking-[-0.035em] group-hover:text-[#f5a623]">
                     {label}
                   </strong>
-                  <span className="text-[17px] text-white/75">{text}</span>
+                  <span className="text-[17px] max-sm:text-[16px] text-white/75">{text}</span>
                 </Link>
               </li>
             )
           })}
         </ul>
-        <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-white/85">
+        <p className="mt-6 max-sm:mt-4 max-w-[34em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">
           Building something Zaal should know about? Message{' '}
           <a href={BCZ_YAPZ_PAGE.hostFarcaster} target="_blank" rel="noopener noreferrer" className={LINK}>
             @zaal on Farcaster

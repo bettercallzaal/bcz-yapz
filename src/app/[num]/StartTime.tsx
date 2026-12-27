@@ -55,19 +55,19 @@ export function StartTime({ startsAt, durationMin }: Props) {
         })
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#f5a623]">
+    <div className="border-t-[3px] border-[#f5a623] pt-4">
+      <p className="text-[17px] max-sm:text-[16px] font-bold text-[#f5a623]">
         {state === 'live' ? 'Live now' : state === 'ended' ? 'Aired' : 'Upcoming'}
       </p>
-      <p className="mt-2 text-lg font-semibold text-white sm:text-xl">{eastern}</p>
-      {local ? <p className="mt-1 text-sm text-white/60">Your time: {local}</p> : null}
+      <p className="mt-1 text-[22px] max-sm:text-[18px] font-extrabold leading-tight tracking-[-0.03em] text-white">{eastern}</p>
+      {local ? <p className="mt-1 text-[16px] text-white/75">Your time: {local}</p> : null}
       {state === 'upcoming' && now !== null ? (
-        <p className="mt-3 font-mono text-2xl text-white sm:text-3xl">
+        <p className="mt-3 whitespace-nowrap text-[44px] max-sm:text-[32px] font-extrabold leading-none tracking-[-0.05em] text-white tabular-nums">
           {countdown(start.getTime() - now)}
         </p>
       ) : null}
       {state === 'ended' ? (
-        <p className="mt-3 text-sm text-white/70">
+        <p className="mt-3 text-[16px] leading-relaxed text-white/80">
           The replay goes up on YouTube. This page will link to it.
         </p>
       ) : null}

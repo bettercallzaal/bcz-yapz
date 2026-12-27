@@ -41,17 +41,17 @@ export default async function GuestsPage() {
         <FaceStrip faces={faces.slice(half)} back />
       </div>
 
-      <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-9">
-        <h1 className="text-balance text-[clamp(46px,11vw,104px)] font-extrabold leading-[0.93] tracking-[-0.055em]">
+      <div className="mx-auto max-w-[1280px] px-5 pb-20 max-sm:pb-10 pt-9 max-sm:pt-5">
+        <h1 className="text-balance text-[clamp(46px,11vw,104px)] max-sm:text-[32px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.93] tracking-[-0.055em]">
           {countGuests(episodes)} people took the other seat.
         </h1>
-        <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-white/85">
+        <p className="mt-6 max-sm:mt-4 max-w-[34em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">
           Every guest on BCZ YapZ, newest first. Pick a face to watch the talk and read the words.
         </p>
 
         <Directory
           label="Find a guest or project"
-          className="mt-7 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4"
+          className="mt-7 max-sm:mt-4 grid grid-cols-2 gap-x-3 gap-y-7 max-sm:gap-y-4 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4"
           entries={episodes.map((ep) => {
             const { guest, guest_org: org, episode } = ep.frontmatter
             return {
@@ -68,7 +68,7 @@ export default async function GuestsPage() {
                         className={`object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none ${FACE_AT[ep.slug] ?? ''}`}
                       />
                     </span>
-                    <strong className="mt-3 block text-[21px] font-extrabold leading-tight tracking-[-0.03em] group-hover:text-[#f5a623] sm:text-[25px]">
+                    <strong className="mt-3 block text-[21px] max-sm:text-[17px] font-extrabold leading-tight tracking-[-0.03em] group-hover:text-[#f5a623] sm:text-[25px]">
                       {guest}
                     </strong>
                     {org ? <span className="block text-[16px] font-semibold text-[#f5a623]">{org}</span> : null}

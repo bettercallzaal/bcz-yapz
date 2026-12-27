@@ -17,7 +17,7 @@ const MORE = [
   ['RSS', '/feed.xml'],
 ] as const
 
-const LIST = 'text-[17px] font-semibold text-white/85'
+const LIST = 'text-[17px] max-sm:text-[16px] font-semibold text-white/85'
 const LINK = 'inline-flex min-h-11 items-center hover:text-[#f5a623]'
 
 export function FollowFooter() {
@@ -31,20 +31,20 @@ export function FollowFooter() {
   ] as const
 
   return (
-    <footer className="bg-[#0a1628] px-5 pb-12 text-white">
-      <div className="mx-auto grid max-w-[1240px] gap-10 border-t border-white/15 pt-12 lg:grid-cols-[5fr_7fr]">
+    <footer className="bg-[#0a1628] px-5 pb-12 max-sm:pb-7 text-white">
+      <div className="mx-auto grid max-w-[1240px] gap-10 max-sm:gap-6 border-t border-white/15 pt-12 max-sm:pt-7 lg:grid-cols-[5fr_7fr]">
         <div>
-          <p className="text-[clamp(36px,8vw,60px)] font-extrabold leading-[0.96] tracking-[-0.05em]">
+          <p className="text-[clamp(36px,8vw,60px)] max-sm:text-[24px] sm:max-lg:text-[44px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.96] tracking-[-0.05em]">
             The other seat is open.
           </p>
           <Link
             href="/guest"
-            className="mt-6 inline-flex min-h-[54px] items-center rounded-xl bg-[#f5a623] px-6 text-[17px] font-extrabold text-[#0a1628] transition hover:bg-[#ffbd4a]"
+            className="mt-6 max-sm:mt-4 inline-flex min-h-[54px] max-sm:min-h-12 items-center rounded-xl bg-[#f5a623] px-6 text-[17px] max-sm:text-[16px] font-extrabold text-[#0a1628] transition hover:bg-[#ffbd4a]"
           >
             Come on the show
           </Link>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 max-sm:gap-y-5 sm:grid-cols-3">
           <ul className={LIST}>
             {SHOW.map(([label, href]) => (
               <li key={href}>
@@ -81,7 +81,7 @@ export function FollowFooter() {
           </ul>
         </nav>
       </div>
-      <p className="mx-auto mt-12 max-w-[1240px] text-[15px] text-white/65">
+      <p className="mx-auto mt-12 max-sm:mt-7 max-w-[1240px] text-[15px] text-white/65">
         BCZ YapZ is a long-form interview show, hosted by Zaal. The ZAO presents.
       </p>
     </footer>

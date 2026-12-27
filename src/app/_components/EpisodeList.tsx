@@ -71,7 +71,7 @@ export function EpisodeList({
   const short = !isFiltered && !all && filtered.length > first
 
   return (
-    <section className="mx-auto max-w-[1280px] px-5 pb-20 pt-6 text-white">
+    <section className="mx-auto max-w-[1280px] px-5 pb-20 max-sm:pb-10 pt-6 max-sm:pt-4 text-white">
       <div className="relative z-[5] mb-3.5 grid gap-2.5 sm:grid-cols-[1fr_280px]">
         <SearchBox />
         <label>
@@ -92,7 +92,7 @@ export function EpisodeList({
         counts={topicCounts}
         totalEpisodes={episodes.length}
       />
-      <p role="status" className={isFiltered ? 'mt-4 flex flex-wrap items-center gap-x-5 text-[18px] font-semibold' : 'sr-only'}>
+      <p role="status" className={isFiltered ? 'mt-4 flex flex-wrap items-center gap-x-5 text-[18px] max-sm:text-[16px] font-semibold' : 'sr-only'}>
         {filtered.length === 0
           ? 'Nobody matches that yet. Try another name or topic.'
           : `${filtered.length} of ${episodes.length} episodes`}
@@ -109,7 +109,7 @@ export function EpisodeList({
           </button>
         ) : null}
       </p>
-      <ul className="mt-6 grid gap-x-[18px] gap-y-9 sm:max-lg:grid-flow-dense sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-10">
+      <ul className="mt-6 max-sm:mt-4 grid gap-x-[18px] gap-y-9 max-sm:gap-y-6 sm:max-lg:grid-flow-dense sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-10">
         {filtered.map((episode, i) => {
           const quote = wide.has(episode.slug) ? quotes[episode.slug] : undefined
           return (
@@ -128,7 +128,7 @@ export function EpisodeList({
         })}
       </ul>
       {short ? (
-        <button type="button" className="mx-auto mt-10 flex min-h-[54px] cursor-pointer items-center rounded-xl bg-[#f5a623] px-7 text-[17px] font-extrabold text-[#0a1628] transition hover:brightness-110" onClick={() => setAll(true)}>
+        <button type="button" className="mx-auto mt-10 max-sm:mt-6 flex min-h-[54px] max-sm:min-h-12 cursor-pointer items-center rounded-xl bg-[#f5a623] px-7 text-[17px] max-sm:text-[16px] font-extrabold text-[#0a1628] transition hover:brightness-110" onClick={() => setAll(true)}>
           Show all {episodes.length} episodes
         </button>
       ) : null}

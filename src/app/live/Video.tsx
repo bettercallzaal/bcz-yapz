@@ -68,7 +68,7 @@ export function Video({
             className="-z-10 object-cover"
           />
           {/* Phones stay on this artwork: Twitch needs a player of 400x300 or more (fitsPlayer). */}
-          <span className="inline-flex min-h-11 items-center rounded-md bg-gold px-4 text-sm font-semibold text-navy">
+          <span className="inline-flex min-h-11 items-center rounded-md bg-gold px-4 text-[15px] font-semibold text-navy">
             Watch BCZ YapZ on Twitch
           </span>
         </a>
@@ -81,7 +81,7 @@ export function Video({
       {message && (
         <span
           role="status"
-          className="pointer-events-none absolute top-3 left-3 rounded bg-black/90 px-3 py-2 text-xs text-white"
+          className="pointer-events-none absolute top-3 left-3 rounded bg-black/90 px-3 py-2 text-[14px] text-white"
         >
           {message}
         </span>

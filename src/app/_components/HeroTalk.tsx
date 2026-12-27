@@ -57,7 +57,7 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
 
   return (
     <div className="grid overflow-clip lg:min-h-[min(100dvh-48px,760px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,46.5vw)]">
-      <div className="relative h-[min(92vw,46dvh)] min-h-[300px] overflow-hidden bg-black after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[130px] after:bg-linear-to-t after:from-[#0a1628e6] after:to-transparent sm:h-[52dvh] lg:order-2 lg:h-auto lg:min-h-0 lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:z-[1] lg:before:w-[22%] lg:before:bg-linear-to-r lg:before:from-[#0a1628] lg:before:to-transparent">
+      <div className="relative h-[min(92vw,46dvh)] min-h-[300px] max-sm:h-[min(60vw,30dvh)] max-sm:min-h-0 overflow-hidden bg-black after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[130px] after:bg-linear-to-t after:from-[#0a1628e6] after:to-transparent sm:h-[42dvh] lg:order-2 lg:h-auto lg:min-h-0 lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:z-[1] lg:before:w-[22%] lg:before:bg-linear-to-r lg:before:from-[#0a1628] lg:before:to-transparent">
         {quotes.map((q, i) => (
           <Image
             key={q.slug}
@@ -91,12 +91,12 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
                   type="button"
                   aria-pressed={i === at}
                   onClick={() => show(i)}
-                  className="flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col justify-start self-start text-left text-[13px] sm:text-[15px] font-semibold leading-tight text-white/85 hover:text-white aria-pressed:text-white"
+                  className="flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col justify-start self-start text-left text-[15px] font-semibold leading-tight text-white/85 hover:text-white aria-pressed:text-white"
                 >
                   <svg aria-hidden="true" width="100%" height="4" className="mb-2.5 shrink-0 rounded-full bg-white/30">
                     <rect width={i === at ? `${calm ? 100 : (beat / all) * 100}%` : 0} height="4" className="fill-[#f5a623]" />
                   </svg>
-                  {q.guest}
+                  <span className="max-sm:sr-only">{q.guest}</span>
                 </button>
               )
             })}
@@ -114,7 +114,7 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
         ) : null}
       </div>
 
-      <div className="grid content-center gap-5 px-5 pb-8 pt-6 lg:gap-3.5 lg:py-4 lg:pl-[max(20px,calc((100vw-1240px)/2))] lg:pr-7">
+      <div className="grid content-center gap-5 max-sm:gap-4 px-5 pb-8 max-sm:pb-5 pt-6 max-sm:pt-4 lg:gap-3.5 lg:py-4 lg:pl-[max(20px,calc((100vw-1240px)/2))] lg:pr-7">
         {intro}
         {now ? (
           <>
@@ -124,7 +124,7 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
                 <blockquote
                   key={q.slug}
                   aria-hidden={i !== at}
-                  className={`col-start-1 row-start-1 text-balance text-[clamp(31px,8.4vw,44px)] font-extrabold leading-[1.05] tracking-[-0.04em] lg:text-[clamp(36px,3.35vw,56px)] ${i === at ? '' : 'invisible'}`}
+                  className={`col-start-1 row-start-1 text-balance text-[clamp(31px,8.4vw,44px)] max-sm:text-[clamp(23px,7vw,27px)] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[1.05] tracking-[-0.04em] lg:text-[clamp(36px,3.35vw,56px)] ${i === at ? '' : 'invisible'}`}
                 >
                   {q.text.split(' ').map((word, w) => (
                     <span
@@ -141,7 +141,7 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
               <button
                 type="button"
                 onClick={() => setPlaying(!playing)}
-                className="inline-flex min-h-[54px] cursor-pointer items-center gap-2 rounded-xl bg-[#f5a623] pl-[18px] pr-6 text-[17px] font-extrabold text-[#0a1628] transition hover:brightness-110 active:scale-[0.98]"
+                className="inline-flex min-h-[54px] max-sm:min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-[#f5a623] pl-[18px] pr-6 text-[17px] max-sm:text-[16px] font-extrabold text-[#0a1628] transition hover:brightness-110 active:scale-[0.98]"
               >
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
                   <path d={playing ? 'M6 6h12v12H6z' : 'M8 5v14l11-7z'} />
@@ -149,7 +149,7 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
                 {playing ? 'Close the video' : 'Play this bit'}
               </button>
               <Link href={now.href} className="text-[15px] leading-snug text-white/70 hover:text-[#f5a623]">
-                <b className="block text-[18px] font-bold text-white">{now.guest}</b>
+                <b className="block text-[18px] max-sm:text-[16px] font-bold text-white">{now.guest}</b>
                 {now.org ? `${now.org}, ` : ''}
                 {now.episode ? `episode ${now.episode}, ` : ''}
                 {clock(now.sec)}

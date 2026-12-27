@@ -177,7 +177,7 @@ export default async function EpisodePage({ params }: PageProps) {
           videoEnd={fm.youtube_duration_sec ?? null}
         />
       ) : (
-        <header className="mx-auto max-w-[1280px] px-5 pt-8 text-[17px] text-white/75 [&_h1]:text-[clamp(44px,10vw,88px)] [&_h1]:font-extrabold [&_h1]:leading-[0.95] [&_h1]:tracking-[-0.05em] [&_h1]:text-white [&_h1_span]:text-[#f5a623]">
+        <header className="mx-auto max-w-[1280px] px-5 pt-8 max-sm:pt-5 text-[17px] max-sm:text-[16px] text-white/75 [&_h1]:text-[clamp(44px,10vw,88px)] [&_h1]:font-extrabold [&_h1]:leading-[0.95] [&_h1]:tracking-[-0.05em] [&_h1]:text-white [&_h1_span]:text-[#f5a623]">
           {heading}
           <Image
             src={ep.thumbnailUrl}
@@ -185,14 +185,14 @@ export default async function EpisodePage({ params }: PageProps) {
             width={1280}
             height={720}
             sizes="(max-width: 1240px) 100vw, 1240px"
-            className="mt-6 h-auto w-full rounded-2xl"
+            className="mt-6 max-sm:mt-4 h-auto w-full rounded-2xl"
           />
           {youtubeUrl ? (
             <a
               href={youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex min-h-[54px] items-center rounded-xl bg-[#f5a623] px-6 font-extrabold text-[#0a1628]"
+              className="mt-6 max-sm:mt-4 inline-flex min-h-[54px] max-sm:min-h-12 items-center rounded-xl bg-[#f5a623] px-6 font-extrabold text-[#0a1628]"
             >
               Watch on YouTube
             </a>
@@ -200,16 +200,16 @@ export default async function EpisodePage({ params }: PageProps) {
         </header>
       )}
 
-      <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-14 lg:grid-cols-[7fr_5fr]">
+      <div className="mx-auto grid max-w-[1280px] gap-12 max-sm:gap-7 px-5 py-14 max-sm:py-8 lg:grid-cols-[7fr_5fr]">
         <section>
-          <h2 className="text-[clamp(32px,7vw,48px)] font-extrabold leading-none tracking-[-0.045em]">
+          <h2 className="text-[clamp(32px,7vw,48px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">
             What they talk about
           </h2>
           {fm.summary ? (
-            <p className="mt-5 max-w-[38em] text-[18px] leading-relaxed text-white/85">{fm.summary}</p>
+            <p className="mt-5 max-w-[38em] text-[18px] max-sm:text-[16px] leading-relaxed text-white/85">{fm.summary}</p>
           ) : null}
           {fm.topics.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap gap-x-6 text-[17px] font-semibold text-[#f5a623]">
+            <ul className="mt-5 flex flex-wrap gap-x-6 text-[17px] max-sm:text-[16px] font-semibold text-[#f5a623]">
               {fm.topics.map((topic) => (
                 <li key={topic}>
                   <Link href={`/topic/${topic}`} className="inline-flex min-h-11 items-center hover:text-white">
@@ -220,11 +220,11 @@ export default async function EpisodePage({ params }: PageProps) {
             </ul>
           ) : null}
         </section>
-        <div className="grid content-start gap-7">
+        <div className="grid content-start gap-7 max-sm:gap-4">
           {links.length > 0 ? (
             <section>
-              <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">Find {fm.guest}</h2>
-              <ul aria-label="Guest links" className="mt-1 flex flex-wrap gap-x-6 text-[17px] font-semibold">
+              <h2 className="text-[22px] max-sm:text-[18px] font-extrabold tracking-[-0.03em]">Find {fm.guest}</h2>
+              <ul aria-label="Guest links" className="mt-1 flex flex-wrap gap-x-6 text-[17px] max-sm:text-[16px] font-semibold">
                 {links.map((link) => (
                   <li key={link.url}>
                     <a
@@ -249,7 +249,7 @@ export default async function EpisodePage({ params }: PageProps) {
           {previous || next ? (
             <nav
               aria-label="Previous and next episode"
-              className="flex flex-wrap gap-x-8 text-[17px] font-semibold text-white/85"
+              className="flex flex-wrap gap-x-8 text-[17px] max-sm:text-[16px] font-semibold text-white/85"
             >
               {previous ? (
                 <Link
@@ -275,11 +275,11 @@ export default async function EpisodePage({ params }: PageProps) {
       <Comments slug={episodeCommentSlug(ep)} />
 
       {related.length > 0 ? (
-        <section className="mx-auto max-w-[1280px] px-5 pb-16 pt-6">
-          <h2 className="text-[clamp(32px,7vw,48px)] font-extrabold leading-none tracking-[-0.045em]">
+        <section className="mx-auto max-w-[1280px] px-5 pb-16 max-sm:pb-8 pt-6 max-sm:pt-4">
+          <h2 className="text-[clamp(32px,7vw,48px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">
             Hear these next
           </h2>
-          <ul className="mt-7 grid gap-6 sm:grid-cols-3">
+          <ul className="mt-7 max-sm:mt-4 grid gap-6 max-sm:gap-4 sm:grid-cols-3">
             {related.map((relEp) => (
               <li key={relEp.slug}>
                 <Link href={episodeCanonicalPath(relEp, episodes)} className="group block">
@@ -292,7 +292,7 @@ export default async function EpisodePage({ params }: PageProps) {
                       className="object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
                     />
                   </span>
-                  <strong className="mt-3 block text-[24px] font-extrabold leading-tight tracking-[-0.035em] group-hover:text-[#f5a623]">
+                  <strong className="mt-3 block text-[24px] max-sm:text-[18px] font-extrabold leading-tight tracking-[-0.035em] group-hover:text-[#f5a623]">
                     {relEp.frontmatter.guest}
                   </strong>
                   <span className="text-[16px] text-white/70">

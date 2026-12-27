@@ -8,7 +8,7 @@ export function FaceStrip({ faces, back = false }: { faces: string[]; back?: boo
         className={`flex w-max animate-drift hover:[animation-play-state:paused] motion-reduce:animate-none ${back ? '[animation-direction:reverse]' : ''}`}
       >
         {[...faces, ...faces].map((src, i) => (
-          <div key={i} className="relative mr-2 h-[150px] w-[210px] overflow-hidden rounded-xl bg-black lg:h-[190px] lg:w-[270px]">
+          <div key={i} className="relative mr-2 h-[150px] w-[210px] max-sm:h-[92px] max-sm:w-[128px] overflow-hidden rounded-xl bg-black lg:h-[190px] lg:w-[270px]">
             <Image src={src} alt="" fill loading="eager" sizes="270px" className="object-cover" />
           </div>
         ))}

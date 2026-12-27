@@ -82,7 +82,7 @@ const Words = memo(function Words({ talk, now, end, onSeek }: WordsProps) {
   return talk.map((group, g) => {
     const start = group[0].startSec
     return (
-      <div key={group[0].anchor} className="pb-[18px] lg:pb-[22px]">
+      <div key={group[0].anchor} className="pb-[18px] md:pb-[22px]">
         {start < end ? (
           <button
             type="button"
@@ -95,7 +95,7 @@ const Words = memo(function Words({ talk, now, end, onSeek }: WordsProps) {
         ) : (
           <small className="flex min-h-11 items-center text-[15px] font-semibold text-white/70">{clock(start)}</small>
         )}
-        <p className="text-pretty text-[23px] font-semibold leading-[1.34] tracking-[-0.018em] lg:text-[29px] lg:leading-[1.3]">
+        <p className="text-pretty text-[23px] max-sm:text-[18px] font-semibold leading-[1.34] tracking-[-0.018em] md:text-[24px] lg:text-[29px] lg:leading-[1.3]">
           {group.map((line, i) => {
             const n = firsts[g] + i
             const heard = now < 0 ? 'text-white/90' : n === now ? 'text-white' : n < now ? 'text-white/75' : 'text-white/55'
@@ -316,10 +316,10 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
   const place = `${clock(sec)} / ${clock(length)}`
 
   return (
-    <div className="mx-auto grid h-[calc(100dvh-54px)] min-h-[620px] max-w-[1280px] grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] bg-[#0a1628] text-white lg:min-h-[540px] lg:grid-cols-[minmax(0,41.5%)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto_auto_minmax(0,1fr)] lg:gap-x-[52px] lg:px-5">
-      <header className="min-w-0 px-5 pb-3 pt-2 text-[15px] text-white/70 lg:col-span-2 lg:px-0 lg:pb-3 lg:pt-0 [&_h1]:text-[28px] [&_h1]:font-extrabold [&_h1]:leading-tight [&_h1]:tracking-[-0.04em] [&_h1]:text-white lg:[&_h1]:text-[40px] [&_h1_span]:text-[#f5a623]">{title}</header>
+    <div className="mx-auto grid h-[calc(100dvh-54px)] min-h-[620px] max-sm:min-h-[500px] max-w-[1280px] grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] bg-[#0a1628] text-white md:min-h-[540px] md:grid-cols-[minmax(0,41.5%)_minmax(0,1fr)] md:grid-rows-[auto_auto_auto_auto_minmax(0,1fr)] md:gap-x-8 lg:gap-x-[52px] md:px-5">
+      <header className="min-w-0 px-5 pb-3 pt-2 text-[15px] text-white/70 md:col-span-2 md:px-0 md:pb-3 md:pt-0 [&_h1]:text-[28px] [&_h1]:font-extrabold [&_h1]:leading-tight [&_h1]:tracking-[-0.04em] [&_h1]:text-white md:[&_h1]:text-[34px] lg:[&_h1]:text-[40px] [&_h1_span]:text-[#f5a623]">{title}</header>
 
-      <div className="relative aspect-video w-full overflow-hidden bg-black lg:col-start-1 lg:rounded-2xl">
+      <div className="relative mx-auto aspect-video w-full max-w-[74dvh] overflow-hidden bg-black md:max-w-none md:col-start-1 md:rounded-2xl">
         <iframe
           ref={frame}
           id="bcz-yt-player"
@@ -337,13 +337,13 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
             alt=""
             fill
             priority
-            sizes="(max-width: 1024px) 100vw, 530px"
+            sizes="(max-width: 768px) 100vw, 530px"
             className="pointer-events-none object-cover"
           />
         ) : null}
       </div>
 
-      <div className="px-5 pt-1 lg:col-start-1 lg:px-0">
+      <div className="px-5 pt-1 md:col-start-1 md:px-0">
         <div className="relative h-11 rounded-md has-focus-visible:outline-2 has-focus-visible:outline-[#f5a623]">
           <svg aria-hidden="true" width="100%" height="44">
             {parts.map((c, i) => {
@@ -394,9 +394,9 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
         ) : null}
       </div>
 
-      <section className="relative flex min-h-0 flex-col overflow-hidden lg:col-start-2 lg:row-span-4 lg:row-start-2" aria-label="The talk, in words">
+      <section className="relative flex min-h-0 flex-col overflow-hidden md:col-start-2 md:row-span-4 md:row-start-2" aria-label="The talk, in words">
         {finding ? (
-          <div className="flex gap-2 px-5 pb-1 pt-1.5 lg:pl-1 lg:pr-6">
+          <div className="flex gap-2 px-5 pb-1 pt-1.5 md:pl-1 md:pr-6">
             <input
               ref={box}
               type="search"
@@ -416,7 +416,7 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
         {talk.length > 0 ? (
           <div
             ref={scroll}
-            className={`min-h-0 flex-1 overflow-y-auto px-5 pt-3.5 [mask-image:linear-gradient(transparent,#000_22px,#000_86%,transparent)] [scrollbar-color:#33455f_transparent] [scrollbar-width:thin] lg:pl-1 lg:pr-6 ${finding ? 'pb-10' : 'pb-[40dvh]'}`}
+            className={`min-h-0 flex-1 overflow-y-auto px-5 pt-3.5 [mask-image:linear-gradient(transparent,#000_22px,#000_86%,transparent)] [scrollbar-color:#33455f_transparent] [scrollbar-width:thin] md:pl-1 md:pr-6 ${finding ? 'pb-10 max-sm:pb-6' : 'pb-[40dvh]'}`}
             tabIndex={0}
             role="region"
             aria-label={finding ? 'Places it is said' : 'Transcript'}
@@ -437,7 +437,7 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
                     <button
                       key={hit.sec}
                       type="button"
-                      className="grid w-full cursor-pointer grid-cols-[58px_1fr] gap-2 text-left text-[17px] border-t border-white/15 py-3 leading-snug"
+                      className="grid w-full cursor-pointer grid-cols-[58px_1fr] gap-2 text-left text-[17px] max-sm:text-[16px] border-t border-white/15 py-3 leading-snug"
                       onClick={() => {
                         look(false)
                         seek(hit.sec)
@@ -457,8 +457,8 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
             )}
           </div>
         ) : (
-          <p className="max-w-[34em] px-5 py-5 text-[17px] text-white/90 lg:px-1 lg:py-1">
-            <b className="mb-2 block text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-white">The words are not here yet.</b>
+          <p className="max-w-[34em] px-5 py-5 text-[17px] max-sm:text-[16px] text-white/90 md:px-1 md:py-1">
+            <b className="mb-2 block text-[26px] max-sm:text-[19px] font-extrabold leading-tight tracking-[-0.03em] text-white">The words are not here yet.</b>
             You can watch the talk now. Once it is written out, you can read along and find any word in it.
           </p>
         )}
@@ -469,7 +469,7 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
         ) : null}
       </section>
 
-      <div className="grid grid-cols-[1fr_1fr_72px_1fr_1fr] items-center justify-items-center px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2 lg:col-start-1 lg:row-start-4 lg:px-0 lg:py-1">
+      <div className="grid grid-cols-[1fr_1fr_72px_1fr_1fr] items-center justify-items-center px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2 md:col-start-1 md:row-start-4 md:px-0 md:py-1">
         <button type="button" className={KEY} onClick={faster} aria-label={`Speed, ${rate} times`}>
           {rate}x
         </button>
@@ -499,11 +499,11 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
       {chapters.length > 0 ? (
         <dialog
           ref={list}
-          className="m-auto mb-0 max-h-[82dvh] w-full max-w-[560px] overflow-auto rounded-t-3xl bg-[#16243a] px-4 pb-5 pt-4 text-white backdrop:bg-black/70 lg:mb-auto lg:rounded-3xl"
+          className="m-auto mb-0 max-h-[82dvh] w-full max-w-[560px] overflow-auto rounded-t-3xl bg-[#16243a] px-4 pb-5 pt-4 text-white backdrop:bg-black/70 md:mb-auto md:rounded-3xl"
           aria-label="Chapters"
           onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         >
-          <h2 className="mb-1.5 text-[24px] font-extrabold tracking-[-0.03em]">Chapters</h2>
+          <h2 className="mb-1.5 text-[24px] max-sm:text-[18px] font-extrabold tracking-[-0.03em]">Chapters</h2>
           <ol>
             {chapters.map((c, i) => (
               <li key={c.sec}>
@@ -511,7 +511,7 @@ export function Player({ videoId, videoUrl, guest, title, cover, chapters, talk,
                   type="button"
                   disabled={c.sec >= end}
                   aria-current={i === part ? 'true' : undefined}
-                  className="grid w-full cursor-pointer grid-cols-[58px_1fr] gap-2 text-left text-[17px] min-h-[52px] items-center border-t border-white/10 py-2 font-semibold leading-snug aria-[current]:text-[#f5a623] disabled:cursor-default disabled:text-white/60"
+                  className="grid w-full cursor-pointer grid-cols-[58px_1fr] gap-2 text-left text-[17px] max-sm:text-[16px] min-h-[52px] items-center border-t border-white/10 py-2 font-semibold leading-snug aria-[current]:text-[#f5a623] disabled:cursor-default disabled:text-white/60"
                   onClick={() => {
                     list.current?.close()
                     seek(c.sec)

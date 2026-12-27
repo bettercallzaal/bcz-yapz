@@ -27,11 +27,11 @@ export function LiveGuest({ upcoming, initial }: Props) {
   // A guest also drops off once their show starts, so this must stay true mid-stream.
   if (!u) {
     return (
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y border-white/15 py-3">
-        <p className="text-[18px] font-semibold">The next guest has not been announced yet.</p>
+      <div className="mb-6 max-sm:mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y border-white/15 py-3">
+        <p className="text-[18px] max-sm:text-[16px] font-semibold">The next guest has not been announced yet.</p>
         <Link
           href="/subscribe"
-          className="inline-flex min-h-11 items-center text-[17px] font-bold text-[#f5a623] hover:text-white"
+          className="inline-flex min-h-11 items-center text-[17px] max-sm:text-[16px] font-bold text-[#f5a623] hover:text-white"
         >
           Ways to follow the show
         </Link>
@@ -40,7 +40,7 @@ export function LiveGuest({ upcoming, initial }: Props) {
   }
 
   return (
-    <div className="mb-10">
+    <div className="mb-10 max-sm:mb-6">
       {u.thumbnail ? (
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
           <Image
@@ -54,14 +54,14 @@ export function LiveGuest({ upcoming, initial }: Props) {
         </div>
       ) : null}
 
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mt-6 max-sm:mt-4 grid grid-cols-1 gap-6 max-sm:gap-4 md:grid-cols-[minmax(0,1fr)_300px]">
         <div>
-          <p className="text-[17px] font-semibold text-[#f5a623]">
+          <p className="text-[17px] max-sm:text-[16px] font-semibold text-[#f5a623]">
             Episode {u.episode}
           </p>
-          <h2 className="mt-2 text-balance text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em] text-white">{u.title}</h2>
+          <h2 className="mt-2 text-balance text-[clamp(32px,7vw,56px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em] text-white">{u.title}</h2>
           {u.summary ? (
-            <p className="mt-4 text-[18px] leading-relaxed text-white/85">{u.summary}</p>
+            <p className="mt-4 text-[18px] max-sm:text-[16px] leading-relaxed text-white/85">{u.summary}</p>
           ) : null}
           {u.guest_links.length > 0 ? (
             <div className="mt-4 flex flex-wrap gap-3 text-[16px]">

@@ -39,17 +39,17 @@ export default async function TopicsPage() {
 
   return (
     <main className="bg-[#0a1628] text-white">
-      <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-12">
-        <h1 className="text-balance text-[clamp(46px,11vw,104px)] font-extrabold leading-[0.93] tracking-[-0.055em]">
+      <div className="mx-auto max-w-[1280px] px-5 pb-20 max-sm:pb-10 pt-12 max-sm:pt-7">
+        <h1 className="text-balance text-[clamp(46px,11vw,104px)] max-sm:text-[32px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.93] tracking-[-0.055em]">
           {sorted.length} things to talk about.
         </h1>
-        <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-white/85">
+        <p className="mt-6 max-sm:mt-4 max-w-[34em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">
           Every topic from {episodes.length} episodes. {shared} of them came up more than once, and those come first.
         </p>
 
         <Directory
           label="Find a topic"
-          className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-1 font-bold tracking-[-0.02em]"
+          className="mt-8 max-sm:mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-1 font-bold tracking-[-0.02em]"
           entries={sorted.map(([topic, count]) => ({
             keywords: `${topic} ${topic.replace(/-/g, ' ')}`,
             card: (
@@ -73,8 +73,8 @@ export default async function TopicsPage() {
 
 /** The more a topic comes up, the larger its name. */
 function size(count: number): string {
-  if (count > 4) return 'text-[clamp(40px,9vw,76px)] font-extrabold leading-none tracking-[-0.05em]'
-  if (count > 2) return 'text-[clamp(28px,6vw,42px)] font-extrabold leading-tight tracking-[-0.04em]'
-  if (count > 1) return 'text-[25px]'
-  return 'text-[17px] text-white/80'
+  if (count > 4) return 'text-[clamp(40px,9vw,76px)] max-sm:text-[26px] sm:max-lg:text-[44px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.05em]'
+  if (count > 2) return 'text-[clamp(28px,6vw,42px)] max-sm:text-[20px] font-extrabold leading-tight tracking-[-0.04em]'
+  if (count > 1) return 'text-[25px] max-sm:text-[19px]'
+  return 'text-[17px] max-sm:text-[16px] text-white/80'
 }

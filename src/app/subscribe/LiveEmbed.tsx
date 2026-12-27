@@ -12,7 +12,7 @@ export function LiveEmbed() {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+    <div className="overflow-hidden rounded-2xl bg-black">
       <div className="relative aspect-video w-full">
         <iframe
           src={`https://player.twitch.tv/?channel=${CHANNEL}&parent=${parent}&muted=true`}

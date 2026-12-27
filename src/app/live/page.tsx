@@ -38,12 +38,12 @@ export default async function LivePage() {
   return (
     <main className="bg-[#0a1628] text-white">
       {/* Full width, so cinema mode in LiveStage can grow past the other blocks. */}
-      <div className="px-5 pb-16 pt-8 lg:pt-10">
-        <div className="mx-auto mb-7 flex max-w-[1240px] flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <h1 className="text-balance text-[clamp(46px,11vw,84px)] font-extrabold leading-[0.93] tracking-[-0.055em]">
+      <div className="px-5 pb-16 max-sm:pb-8 pt-8 max-sm:pt-5 lg:pt-10">
+        <div className="mx-auto mb-7 max-sm:mb-4 flex max-w-[1240px] flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <h1 className="text-balance text-[clamp(46px,11vw,84px)] max-sm:text-[32px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.93] tracking-[-0.055em]">
             Pull up a chair.
           </h1>
-          <p className="max-w-[26em] text-[18px] leading-relaxed text-white/85">
+          <p className="max-w-[26em] text-[18px] max-sm:text-[16px] leading-relaxed text-white/85">
             BCZ YapZ goes live on{' '}
             <a
               href="https://twitch.tv/bettercallzaal"
