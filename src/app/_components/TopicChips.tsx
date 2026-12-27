@@ -22,7 +22,7 @@ export function TopicChips({
           <button
             type="button"
             onClick={() => onSelect(null)}
-            className={`whitespace-nowrap rounded-full border px-3 py-1 transition ${
+            className={`min-h-11 whitespace-nowrap rounded-full border px-4 transition ${
               active === null
                 ? 'border-[#f5a623] bg-[#f5a623]/15 text-[#f5a623]'
                 : 'border-white/10 bg-white/5 text-white/65 hover:border-white/25 hover:text-white'
@@ -36,7 +36,7 @@ export function TopicChips({
             <button
               type="button"
               onClick={() => onSelect(topic)}
-              className={`whitespace-nowrap rounded-full border px-3 py-1 transition ${
+              className={`min-h-11 whitespace-nowrap rounded-full border px-4 transition ${
                 active === topic
                   ? 'border-[#f5a623] bg-[#f5a623]/15 text-[#f5a623]'
                   : 'border-white/10 bg-white/5 text-white/65 hover:border-white/25 hover:text-white'

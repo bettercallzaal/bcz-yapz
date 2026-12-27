@@ -171,7 +171,7 @@ export default function PressPage() {
             >
               <div className="font-semibold text-white">RSS feed</div>
               <div className="mt-1 text-xs text-white/55">
-                Apple/Spotify-ready podcast RSS
+                New episodes in any feed reader. No audio yet.
               </div>
               <div className="mt-2 text-xs text-[#f5a623]">Open</div>
             </a>

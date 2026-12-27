@@ -83,7 +83,8 @@ export function Comments({ slug }: { slug: string }) {
     load()
   }
 
-  if (loaded && !enabled) return null
+  // Wait for the answer, so the heading never appears and then vanishes.
+  if (!loaded || !enabled) return null
 
   return (
     <section className="bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8" aria-labelledby="comments-heading">

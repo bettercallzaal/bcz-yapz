@@ -48,10 +48,10 @@ export function HeroSection() {
         </p>
         <div className="mt-7 max-w-xl rounded-xl border border-white/10 bg-white/[0.06] p-4">
           <p className="text-sm font-semibold text-white">
-            Get new episodes by email
+            Get The ZAO newsletter by email
           </p>
           <p className="mt-1 text-xs text-white/60">
-            Sign up for The ZAO newsletter on Paragraph. Your email goes to
+            This is the wider ZAO newsletter, not an episode alert. Your email goes to
             Paragraph, not this site.
           </p>
           <iframe
@@ -76,10 +76,6 @@ export function HeroSection() {
             href="/live"
             className="inline-flex items-center gap-2 rounded-md bg-[#9146ff] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
           >
-            <span className="relative inline-flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
-            </span>
             Watch Live
           </Link>
           <Link
