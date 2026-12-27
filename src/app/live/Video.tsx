@@ -58,15 +58,19 @@ export function Video({
       {!ready && (
         <a
           href={watch}
-          className="absolute inset-0 isolate block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-[-5px]! focus-visible:outline-gold"
+          className="absolute inset-0 isolate flex items-end justify-center rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-[-5px]! focus-visible:outline-gold"
         >
           <Image
             fill
             src="/og-image.jpg"
             sizes="(min-width: 1100px) 1200px, 100vw"
-            alt="Watch BCZ YapZ on Twitch"
+            alt=""
             className="-z-10 object-cover"
           />
+          {/* Phones stay on this artwork: Twitch needs a player of 400x300 or more (fitsPlayer). */}
+          <span className="inline-flex min-h-11 items-center rounded-md bg-gold px-4 text-sm font-semibold text-navy">
+            Watch BCZ YapZ on Twitch
+          </span>
         </a>
       )}
       <div

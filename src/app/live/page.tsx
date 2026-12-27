@@ -55,7 +55,7 @@ export default async function LivePage() {
                 BCZ YapZ Live
               </h1>
               <p className="mt-2 text-sm text-white/65 sm:text-base">
-                Streaming on twitch.tv/bettercallzaal.
+                Live shows happen on twitch.tv/bettercallzaal.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 text-xs">
