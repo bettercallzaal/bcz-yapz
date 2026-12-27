@@ -4,37 +4,44 @@ import { episodeCanonicalPath } from '@/lib/episode-path'
 import type { Episode } from '@/lib/types'
 import { SearchBox } from '../_components/SearchBox'
 
-// `episodes` is the whole catalog, which episodeCanonicalPath needs.
-export function Replays({ episodes }: { episodes: Episode[] }) {
+interface ReplaysProps {
+  /** The whole catalog, which episodeCanonicalPath needs. */
+  episodes: Episode[]
+  /** Picture of the guest on the call, by slug. */
+  stills: Record<string, string>
+}
+
+export function Replays({ episodes, stills }: ReplaysProps) {
   const replays = episodes.filter((ep) => ep.hasYoutube).slice(0, 4)
 
   return (
-    <section className="mx-auto mt-10 max-w-6xl">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-2xl font-bold tracking-tight text-white">Watch a replay</h2>
-        <div className="w-full sm:max-w-sm">
-          <p className="mb-2 text-xs text-white/65">Search the archive</p>
-          <SearchBox />
-        </div>
+    <section className="mx-auto mt-16 max-w-[1240px]">
+      <div className="mb-7 grid gap-5 lg:grid-cols-[7fr_5fr] lg:items-end">
+        <h2 className="text-balance text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">
+          Nobody on? Catch up.
+        </h2>
+        <SearchBox />
       </div>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
         {replays.map((ep) => (
           <Link key={ep.slug} href={episodeCanonicalPath(ep, episodes)} className="group">
-            <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-black">
+            <span className="relative block aspect-video overflow-hidden rounded-2xl bg-black">
               <Image
-                src={ep.thumbnailUrl}
+                src={stills[ep.slug] ?? ep.thumbnailUrl}
                 alt=""
                 fill
-                sizes="(min-width: 1024px) 270px, (min-width: 640px) 50vw, 100vw"
-                className="object-cover"
+                sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
+                className="object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
               />
-            </div>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-gold">
-              Ep. {ep.frontmatter.episode} / {ep.frontmatter.guest}
-            </p>
-            <h3 className="mt-1 font-semibold text-white group-hover:text-gold">
-              {ep.frontmatter.title}
+            </span>
+            <h3 className="mt-3 text-[25px] font-extrabold leading-tight tracking-[-0.035em] group-hover:text-[#f5a623]">
+              {ep.frontmatter.guest}
             </h3>
+            <p className="text-[15px] text-white/70">
+              {[ep.frontmatter.guest_org, ep.frontmatter.episode ? `episode ${ep.frontmatter.episode}` : null]
+                .filter(Boolean)
+                .join(', ')}
+            </p>
           </Link>
         ))}
       </div>

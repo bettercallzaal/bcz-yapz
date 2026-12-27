@@ -12,12 +12,12 @@ describe('episode 35 timestamp links', () => {
       params: Promise.resolve({ slug: '35' }),
     })
     const html = renderToStaticMarkup(createElement(() => page))
-    const seeks = [...html.matchAll(/<button[^>]*>\[(?:(\d+):)?(\d+):(\d+)\]/g)].map(
+    const seeks = [...html.matchAll(/<button[^>]*aria-label="Play from (?:(\d+):)?(\d+):(\d+)"/g)].map(
       (m) => Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3])
     )
     expect(seeks.length).toBeGreaterThan(10)
     expect(seeks.filter((s) => s >= VIDEO_SECONDS)).toEqual([])
     // The line itself stays, as plain text.
-    expect(html).toContain('[35:38]')
+    expect(html).toMatch(/<small[^>]*>35:38<\/small>/)
   })
 })

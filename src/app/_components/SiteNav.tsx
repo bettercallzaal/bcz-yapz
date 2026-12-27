@@ -14,7 +14,7 @@ const LINKS = [
   ['Subscribe', '/subscribe'],
 ] as const
 
-const LINK_CLASS = 'py-2 text-white/80 hover:text-[#f5a623] hover:underline'
+const LINK_CLASS = 'shrink-0 py-3 text-white/85 hover:text-[#f5a623]'
 
 export function SiteNav() {
   return (
@@ -25,9 +25,9 @@ export function SiteNav() {
       >
         Skip to content
       </a>
-      <nav aria-label="Primary" className="border-b border-white/10 px-4 text-sm sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-4 items-center gap-x-2 py-2 sm:flex sm:gap-x-5">
-          <a href={HOME} className="col-span-2 mr-auto py-2 font-bold text-[#f5a623]">
+      <nav aria-label="Primary" className="relative z-10 bg-[#0a1628] px-5 text-[16px] font-semibold">
+        <div className="mx-auto flex max-w-[1240px] items-center gap-x-5 overflow-x-auto [scrollbar-width:none] md:gap-x-7">
+          <a href={HOME} className="mr-auto shrink-0 py-3 text-[20px] font-extrabold tracking-tight text-[#f5a623]">
             BCZ YapZ
           </a>
           {LINKS.map(([label, href]) =>

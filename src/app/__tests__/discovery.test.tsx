@@ -46,8 +46,8 @@ describe('archive discovery', () => {
   })
 
   it('says a missing transcript is pending, and only then', async () => {
-    expect(await episodeHtml('33')).toContain('Transcript pending. Watch the replay above.')
-    expect(await episodeHtml('20')).not.toContain('Transcript pending')
+    expect(await episodeHtml('33')).toContain('The words are not here yet.')
+    expect(await episodeHtml('20')).not.toContain('The words are not here yet.')
   })
 
   it('lists every guest and topic in the built directories', async () => {

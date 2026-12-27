@@ -27,11 +27,11 @@ export function LiveGuest({ upcoming, initial }: Props) {
   // A guest also drops off once their show starts, so this must stay true mid-stream.
   if (!u) {
     return (
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-5 py-4">
-        <p className="text-sm text-white/80">The next guest has not been announced yet.</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y border-white/15 py-3">
+        <p className="text-[18px] font-semibold">The next guest has not been announced yet.</p>
         <Link
           href="/subscribe"
-          className="inline-flex min-h-11 items-center rounded-md border border-white/10 bg-white/5 px-4 text-sm text-white/85 transition hover:border-gold/60 hover:text-gold"
+          className="inline-flex min-h-11 items-center text-[17px] font-bold text-[#f5a623] hover:text-white"
         >
           Ways to follow the show
         </Link>
@@ -40,7 +40,7 @@ export function LiveGuest({ upcoming, initial }: Props) {
   }
 
   return (
-    <div className="mb-8">
+    <div className="mb-10">
       {u.thumbnail ? (
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
           <Image
@@ -56,22 +56,22 @@ export function LiveGuest({ upcoming, initial }: Props) {
 
       <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_300px]">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#f5a623]">
+          <p className="text-[17px] font-semibold text-[#f5a623]">
             Episode {u.episode}
           </p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">{u.title}</h2>
+          <h2 className="mt-2 text-balance text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em] text-white">{u.title}</h2>
           {u.summary ? (
-            <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">{u.summary}</p>
+            <p className="mt-4 text-[18px] leading-relaxed text-white/85">{u.summary}</p>
           ) : null}
           {u.guest_links.length > 0 ? (
-            <div className="mt-4 flex flex-wrap gap-3 text-sm">
+            <div className="mt-4 flex flex-wrap gap-3 text-[16px]">
               {u.guest_links.map((entry) => guestLink(entry, u.guest)).map(({ url, label }) => (
                 <a
                   key={url}
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
+                  className="inline-flex min-h-12 items-center rounded-xl bg-[#16243a] px-5 font-bold text-white transition hover:bg-[#22334d]"
                 >
                   {label}
                 </a>

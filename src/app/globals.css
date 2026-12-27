@@ -5,6 +5,27 @@
   --color-gold: #f5a623;
 }
 
+@theme {
+  --animate-drift: drift 110s linear infinite;
+  --animate-turns: turns 18s ease-in-out infinite;
+
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Three pictures take turns, each a third of the way behind the last. */
+  @keyframes turns {
+    0%, 30%, 100% {
+      opacity: 1;
+    }
+    36%, 94% {
+      opacity: 0;
+    }
+  }
+}
+
 :root {
   --background: #0a1628;
   --foreground: #ededed;
@@ -19,6 +40,6 @@ html, body {
   padding: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

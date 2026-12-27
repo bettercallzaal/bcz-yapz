@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Image from 'next/image'
+import { FollowFooter } from '@/app/_components/FollowFooter'
 import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE } from '@/lib/config'
 
 const SITE_URL = 'https://bczyapz.com'
@@ -18,198 +19,120 @@ export const metadata: Metadata = {
   },
 }
 
+const COLOURS = [
+  { name: 'Navy', hex: '#0a1628', use: 'Background', look: 'bg-[#0a1628] text-white' },
+  { name: 'Gold', hex: '#f5a623', use: 'Accent', look: 'bg-[#f5a623] text-[#0a1628]' },
+  { name: 'Soft navy', hex: '#0d1b2a', use: 'Cards', look: 'bg-[#0d1b2a] text-white' },
+  { name: 'White', hex: '#ffffff', use: 'Text', look: 'bg-white text-[#0a1628]' },
+]
+
+const FILES = [
+  ['Share picture with live numbers', '/opengraph-image', '1200 x 630, made fresh from the archive.'],
+  ['RSS feed', '/feed.xml', 'New episodes in any feed reader. No audio yet.'],
+  ['Sitemap', '/sitemap.xml', 'Every episode and page.'],
+] as const
+
+const LINK = 'text-[#f5a623] underline decoration-2 underline-offset-4 hover:text-white'
+
 export default function PressPage() {
+  const { tagline, about, hostFarcaster, follow } = BCZ_YAPZ_PAGE
+
   return (
-    <main className="min-h-screen bg-[#0a1628] text-white">
-      <header className="border-b border-white/10 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl">
-          <Link href="/" className="text-xs text-white/60 hover:text-[#f5a623]">
-            &larr; All episodes
-          </Link>
+    <main className="bg-[#0a1628] text-white">
+      <div className="mx-auto max-w-[1280px] px-5 pb-12 pt-10">
+        <h1 className="text-[17px] font-semibold text-white/75">Press kit</h1>
+        <p className="mt-1 text-[clamp(72px,20.5vw,272px)] font-extrabold leading-[0.88] tracking-[-0.07em] text-[#f5a623]">
+          BCZ YapZ
+        </p>
+        <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-white/85">
+          That is how the name is written: capital BCZ, capital Y, capital Z at the end. Never &quot;BCZ Yaps&quot; or
+          &quot;bcz yapz&quot;.
+        </p>
+      </div>
+
+      <section className="mx-auto max-w-[1280px] px-5 grid gap-10 py-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
+        <div>
+          <h2 className="text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">Copy these words</h2>
+          <h3 className="mt-7 text-[16px] font-semibold text-white/70">In one line</h3>
+          <p className="mt-2 text-balance text-[clamp(26px,6vw,36px)] font-bold leading-[1.15] tracking-[-0.03em]">
+            {tagline}
+          </p>
+          <h3 className="mt-8 text-[16px] font-semibold text-white/70">In a paragraph</h3>
+          <p className="mt-2 max-w-[38em] text-[18px] leading-relaxed text-white/85">{about}</p>
         </div>
-      </header>
-
-      <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="mx-auto max-w-4xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
-            For partners, press, and guests
-          </p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-            Press kit
-          </h1>
-          <p className="mt-4 text-base text-white/70 sm:text-lg">
-            Everything you need to write about, partner with, or cross-promote
-            BCZ YapZ. If something is missing, ping{' '}
-            <Link
-              href={BCZ_YAPZ_PAGE.hostFarcaster}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#f5a623] hover:underline"
-            >
-              @zaal on Farcaster
-            </Link>
-            .
-          </p>
-
-          <h2 className="mt-12 text-xl font-bold sm:text-2xl">Show name</h2>
-          <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-5">
-            <div className="font-mono text-sm text-white/90">BCZ YapZ</div>
-            <div className="mt-2 text-xs text-white/55">
-              Always capitalized as &quot;BCZ YapZ&quot; - never &quot;BCZ Yaps&quot; or &quot;bcz
-              yapz&quot;. One word, capital B-C-Z, capital Y, capital Z at the end.
-            </div>
-          </div>
-
-          <h2 className="mt-10 text-xl font-bold sm:text-2xl">
-            One-line description
-          </h2>
-          <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-5">
-            <p className="text-white/90">{BCZ_YAPZ_PAGE.tagline}</p>
-          </div>
-
-          <h2 className="mt-10 text-xl font-bold sm:text-2xl">
-            Paragraph description
-          </h2>
-          <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-5">
-            <p className="text-white/90 leading-relaxed">
-              {BCZ_YAPZ_PAGE.about}
-            </p>
-          </div>
-
-          <h2 className="mt-10 text-xl font-bold sm:text-2xl">Host</h2>
-          <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-5 space-y-2">
-            <p className="text-white/90">
-              <span className="font-semibold">Zaal</span> - founder of{' '}
-              <Link
-                href="https://thezao.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#f5a623] hover:underline"
-              >
+        <div className="grid content-start gap-5 sm:max-lg:grid-cols-[200px_1fr]">
+          <Image
+            src="/guest/seat-zaal.webp"
+            alt="Zaal, smiling on a call"
+            width={520}
+            height={650}
+            sizes="(max-width: 1024px) 100vw, 480px"
+            className="aspect-square h-auto w-full rounded-2xl object-cover object-top"
+          />
+          <div>
+            <h2 className="text-[30px] font-extrabold tracking-[-0.04em]">Zaal, the host</h2>
+            <p className="mt-2 text-[18px] leading-relaxed text-white/85">
+              Founder of{' '}
+              <a href="https://thezao.com" target="_blank" rel="noopener noreferrer" className={LINK}>
                 The ZAO
-              </Link>
+              </a>
+              . Find him as{' '}
+              <a href={hostFarcaster} target="_blank" rel="noopener noreferrer" className={LINK}>
+                @zaal on Farcaster
+              </a>{' '}
+              and{' '}
+              <a href={follow.x.url} target="_blank" rel="noopener noreferrer" className={LINK}>
+                @bettercallzaal on X
+              </a>
               .
             </p>
-            <p className="text-white/70 text-sm">
-              Farcaster:{' '}
-              <Link
-                href={BCZ_YAPZ_PAGE.hostFarcaster}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#f5a623] hover:underline"
-              >
-                @zaal
-              </Link>
-              {' · '}
-              X:{' '}
-              <Link
-                href="https://x.com/bettercallzaal"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#f5a623] hover:underline"
-              >
-                @bettercallzaal
-              </Link>
-            </p>
-          </div>
-
-          <h2 className="mt-10 text-xl font-bold sm:text-2xl">Colors</h2>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              { name: 'Navy', hex: '#0a1628', desc: 'background' },
-              { name: 'Gold', hex: '#f5a623', desc: 'accent' },
-              { name: 'Soft Navy', hex: '#0d1b2a', desc: 'cards' },
-              { name: 'White', hex: '#ffffff', desc: 'text' },
-            ].map((c) => (
-              <div
-                key={c.hex}
-                className="overflow-hidden rounded-lg border border-white/10"
-              >
-                <div
-                  className="aspect-video w-full"
-                  style={{ background: c.hex }}
-                />
-                <div className="bg-white/[0.04] p-3">
-                  <div className="font-semibold text-white">{c.name}</div>
-                  <div className="font-mono text-xs text-white/65">
-                    {c.hex}
-                  </div>
-                  <div className="mt-1 text-xs text-white/45">{c.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <h2 className="mt-10 text-xl font-bold sm:text-2xl">Assets</h2>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <a
-              href="/og-image.jpg"
-              download
-              className="rounded-lg border border-white/10 bg-white/[0.04] p-4 transition hover:border-[#f5a623]/40"
-            >
-              <div className="font-semibold text-white">OG image</div>
-              <div className="mt-1 text-xs text-white/55">
-                1600x900 - generic social card
-              </div>
-              <div className="mt-2 text-xs text-[#f5a623]">Download</div>
-            </a>
-            <a
-              href="/opengraph-image"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg border border-white/10 bg-white/[0.04] p-4 transition hover:border-[#f5a623]/40"
-            >
-              <div className="font-semibold text-white">Dynamic OG</div>
-              <div className="mt-1 text-xs text-white/55">
-                1200x630 with live stats baked in
-              </div>
-              <div className="mt-2 text-xs text-[#f5a623]">Preview</div>
-            </a>
-            <a
-              href="/feed.xml"
-              className="rounded-lg border border-white/10 bg-white/[0.04] p-4 transition hover:border-[#f5a623]/40"
-            >
-              <div className="font-semibold text-white">RSS feed</div>
-              <div className="mt-1 text-xs text-white/55">
-                New episodes in any feed reader. No audio yet.
-              </div>
-              <div className="mt-2 text-xs text-[#f5a623]">Open</div>
-            </a>
-            <a
-              href="/sitemap.xml"
-              className="rounded-lg border border-white/10 bg-white/[0.04] p-4 transition hover:border-[#f5a623]/40"
-            >
-              <div className="font-semibold text-white">Sitemap</div>
-              <div className="mt-1 text-xs text-white/55">All eps + pages</div>
-              <div className="mt-2 text-xs text-[#f5a623]">Open</div>
-            </a>
-          </div>
-
-          <h2 className="mt-10 text-xl font-bold sm:text-2xl">Where to find</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {[
-              { label: 'YouTube', url: BCZ_YAPZ_PAGE.follow.youtube.url },
-              {
-                label: 'Farcaster',
-                url: BCZ_YAPZ_PAGE.follow.farcaster.url,
-              },
-              { label: 'X', url: BCZ_YAPZ_PAGE.follow.x.url },
-              { label: 'Live', url: '/live' },
-              { label: 'RSS', url: '/feed.xml' },
-            ].map((l) => (
-              <Link
-                key={l.label}
-                href={l.url}
-                target={l.url.startsWith('http') ? '_blank' : undefined}
-                rel={l.url.startsWith('http') ? 'noopener noreferrer' : undefined}
-                className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
-              >
-                {l.label}
-              </Link>
-            ))}
           </div>
         </div>
       </section>
+
+      <section aria-labelledby="colours" className="pt-6">
+        <h2 id="colours" className="mx-auto max-w-[1280px] px-5 text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">
+          Colors
+        </h2>
+        <ul className="mt-7 grid border-y border-white/15 sm:grid-cols-2 lg:grid-cols-4">
+          {COLOURS.map((c) => (
+            <li key={c.hex} className={`flex min-h-[170px] flex-col justify-end p-5 lg:min-h-[260px] ${c.look}`}>
+              <strong className="text-[28px] font-extrabold tracking-[-0.04em]">{c.name}</strong>
+              <span className="text-[17px] font-semibold">{c.hex}</span>
+              <span className="text-[15px]">{c.use}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mx-auto max-w-[1280px] px-5 grid gap-10 py-16 lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-16">
+        <a href="/og-image.jpg" download className="group block">
+          <Image
+            src="/og-image.jpg"
+            alt="The BCZ YapZ share picture"
+            width={1600}
+            height={900}
+            sizes="(max-width: 1024px) 100vw, 720px"
+            className="h-auto w-full rounded-2xl"
+          />
+          <span className="mt-4 inline-flex min-h-[54px] items-center rounded-xl px-6 text-[17px] font-extrabold transition bg-[#f5a623] text-[#0a1628] group-hover:brightness-110">
+            Download the share picture
+          </span>
+        </a>
+        <ul className="border-t border-white/15">
+          {FILES.map(([label, href, text]) => (
+            <li key={href} className="border-b border-white/15">
+              <a href={href} className="group block py-5">
+                <strong className="block text-[23px] font-extrabold leading-tight tracking-[-0.03em] group-hover:text-[#f5a623]">
+                  {label}
+                </strong>
+                <span className="mt-1 block text-[16px] text-white/75">{text}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <FollowFooter />
     </main>
   )
 }

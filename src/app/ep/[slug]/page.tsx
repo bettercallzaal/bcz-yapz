@@ -12,13 +12,17 @@ import {
   resolveEpisodeParam,
 } from '@/lib/episode-path'
 import { parseChapters } from '@/lib/chapters'
-import { parseTranscript, formatTimestamp } from '@/lib/transcript'
+import { groupTalk } from '@/lib/talk'
+import { parseTranscript } from '@/lib/transcript'
+import { longDate } from '@/lib/long-date'
+import { callStills } from '@/lib/calls'
 import { relatedEpisodes } from '@/lib/related'
 import { guestLinks } from '@/lib/guest-links'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
 import { ShareButtons } from '@/app/_components/ShareButtons'
-import { SeekButton } from '@/app/_components/SeekButton'
+import { FollowFooter } from '@/app/_components/FollowFooter'
 import { Comments } from '@/app/_components/Comments'
+import { Player } from './Player'
 
 const SITE_URL = 'https://bczyapz.com'
 
@@ -104,7 +108,21 @@ export default async function EpisodePage({ params }: PageProps) {
 
   const youtubeId = fm.youtube_video_id
   const youtubeUrl = fm.youtube_url
-  const videoEnd = fm.youtube_duration_sec ?? Infinity
+  const stills = callStills(episodes)
+  const facts = [
+    epNum ? `Episode ${epNum}` : null,
+    longDate(ep.displayDate),
+    ep.durationMin ? `${ep.durationMin} min` : null,
+  ].filter(Boolean)
+  const heading = (
+    <>
+      <h1>
+        {fm.guest}
+        {fm.guest_org ? <span> {fm.guest_org}</span> : null}
+      </h1>
+      <p>{facts.join(', ')}</p>
+    </>
+  )
   const episodeUrl = `${SITE_URL}${resolved.canonicalPath}`
   const shareUrl = `${SITE_URL}${episodeSharePath(ep, episodes)}`
 
@@ -146,260 +164,148 @@ export default async function EpisodePage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(episodeLd) }}
       />
-      <header className="border-b border-white/10 bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <Link href="/" className="text-xs text-white/60 hover:text-[#f5a623]">
-            &larr; All episodes
-          </Link>
-          <p className="mt-3 text-xs text-white/60">
-            {epNum ? <span className="font-semibold text-[#f5a623]">Ep {epNum}</span> : null}
-            {ep.displayDate ? <>{epNum ? ' · ' : ''}{ep.displayDate}</> : null}
-            {ep.durationMin ? <> · {ep.durationMin} min</> : null}
-          </p>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
-            {fm.guest}
-            {fm.guest_org ? (
-              <span className="text-white/60"> · {fm.guest_org}</span>
-            ) : null}
-          </h1>
-          {fm.summary ? (
-            <p className="mt-3 text-sm text-white/80 sm:text-base">{fm.summary}</p>
-          ) : null}
-          {links.length > 0 ? (
-            <ul aria-label="Guest links" className="mt-3 flex flex-wrap gap-x-5 text-sm">
-              {links.map((link) => (
-                <li key={link.url}>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block py-3 text-[#f5a623] hover:underline"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {previous || next ? (
-            <nav
-              aria-label="Previous and next episode"
-              className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#f5a623]"
-            >
-              {previous ? (
-                <Link href={episodeCanonicalPath(previous, episodes)} className="hover:underline">
-                  &larr; Ep {previous.frontmatter.episode} - {previous.frontmatter.guest}
-                </Link>
-              ) : null}
-              {next ? (
-                <Link href={episodeCanonicalPath(next, episodes)} className="hover:underline">
-                  Ep {next.frontmatter.episode} - {next.frontmatter.guest} &rarr;
-                </Link>
-              ) : null}
-            </nav>
-          ) : null}
-          <div className="mt-5">
-            <ShareButtons
-              url={shareUrl}
-              guestName={fm.guest}
-              guestOrg={fm.guest_org}
-              guestLinks={fm.guest_links}
-            />
-          </div>
-        </div>
-      </header>
-
       {youtubeId ? (
-        <section className="bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto aspect-video max-w-3xl overflow-hidden rounded-lg border border-white/10 bg-black">
-            <iframe
-              id="bcz-yt-player"
-              src={`https://www.youtube-nocookie.com/embed/${youtubeId}?enablejsapi=1`}
-              title={`BCZ YapZ${epNum ? ` ep ${epNum}` : ''} with ${fm.guest}`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              loading="lazy"
-              className="h-full w-full"
-            />
-          </div>
-        </section>
-      ) : youtubeUrl ? (
-        <section className="bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <Link
+        <Player
+          videoId={youtubeId}
+          videoUrl={youtubeUrl ?? `https://www.youtube.com/watch?v=${youtubeId}`}
+          guest={fm.guest}
+          title={heading}
+          cover={ep.thumbnailUrl}
+          chapters={(chapters ?? []).map((ch) => ({ sec: chapterToSec(ch.timestamp), title: ch.title }))}
+          talk={groupTalk(transcript?.paragraphs ?? [], fm.youtube_duration_sec)}
+          lengthSec={fm.youtube_duration_sec ?? (ep.durationMin ?? 0) * 60}
+          videoEnd={fm.youtube_duration_sec ?? null}
+        />
+      ) : (
+        <header className="mx-auto max-w-[1280px] px-5 pt-8 text-[17px] text-white/75 [&_h1]:text-[clamp(44px,10vw,88px)] [&_h1]:font-extrabold [&_h1]:leading-[0.95] [&_h1]:tracking-[-0.05em] [&_h1]:text-white [&_h1_span]:text-[#f5a623]">
+          {heading}
+          <Image
+            src={ep.thumbnailUrl}
+            alt=""
+            width={1280}
+            height={720}
+            sizes="(max-width: 1240px) 100vw, 1240px"
+            className="mt-6 h-auto w-full rounded-2xl"
+          />
+          {youtubeUrl ? (
+            <a
               href={youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center rounded-md bg-[#f5a623] px-5 py-2.5 text-sm font-semibold text-[#0a1628] transition hover:brightness-110"
+              className="mt-6 inline-flex min-h-[54px] items-center rounded-xl bg-[#f5a623] px-6 font-extrabold text-[#0a1628]"
             >
               Watch on YouTube
-            </Link>
-          </div>
-        </section>
-      ) : null}
+            </a>
+          ) : null}
+        </header>
+      )}
 
-      {chapters && chapters.length > 0 ? (
-        <section className="bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-lg font-semibold">Chapters</h2>
-            <p className="mt-1 text-xs text-white/50">
-              Click any chapter to jump to that point in the player.
-            </p>
-            <ol className="mt-3 font-mono text-sm">
-              {chapters.map((ch) => {
-                const sec = chapterToSec(ch.timestamp)
-                const label = `${ch.timestamp}  -  ${ch.title}`
-                return (
-                  <li key={`${ch.timestamp}-${ch.title}`}>
-                    {youtubeId && sec < videoEnd ? (
-                      <SeekButton
-                        sec={sec}
-                        label={label}
-                        className="min-h-11 w-full py-2 text-left text-white/80 transition hover:text-[#f5a623]"
-                      />
-                    ) : (
-                      <div className="py-1">
-                        <span className="text-[#f5a623]">{ch.timestamp}</span>
-                        <span className="mx-2">-</span>
-                        <span className="text-white/80">{ch.title}</span>
-                      </div>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-          </div>
-        </section>
-      ) : null}
-
-      {fm.topics.length > 0 ? (
-        <section className="bg-[#0a1628] px-4 py-2 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <ul className="flex flex-wrap gap-2 text-xs">
+      <div className="mx-auto grid max-w-[1280px] gap-12 px-5 py-14 lg:grid-cols-[7fr_5fr]">
+        <section>
+          <h2 className="text-[clamp(32px,7vw,48px)] font-extrabold leading-none tracking-[-0.045em]">
+            What they talk about
+          </h2>
+          {fm.summary ? (
+            <p className="mt-5 max-w-[38em] text-[18px] leading-relaxed text-white/85">{fm.summary}</p>
+          ) : null}
+          {fm.topics.length > 0 ? (
+            <ul className="mt-5 flex flex-wrap gap-x-6 text-[17px] font-semibold text-[#f5a623]">
               {fm.topics.map((topic) => (
                 <li key={topic}>
-                  <Link
-                    href={`/topic/${topic}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-white/10 px-3 text-white/60 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
-                  >
+                  <Link href={`/topic/${topic}`} className="inline-flex min-h-11 items-center hover:text-white">
                     {topic.replace(/-/g, ' ')}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          ) : null}
         </section>
-      ) : null}
-
-      {transcript && transcript.paragraphs.length > 0 ? (
-        <section className="bg-[#0a1628] px-4 py-8 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-lg font-semibold">Transcript</h2>
-            <p className="mt-1 text-xs text-white/50">
-              Click any timestamp to jump to that point in the YouTube video.
-            </p>
-            <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-white/85">
-              {transcript.paragraphs.map((para) => (
-                <p key={para.anchor} id={para.anchor}>
-                  {youtubeId && para.startSec < videoEnd ? (
-                    <SeekButton
-                      sec={para.startSec}
-                      label={`[${formatTimestamp(para.startSec)}]`}
-                      className="-my-3.5 mr-1 inline-block py-3.5 pr-1 font-mono text-xs text-[#f5a623] hover:underline"
-                    />
-                  ) : (
-                    <span className="mr-2 inline-block font-mono text-xs text-white/50">
-                      [{formatTimestamp(para.startSec)}]
-                    </span>
-                  )}
-                  {para.text}
-                </p>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : (
-        <section className="bg-[#0a1628] px-4 py-8 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-lg font-semibold">Transcript</h2>
-            <p className="mt-1 text-sm text-white/65">
-              Transcript pending.{youtubeUrl ? ' Watch the replay above.' : ''}
-            </p>
-          </div>
-        </section>
-      )}
+        <div className="grid content-start gap-7">
+          {links.length > 0 ? (
+            <section>
+              <h2 className="text-[22px] font-extrabold tracking-[-0.03em]">Find {fm.guest}</h2>
+              <ul aria-label="Guest links" className="mt-1 flex flex-wrap gap-x-6 text-[17px] font-semibold">
+                {links.map((link) => (
+                  <li key={link.url}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center text-[#f5a623] hover:text-white"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          <ShareButtons
+            url={shareUrl}
+            guestName={fm.guest}
+            guestOrg={fm.guest_org}
+            guestLinks={fm.guest_links}
+          />
+          {previous || next ? (
+            <nav
+              aria-label="Previous and next episode"
+              className="flex flex-wrap gap-x-8 text-[17px] font-semibold text-white/85"
+            >
+              {previous ? (
+                <Link
+                  href={episodeCanonicalPath(previous, episodes)}
+                  className="inline-flex min-h-11 items-center hover:text-[#f5a623]"
+                >
+                  &larr; Ep {previous.frontmatter.episode} {previous.frontmatter.guest}
+                </Link>
+              ) : null}
+              {next ? (
+                <Link
+                  href={episodeCanonicalPath(next, episodes)}
+                  className="inline-flex min-h-11 items-center hover:text-[#f5a623]"
+                >
+                  Ep {next.frontmatter.episode} {next.frontmatter.guest} &rarr;
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+        </div>
+      </div>
 
       <Comments slug={episodeCommentSlug(ep)} />
 
       {related.length > 0 ? (
-        <section className="border-t border-white/10 bg-[#0a1628] px-4 py-8 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-lg font-semibold">Related episodes</h2>
-            <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {related.map((relEp) => {
-                const relNum = relEp.frontmatter.episode ?? ''
-                return (
-                  <li key={relEp.slug}>
-                    <Link
-                      href={episodeCanonicalPath(relEp, episodes)}
-                      className="block overflow-hidden rounded-lg border border-white/10 bg-white/5 transition hover:border-white/30"
-                    >
-                      <div className="relative aspect-video w-full bg-[#0a1628]">
-                        {relEp.thumbnailUrl ? (
-                          <Image
-                            src={relEp.thumbnailUrl}
-                            alt={`${relEp.frontmatter.guest} - BCZ YapZ episode ${relNum}`}
-                            fill
-                            sizes="(max-width: 640px) 100vw, 33vw"
-                            className="object-cover"
-                          />
-                        ) : null}
-                      </div>
-                      <div className="p-3">
-                        <p className="text-sm font-semibold">
-                          {relEp.frontmatter.guest}
-                        </p>
-                        <p className="mt-0.5 text-xs text-white/60">
-                          {relNum ? `Ep ${relNum}` : ''}
-                          {relEp.displayDate ? ` · ${relEp.displayDate}` : ''}
-                        </p>
-                      </div>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
+        <section className="mx-auto max-w-[1280px] px-5 pb-16 pt-6">
+          <h2 className="text-[clamp(32px,7vw,48px)] font-extrabold leading-none tracking-[-0.045em]">
+            Hear these next
+          </h2>
+          <ul className="mt-7 grid gap-6 sm:grid-cols-3">
+            {related.map((relEp) => (
+              <li key={relEp.slug}>
+                <Link href={episodeCanonicalPath(relEp, episodes)} className="group block">
+                  <span className="relative block aspect-video overflow-hidden rounded-[14px] bg-black">
+                    <Image
+                      src={stills[relEp.slug] ?? relEp.thumbnailUrl}
+                      alt=""
+                      fill
+                      sizes="(max-width: 640px) 100vw, 400px"
+                      className="object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                  </span>
+                  <strong className="mt-3 block text-[24px] font-extrabold leading-tight tracking-[-0.035em] group-hover:text-[#f5a623]">
+                    {relEp.frontmatter.guest}
+                  </strong>
+                  <span className="text-[16px] text-white/70">
+                    {relEp.frontmatter.guest_org ?? `Episode ${relEp.frontmatter.episode ?? ''}`}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
-      <footer className="border-t border-white/10 bg-[#0a1628] px-4 py-8 text-sm sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl space-y-2 text-white/70">
-          <p>
-            <Link
-              href={BCZ_YAPZ_PAGE.youtubeChannel}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#f5a623] hover:underline"
-            >
-              Subscribe on YouTube
-            </Link>
-            {' · '}
-            <Link href="/feed.xml" className="text-[#f5a623] hover:underline">
-              RSS
-            </Link>
-            {' · '}
-            <Link
-              href={BCZ_YAPZ_PAGE.follow.farcaster.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#f5a623] hover:underline"
-            >
-              Farcaster {BCZ_YAPZ_PAGE.follow.farcaster.handle}
-            </Link>
-          </p>
-        </div>
-      </footer>
+      <FollowFooter />
     </main>
   )
 }

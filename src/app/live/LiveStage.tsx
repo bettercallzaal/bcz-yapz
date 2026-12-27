@@ -6,7 +6,7 @@ import { chatUrl, parents, watch, type Status } from './twitch'
 import { Video } from './Video'
 
 const control =
-  'inline-flex min-h-11 items-center justify-center rounded-md border border-white/10 bg-white/5 px-4 text-sm text-white/85 transition hover:border-gold/60 hover:text-gold'
+  'inline-flex min-h-12 items-center justify-center cursor-pointer rounded-xl bg-[#16243a] px-5 text-[16px] font-bold text-white transition hover:bg-[#22334d]'
 
 const statusText: Record<Exclude<Status, 'unknown'>, string> = {
   live: 'Live',
@@ -79,13 +79,13 @@ export function LiveStage() {
   }
 
   return (
-    <div className={`mx-auto ${cinema ? 'max-w-[1680px]' : 'max-w-6xl'}`}>
+    <div className={`mx-auto ${cinema ? 'max-w-[1680px]' : 'max-w-[1240px]'}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         {/* Only the player knows the status, so nothing shows until it says so. */}
         <div role="status" aria-label="Twitch status">
           {status === 'unknown' ? null : (
             <span
-              className={`rounded-md border px-2.5 py-1 text-xs font-semibold uppercase tracking-widest ${
+              className={`rounded-lg border px-3 py-1.5 text-[15px] font-bold ${
                 status === 'live'
                   ? 'border-red-500 bg-red-600 text-white'
                   : 'border-white/10 bg-white/5 text-white/75'
@@ -111,7 +111,7 @@ export function LiveStage() {
         </div>
       </div>
       <div className={chat ? 'grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]' : ''}>
-        <div className={`min-w-0 ${cinema && !chat ? '-mx-4 sm:-mx-6 lg:-mx-8' : ''}`}>
+        <div className={`min-w-0 ${cinema && !chat ? '-mx-5' : ''}`}>
           <Video hosts={hosts} onStatus={setStatus} />
         </div>
         {chat ? <Chat hosts={hosts} /> : null}

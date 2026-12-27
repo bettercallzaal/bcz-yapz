@@ -1,129 +1,59 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
+import type { OpeningQuote } from '@/lib/quotes'
+import { HeroTalk } from './HeroTalk'
 
 const NEWSLETTER_URL = 'https://paragraph.com/@thezao'
 const NEWSLETTER_EMBED = 'https://paragraph.com/@thezao/embed?minimal=true'
 
-export function HeroSection() {
-  const { tagline, hostName, hostFarcaster, youtubeChannel, follow } =
-    BCZ_YAPZ_PAGE
+export function HeroSection({ quotes = [] }: { quotes?: OpeningQuote[] }) {
+  const { title, tagline, youtubeChannel } = BCZ_YAPZ_PAGE
 
   return (
-    <section className="relative isolate overflow-hidden border-b border-white/10 bg-[#0a1628]">
-      <div className="absolute inset-0 -z-10">
-        <Image
-          src="/og-image.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-25"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0a1628]/40 via-[#0a1628]/70 to-[#0a1628]" />
-      </div>
-
-      <div className="mx-auto max-w-3xl px-4 py-20 text-white sm:px-6 sm:py-24 lg:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
-          The ZAO presents
-        </p>
-        <h1 className="mt-3 text-5xl font-bold tracking-tight text-white sm:text-6xl">
-          BCZ YapZ
-        </h1>
-        <p className="mt-4 max-w-2xl text-base text-white/80 sm:text-lg">
-          {tagline}
-        </p>
-        <p className="mt-3 text-sm text-white/55">
-          Hosted by{' '}
-          <Link
-            href={hostFarcaster}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#f5a623] hover:underline"
+    <section className="bg-[#0a1628] text-white">
+      <HeroTalk
+        quotes={quotes}
+        intro={
+          <div>
+            <h1 className="text-[30px] font-extrabold leading-none tracking-[-0.04em] text-[#f5a623] lg:text-[28px]">{title}</h1>
+            <p className="mt-2 max-w-[34em] leading-snug text-white/85">{tagline} Hosted by Zaal.</p>
+          </div>
+        }
+      >
+        <div className="grid gap-3.5 border-t border-white/15 pt-5 lg:grid-cols-[1fr_auto] lg:gap-7 lg:pt-3">
+          <div>
+            <p className="mb-2.5 text-[14px] leading-snug text-white/70 lg:mb-2 lg:text-[13px]">
+              <b className="block text-[16px] text-white">Get The ZAO newsletter by email</b>
+              The wider ZAO newsletter, not an episode alert. Your email goes to Paragraph, not this
+              site.{' '}
+              <a href={NEWSLETTER_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                Form not loading?
+              </a>
+            </p>
+            <iframe
+              src={NEWSLETTER_EMBED}
+              title="Subscribe to The ZAO newsletter"
+              className="h-[70px] w-full rounded-lg bg-white"
+              loading="lazy"
+              scrolling="no"
+            />
+          </div>
+          <nav
+            aria-label="Watch the show"
+            className="flex gap-7 text-[17px] font-bold lg:flex-col lg:justify-end lg:gap-0"
           >
-            {hostName}
-          </Link>
-          <span className="mx-2 text-white/30">·</span>
-          New episodes as they are recorded
-        </p>
-        <div className="mt-7 max-w-xl rounded-xl border border-white/10 bg-white/[0.06] p-4">
-          <p className="text-sm font-semibold text-white">
-            Get The ZAO newsletter by email
-          </p>
-          <p className="mt-1 text-xs text-white/60">
-            This is the wider ZAO newsletter, not an episode alert. Your email goes to
-            Paragraph, not this site.
-          </p>
-          <iframe
-            src={NEWSLETTER_EMBED}
-            title="Subscribe to The ZAO newsletter"
-            className="mt-3 h-[70px] w-full rounded-md bg-white"
-            loading="lazy"
-            scrolling="no"
-          />
-          <a
-            href={NEWSLETTER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 inline-block text-xs text-white/50 hover:text-[#f5a623]"
-          >
-            Form not loading? Subscribe on Paragraph
-          </a>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link
-            href="/live"
-            className="inline-flex items-center gap-2 rounded-md bg-[#9146ff] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
-          >
-            Watch Live
-          </Link>
-          <Link
-            href={youtubeChannel}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-md border border-[#f5a623]/60 px-4 py-2.5 text-sm font-semibold text-[#f5a623] transition hover:bg-[#f5a623]/10"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="h-4 w-4"
-              fill="currentColor"
+            <Link href="/live" className="inline-flex min-h-11 items-center hover:text-[#f5a623]">Watch live</Link>
+            <a
+              href={youtubeChannel}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center hover:text-[#f5a623]"
             >
-              <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
-            </svg>
-            Watch on YouTube
-          </Link>
+              YouTube
+            </a>
+          </nav>
         </div>
-
-        <nav
-          aria-label="More ways to follow"
-          className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60"
-        >
-          <Link
-            href={follow.farcaster.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#f5a623]"
-          >
-            Farcaster
-          </Link>
-          <Link
-            href={follow.x.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#f5a623]"
-          >
-            X
-          </Link>
-          <Link href="/subscribe" className="hover:text-[#f5a623]">
-            All ways to subscribe
-          </Link>
-          <Link href="/guest" className="hover:text-[#f5a623]">
-            Be a guest
-          </Link>
-        </nav>
-      </div>
+      </HeroTalk>
     </section>
   )
 }

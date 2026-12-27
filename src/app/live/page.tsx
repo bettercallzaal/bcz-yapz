@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { SITE_SHARE_IMAGE } from '@/lib/config'
-import Link from 'next/link'
+import { FollowFooter } from '@/app/_components/FollowFooter'
 import { getLiveSchedule } from '@/lib/upcoming'
 import { LiveGuest } from './LiveGuest'
 import { LiveStage } from './LiveStage'
 import { Replays } from './Replays'
+import { callStills } from '@/lib/calls'
 import { getAllEpisodes } from '@/lib/episodes'
 
 const SITE_URL = 'https://bczyapz.com'
@@ -35,56 +36,34 @@ export default async function LivePage() {
   const episodes = await getAllEpisodes()
 
   return (
-    <main className="min-h-screen bg-[#0a1628] text-white">
-      <header className="border-b border-white/10 bg-[#0a1628] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link
-            href="/"
-            className="text-xs text-white/60 hover:text-[#f5a623]"
-          >
-            &larr; All episodes
-          </Link>
+    <main className="bg-[#0a1628] text-white">
+      {/* Full width, so cinema mode in LiveStage can grow past the other blocks. */}
+      <div className="px-5 pb-16 pt-8 lg:pt-10">
+        <div className="mx-auto mb-7 flex max-w-[1240px] flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <h1 className="text-balance text-[clamp(46px,11vw,84px)] font-extrabold leading-[0.93] tracking-[-0.055em]">
+            Pull up a chair.
+          </h1>
+          <p className="max-w-[26em] text-[18px] leading-relaxed text-white/85">
+            BCZ YapZ goes live on{' '}
+            <a
+              href="https://twitch.tv/bettercallzaal"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#f5a623] underline decoration-2 underline-offset-4 hover:text-white"
+            >
+              twitch.tv/bettercallzaal
+            </a>
+            .
+          </p>
         </div>
-      </header>
 
-      <section className="px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                BCZ YapZ Live
-              </h1>
-              <p className="mt-2 text-sm text-white/65 sm:text-base">
-                Live shows happen on twitch.tv/bettercallzaal.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 text-xs">
-              <a
-                href="https://twitch.tv/bettercallzaal"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
-              >
-                Open on Twitch
-              </a>
-              <a
-                href="https://twitch.tv/bettercallzaal/chat"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-white/85 transition hover:border-[#f5a623]/60 hover:text-[#f5a623]"
-              >
-                Pop-out chat
-              </a>
-            </div>
-          </div>
-
+        <div className="mx-auto max-w-[1240px]">
           <LiveGuest upcoming={upcoming} initial={initial} />
         </div>
-
         <LiveStage />
-
-        <Replays episodes={episodes} />
-      </section>
+        <Replays episodes={episodes} stills={callStills(episodes)} />
+      </div>
+      <FollowFooter />
     </main>
   )
 }

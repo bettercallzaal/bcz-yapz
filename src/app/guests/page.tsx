@@ -3,6 +3,10 @@ import { SITE_SHARE_IMAGE } from '@/lib/config'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Directory } from '@/app/_components/Directory'
+import { FaceStrip } from '@/app/_components/FaceStrip'
+import { FollowFooter } from '@/app/_components/FollowFooter'
+import { countGuests } from '@/lib/archive'
+import { callStills, FACE_AT } from '@/lib/calls'
 import { getAllEpisodes } from '@/lib/episodes'
 import { episodeCanonicalPath } from '@/lib/episode-path'
 
@@ -26,87 +30,59 @@ export const revalidate = 3600
 
 export default async function GuestsPage() {
   const episodes = await getAllEpisodes()
+  const stills = callStills(episodes)
+  const faces = episodes.flatMap((ep) => stills[ep.slug] ?? [])
+  const half = Math.ceil(faces.length / 2)
 
   return (
-    <main className="min-h-screen bg-[#0a1628] text-white">
-      <header className="border-b border-white/10 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <Link href="/" className="text-xs text-white/60 hover:text-[#f5a623]">
-            &larr; All episodes
-          </Link>
-        </div>
-      </header>
+    <main className="bg-[#0a1628] text-white">
+      <div className="grid gap-2 pt-2">
+        <FaceStrip faces={faces.slice(0, half)} />
+        <FaceStrip faces={faces.slice(half)} back />
+      </div>
 
-      <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="mx-auto max-w-5xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
-            The full archive
-          </p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-            Guests
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-white/65 sm:text-base">
-            Every builder, founder, and organizer Zaal has sat down with -
-            newest first. Click any card to open the episode.
-          </p>
+      <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-9">
+        <h1 className="text-balance text-[clamp(46px,11vw,104px)] font-extrabold leading-[0.93] tracking-[-0.055em]">
+          {countGuests(episodes)} people took the other seat.
+        </h1>
+        <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-white/85">
+          Every guest on BCZ YapZ, newest first. Pick a face to watch the talk and read the words.
+        </p>
 
-          <Directory
-            label="Filter by guest or project"
-            className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-            entries={episodes.map((ep) => {
-              const fm = ep.frontmatter
-              const epNum = fm.episode ?? ''
-              return {
-                keywords: `${fm.guest} ${fm.guest_org ?? ''}`,
-                card: (
-                  <li key={ep.slug}>
-                    <Link
-                      href={episodeCanonicalPath(ep, episodes)}
-                      className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] transition hover:border-[#f5a623]/40 hover:bg-white/[0.07]"
-                    >
-                      <div className="relative aspect-video w-full bg-black">
-                        {ep.thumbnailUrl ? (
-                          <Image
-                            src={ep.thumbnailUrl}
-                            alt={`${fm.guest} on BCZ YapZ`}
-                            fill
-                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                            className="object-cover transition group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-xs text-white/30">
-                            unposted
-                          </div>
-                        )}
-                        {epNum ? (
-                          <div className="absolute left-3 top-3 rounded-md bg-black/70 px-2 py-1 text-[10px] font-bold backdrop-blur">
-                            EP {epNum}
-                          </div>
-                        ) : null}
-                      </div>
-                      <div className="p-3">
-                        <div className="line-clamp-2 text-sm font-semibold leading-tight text-white">
-                          {fm.guest}
-                        </div>
-                        {fm.guest_org ? (
-                          <div className="mt-1 line-clamp-1 text-xs text-white/55">
-                            {fm.guest_org}
-                          </div>
-                        ) : null}
-                        {ep.displayDate ? (
-                          <div className="mt-2 text-[11px] text-white/40">
-                            {ep.displayDate}
-                          </div>
-                        ) : null}
-                      </div>
-                    </Link>
-                  </li>
-                ),
-              }
-            })}
-          />
-        </div>
-      </section>
+        <Directory
+          label="Find a guest or project"
+          className="mt-7 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4"
+          entries={episodes.map((ep) => {
+            const { guest, guest_org: org, episode } = ep.frontmatter
+            return {
+              keywords: `${guest} ${org ?? ''}`,
+              card: (
+                <li key={ep.slug}>
+                  <Link href={episodeCanonicalPath(ep, episodes)} className="group block">
+                    <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-black">
+                      <Image
+                        src={stills[ep.slug] ?? ep.thumbnailUrl}
+                        alt=""
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                        className={`object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none ${FACE_AT[ep.slug] ?? ''}`}
+                      />
+                    </span>
+                    <strong className="mt-3 block text-[21px] font-extrabold leading-tight tracking-[-0.03em] group-hover:text-[#f5a623] sm:text-[25px]">
+                      {guest}
+                    </strong>
+                    {org ? <span className="block text-[16px] font-semibold text-[#f5a623]">{org}</span> : null}
+                    <span className="mt-0.5 block text-[14px] text-white/70">
+                      {episode ? `Episode ${episode}` : 'BCZ YapZ'}
+                    </span>
+                  </Link>
+                </li>
+              ),
+            }
+          })}
+        />
+      </div>
+      <FollowFooter />
     </main>
   )
 }

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
+import { FollowFooter } from '@/app/_components/FollowFooter'
+import { showStats } from '@/lib/archive'
 import { getAllEpisodes } from '@/lib/episodes'
 import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE } from '@/lib/config'
 
@@ -21,149 +24,140 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600
 
+/** Real moments from three calls. They take turns. */
+const MOMENTS = [
+  { src: '/guest/laugh.webp', alt: 'Krem Beats and Zaal laughing on a call', delay: '' },
+  { src: '/guest/talk.webp', alt: '', delay: 'opacity-0 [animation-delay:6s]' },
+  { src: '/guest/video.webp', alt: '', delay: 'opacity-0 [animation-delay:12s]' },
+]
+
+const LINK = 'text-[#f5a623] underline decoration-2 underline-offset-4 hover:text-white'
+const WAYS = [
+  ['The archive', '/', 'Every episode, with words you can search.'],
+  ['Watch live', '/live', 'On Twitch, when a show is on.'],
+  ['YouTube', BCZ_YAPZ_PAGE.youtubeChannel, 'Where every episode is posted.'],
+  ['RSS feed', '/feed.xml', 'New episodes in any feed reader. No audio yet.'],
+] as const
+
 export default async function AboutPage() {
   const episodes = await getAllEpisodes()
-  const published = episodes.filter((e) => e.frontmatter.youtube_url)
-  const totalMin = published.reduce(
-    (s, e) => s + (e.frontmatter.duration_min ?? 0),
-    0
-  )
-  const totalHours = Math.round(totalMin / 60)
+  const [shows, hours, guests] = showStats(episodes)
+  const minutes = episodes.flatMap((ep) => (ep.frontmatter.youtube_url && ep.durationMin ? [ep.durationMin] : []))
 
   return (
-    <main className="min-h-screen bg-[#0a1628] text-white">
-      <header className="border-b border-white/10 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <Link href="/" className="text-xs text-white/60 hover:text-[#f5a623]">
-            &larr; All episodes
-          </Link>
-        </div>
-      </header>
-
-      <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f5a623]">
-            The ZAO presents
-          </p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-            About BCZ YapZ
+    <main className="bg-[#0a1628] text-white">
+      <div className="mx-auto max-w-[1280px] px-5 grid items-center gap-9 pb-14 pt-8 lg:grid-cols-[6fr_7fr] lg:gap-14 lg:pt-10">
+        <div>
+          <h1 className="text-balance text-[clamp(46px,11vw,76px)] font-extrabold leading-[0.95] tracking-[-0.055em]">
+            Zaal calls. People talk.
           </h1>
-
-          <div className="mt-10 space-y-6 text-base leading-relaxed text-white/85 sm:text-lg">
-            <p>
-              BCZ YapZ is a long-form interview show hosted by Zaal. Each
-              episode is a conversation with a builder, founder, or organizer
-              working on something worth understanding - web3 music
-              distribution, decentralized governance, AI tooling, coordination
-              experiments, Maine community infrastructure, and more.
-            </p>
-            <p>
-              Episodes run 25-35 minutes and go out on YouTube and Twitch.
-              Audio for podcast apps is not there yet. Full transcripts are archived
-              here so the entire catalog stays searchable - click any timestamp
-              on an episode page to jump to that point in the conversation.
-            </p>
-            <p>
-              The show lives inside <Link href="https://thezao.com" target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">The ZAO</Link> ecosystem - a 188+ member Farcaster-native community building open social, music, governance, and AI infrastructure. If a guest belongs anywhere in that orbit, they belong on this show.
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-3 gap-4 border-y border-white/10 py-6">
-            <div>
-              <div className="text-3xl font-bold text-[#f5a623]">
-                {published.length}
-              </div>
-              <div className="text-xs uppercase tracking-wider text-white/55">
-                episodes
-              </div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-[#f5a623]">
-                {totalHours}+
-              </div>
-              <div className="text-xs uppercase tracking-wider text-white/55">
-                hours
-              </div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-[#f5a623]">weekly</div>
-              <div className="text-xs uppercase tracking-wider text-white/55">
-                cadence
-              </div>
-            </div>
-          </div>
-
-          <h2 className="mt-14 text-2xl font-bold sm:text-3xl">
-            Hosted by Zaal
-          </h2>
-          <div className="mt-4 space-y-4 text-base leading-relaxed text-white/85 sm:text-lg">
-            <p>
-              Zaal (<Link href={BCZ_YAPZ_PAGE.hostFarcaster} target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@zaal on Farcaster</Link>) founded The ZAO to bring profit-margin data and IP rights back to independent artists. He runs ZAO OS, COC Concertz, WaveWarZ, and a stack of related experiments at the intersection of music, web3, and coordination.
-            </p>
-            <p>
-              The show is one of the ways he meets the people building in
-              parallel - and how he gives them a megaphone.
-            </p>
-          </div>
-
-          <h2 className="mt-14 text-2xl font-bold sm:text-3xl">
-            What you can do
-          </h2>
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Link
-              href="/"
-              className="rounded-lg border border-white/10 bg-white/5 px-5 py-4 transition hover:border-[#f5a623]/40 hover:bg-white/[0.08]"
-            >
-              <div className="text-sm font-semibold text-white">
-                Browse the archive
-              </div>
-              <div className="mt-1 text-xs text-white/60">
-                Every episode with searchable transcripts
-              </div>
-            </Link>
-            <Link
-              href="/live"
-              className="rounded-lg border border-white/10 bg-white/5 px-5 py-4 transition hover:border-[#f5a623]/40 hover:bg-white/[0.08]"
-            >
-              <div className="text-sm font-semibold text-white">
-                Watch live
-              </div>
-              <div className="mt-1 text-xs text-white/60">
-                On Twitch when streaming
-              </div>
-            </Link>
-            <Link
-              href={BCZ_YAPZ_PAGE.youtubeChannel}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg border border-white/10 bg-white/5 px-5 py-4 transition hover:border-[#f5a623]/40 hover:bg-white/[0.08]"
-            >
-              <div className="text-sm font-semibold text-white">
-                Subscribe on YouTube
-              </div>
-              <div className="mt-1 text-xs text-white/60">
-                Episodes drop here first
-              </div>
-            </Link>
-            <Link
-              href="/feed.xml"
-              className="rounded-lg border border-white/10 bg-white/5 px-5 py-4 transition hover:border-[#f5a623]/40 hover:bg-white/[0.08]"
-            >
-              <div className="text-sm font-semibold text-white">
-                RSS feed
-              </div>
-              <div className="mt-1 text-xs text-white/60">
-                New episodes in any feed reader. No audio yet.
-              </div>
-            </Link>
-          </div>
-
-          <h2 className="mt-14 text-2xl font-bold sm:text-3xl">Want to be on?</h2>
-          <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
-            DM Zaal on Farcaster (<Link href={BCZ_YAPZ_PAGE.hostFarcaster} target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@zaal</Link>) or X (<Link href="https://x.com/bettercallzaal" target="_blank" rel="noopener noreferrer" className="text-[#f5a623] hover:underline">@bettercallzaal</Link>). If you&apos;re building something he should know about, the door is open. <Link href="/guest" className="text-[#f5a623] hover:underline">See how it works</Link>.
+          <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-white/85">
+            BCZ YapZ is a long-form interview show. Each episode is one conversation with a builder, founder or
+            organizer working on something worth understanding.
           </p>
         </div>
+        <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
+          {MOMENTS.map(({ src, alt, delay }, i) => (
+            <Image
+              key={src}
+              src={src}
+              alt={alt}
+              fill
+              priority={i === 0}
+              sizes="(max-width: 1024px) 100vw, 660px"
+              className={`animate-turns object-cover motion-reduce:animate-none ${delay}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      <p className="mx-auto max-w-[1280px] px-5 py-10 text-balance text-[clamp(36px,8.6vw,84px)] font-extrabold leading-none tracking-[-0.05em] text-[#f5a623]">
+        {[`${shows.value} episodes.`, `${guests.value} guests.`, `${hours.value} hours.`].map((fact) => (
+          <span key={fact} className="mr-[0.25em] inline-block">
+            {fact}
+          </span>
+        ))}
+      </p>
+
+      <div className="mx-auto max-w-[1280px] px-5 grid gap-10 py-12 lg:grid-cols-2 lg:gap-16">
+        <section>
+          <h2 className="text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">The show</h2>
+          <div className="mt-6 grid gap-5 text-[18px] leading-relaxed text-white/85">
+            <p>
+              Web3 music, decentralized governance, AI tools, coordination experiments, community work in Maine, and
+              more. Episodes run {Math.min(...minutes)} to {Math.max(...minutes)} minutes and go out on YouTube and
+              Twitch.
+            </p>
+            <p>
+              Almost every talk is written out here, so you can search the words and tap any line to hear it.
+            </p>
+            <p>
+              The show lives inside{' '}
+              <a href="https://thezao.com" target="_blank" rel="noopener noreferrer" className={LINK}>
+                The ZAO
+              </a>
+              , a community building open social, music, governance and AI tools. If a guest belongs anywhere in that
+              orbit, they belong on this show.
+            </p>
+          </div>
+        </section>
+        <section className="grid gap-6 sm:grid-cols-[200px_1fr] sm:items-start">
+          <Image
+            src="/guest/seat-zaal.webp"
+            alt="Zaal, smiling on a call"
+            width={520}
+            height={650}
+            sizes="(max-width: 640px) 100vw, 200px"
+            className="aspect-[4/5] h-auto w-full rounded-2xl object-cover"
+          />
+          <div>
+            <h2 className="text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">Your host, Zaal</h2>
+            <div className="mt-6 grid gap-5 text-[18px] leading-relaxed text-white/85">
+              <p>
+                Zaal founded The ZAO to bring profit-margin data and IP rights back to independent artists. He runs ZAO
+                OS, COC Concertz, WaveWarZ and more, where music, web3 and coordination meet.
+              </p>
+              <p>The show is one of the ways he meets the people building alongside him, and hands them a megaphone.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section className="mx-auto max-w-[1280px] px-5 pb-16 pt-6">
+        <h2 className="text-[clamp(32px,7vw,56px)] font-extrabold leading-none tracking-[-0.045em]">Start here</h2>
+        <ul className="mt-6 border-t border-white/15">
+          {WAYS.map(([label, href, text]) => {
+            const away = href.startsWith('http')
+            return (
+              <li key={label} className="border-b border-white/15">
+                <Link
+                  href={href}
+                  target={away ? '_blank' : undefined}
+                  rel={away ? 'noopener noreferrer' : undefined}
+                  className="group grid gap-1 py-5 sm:grid-cols-[1fr_1fr] sm:items-baseline"
+                >
+                  <strong className="text-[28px] font-extrabold tracking-[-0.035em] group-hover:text-[#f5a623]">
+                    {label}
+                  </strong>
+                  <span className="text-[17px] text-white/75">{text}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-white/85">
+          Building something Zaal should know about? Message{' '}
+          <a href={BCZ_YAPZ_PAGE.hostFarcaster} target="_blank" rel="noopener noreferrer" className={LINK}>
+            @zaal on Farcaster
+          </a>{' '}
+          or{' '}
+          <a href={BCZ_YAPZ_PAGE.follow.x.url} target="_blank" rel="noopener noreferrer" className={LINK}>
+            @bettercallzaal on X
+          </a>
+          .
+        </p>
       </section>
+      <FollowFooter />
     </main>
   )
 }
