@@ -57,7 +57,7 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
 
   return (
     <div className="grid overflow-clip lg:min-h-[min(100dvh-48px,760px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,46.5vw)]">
-      <div className="relative h-[min(92vw,46dvh)] min-h-[300px] max-sm:h-[min(60vw,30dvh)] max-sm:min-h-0 overflow-hidden bg-black after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[130px] after:bg-linear-to-t after:from-[#0a1628e6] after:to-transparent sm:h-[42dvh] lg:order-2 lg:h-auto lg:min-h-0 lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:z-[1] lg:before:w-[22%] lg:before:bg-linear-to-r lg:before:from-[#0a1628] lg:before:to-transparent">
+      <div className="relative h-[min(92vw,46dvh)] min-h-[300px] max-sm:min-h-0 overflow-hidden bg-black after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[130px] after:bg-linear-to-t after:from-[#0a1628e6] after:to-transparent sm:h-[60dvh] lg:order-2 lg:h-auto lg:min-h-0 lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:z-[1] lg:before:w-[22%] lg:before:bg-linear-to-r lg:before:from-[#0a1628] lg:before:to-transparent">
         {quotes.map((q, i) => (
           <Image
             key={q.slug}
@@ -67,7 +67,7 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
             height={720}
             priority={i === 0}
             loading={i === 0 ? undefined : 'eager'}
-            className={`absolute inset-0 h-full w-full object-cover object-[50%_28%] transition-[opacity,scale] motion-reduce:transition-none ${
+            className={`absolute inset-0 h-full w-full object-cover object-[50%_45%] lg:object-[50%_28%] sm:max-lg:landscape:object-contain transition-[opacity,scale] motion-reduce:transition-none ${
               i === at ? 'scale-[1.06] opacity-100 duration-[700ms,9000ms]' : 'scale-100 opacity-0 duration-700'
             }`}
           />
