@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { pause } from '@/lib/listen'
 import type { OpeningQuote } from '@/lib/quotes'
 
 /** One word lights up each beat. Then the quote stays for a while, to be read. */
@@ -65,8 +66,7 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
             alt={i === at ? `${q.guest} on a video call with Zaal` : ''}
             width={640}
             height={720}
-            priority={i === 0}
-            loading={i === 0 ? undefined : 'eager'}
+            loading="lazy"
             className={`absolute inset-0 h-full w-full object-cover object-[50%_45%] lg:object-[50%_28%] sm:max-lg:landscape:object-contain transition-[opacity,scale] motion-reduce:transition-none ${
               i === at ? 'scale-[1.06] opacity-100 duration-[700ms,9000ms]' : 'scale-100 opacity-0 duration-700'
             }`}
@@ -140,7 +140,10 @@ export function HeroTalk({ quotes, intro, children }: HeroTalkProps) {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <button
                 type="button"
-                onClick={() => setPlaying(!playing)}
+                onClick={() => {
+                  pause()
+                  setPlaying(!playing)
+                }}
                 className="inline-flex min-h-[54px] max-sm:min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-[#f5a623] pl-[18px] pr-6 text-[17px] max-sm:text-[16px] font-extrabold text-[#0a1628] transition hover:brightness-110 active:scale-[0.98]"
               >
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">

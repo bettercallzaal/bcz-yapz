@@ -55,7 +55,7 @@ export const EpisodeFrontmatterSchema = z.object({
   summary: z.string().optional().default(''),
   action_items: z.array(z.string()).optional().default([]),
   status: z
-    .enum(['raw-undated', 'raw', 'cleaned', 'annotated'])
+    .enum(['raw-undated', 'raw', 'cleaned', 'annotated', 'checked'])
     .optional()
     .default('raw-undated'),
   youtube_url: z.string().url().optional(),

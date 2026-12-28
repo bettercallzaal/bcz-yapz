@@ -42,7 +42,7 @@ thumbnail_override: /thumbnails/2025-10-14-rich-bartuc.jpg
 ## Transcript
 
 [00:00:00] [00:00:05] You better call.
-[00:00:08] BetterCallZaal: Welcome, welcome to Better [00:00:10] Calls Z Yap. Uh, I'm here with Rich Baruch. I hope I pronounce that right [00:00:15] with the Power Packs Diamond Hands Club. Welcome to the podcast, rich. It is [00:00:20] good to have you here. Um, how you doing today? 
+[00:00:08] BetterCallZaal: Welcome, welcome to BetterCallZaal YapZ [00:00:10]. Uh, I'm here with Rich Bartuc. I hope I pronounce that right [00:00:15] with the Power Packs Diamond Hands Club. Welcome to the podcast, rich. It is [00:00:20] good to have you here. Um, how you doing today? 
 [00:00:22] Rich Bartuc: I'm doing excellent. Thanks for having me on the [00:00:25] stream, z. Appreciate that. 
 [00:00:26] BetterCallZaal: 100%. 100%.
 [00:00:28] BetterCallZaal: Well, we'll just have to get right to it [00:00:30] because this is probably my favorite topic of the things I could possibly yap [00:00:35] about. So let's get to it. Why and how did you, [00:00:40] um, personally kind of get interested in, in GameStop and, and then kind of, [00:00:45] uh, power packs or collectibles as a whole? Tell us a little bit more about yourself.

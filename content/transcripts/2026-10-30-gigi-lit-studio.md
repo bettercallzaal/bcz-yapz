@@ -364,7 +364,7 @@ thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 
 [00:14:58] excited by what he's about to and he's one of the musicians that I intend to
 
-[00:15:02] continue building the Zho uh for because the goal ultimately is to gain and
+[00:15:02] continue building the ZAO uh for because the goal ultimately is to gain and
 
 [00:15:08] support uh get get collaborators for for things like Lit Studio and Cyberfy. So,
 
@@ -504,7 +504,7 @@ thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 
 [00:21:57] through together. Um, and it was an absolute blast. And it was, um, we also
 
-[00:22:01] did an in-person wait in person, uh, live wave wars back when we were doing
+[00:22:01] did an in-person wait in person, uh, live WaveWarZ back when we were doing
 
 [00:22:06] NFTTS as our, um, as our voting essentially, just $1 NFTts. And I can
 
@@ -526,7 +526,7 @@ thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 
 [00:22:53] really interesting and awesome experience through that. We like we knew we could really rock out. And then um
 
-[00:23:00] Candy, you know, has been there throughout the whole way for me as a Zho
+[00:23:00] Candy, you know, has been there throughout the whole way for me as a ZAO
 
 [00:23:03] community member as well. So um I'm excited to hear a little bit more about
 
@@ -580,7 +580,7 @@ thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 
 [00:25:13] is me and then so um I guess they also just like that dynamic that we have. Um
 
-[00:25:18] and then it was when the AI tournament started um with Way Wars I was like I
+[00:25:18] and then it was when the AI tournament started um with WaveWarZ I was like I
 
 [00:25:25] should judge like I want to judge like I want like I shouldn't just like sit
 
@@ -662,9 +662,7 @@ thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 
 [00:28:50] is amazing. I want more of this. I I think we should you should push and we
 
-[00:28:56] should both push for a lot more of that." Um, honestly, we should as a Wave
-
-[00:29:01] Wars community develop up I mean, I I can start um and share it out with
+[00:28:56] should both push for a lot more of that." Um, honestly, we should as a WaveWarZ [00:29:01] community develop up I mean, I I can start um and share it out with
 
 [00:29:05] everyone. develop up a a studio that it can be sharable because I've seen a lot
 
@@ -804,7 +802,7 @@ thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 
 [00:35:12] brought us all together. Um but for me it's always about the music. Um as and
 
-[00:35:18] then I think right now I I do feel like wave wars is having some type of like a
+[00:35:18] then I think right now I I do feel like WaveWarZ is having some type of like a
 
 [00:35:24] shift in phase of like how they're operating you know like the spaces I
 
@@ -820,7 +818,7 @@ thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 
 [00:36:04] community battles and other like within WaveWarZ battles that they've had and the feedback and the conversation from
 
-[00:36:11] outside people within Waveor community and everybody just giving each other feedbacks um their innovation is starting to
+[00:36:11] outside people within WaveWarZ community and everybody just giving each other feedbacks um their innovation is starting to
 
 [00:36:19] change. I I think I've seen that very well. Um and going forward it just seems
 
@@ -846,7 +844,7 @@ thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
 
 [00:37:15] use Grog because the lit account has that. And then that's when he was like,
 
-[00:37:19] "Oh, wait. Let me check out Grockpot." And then he shared it in the wave war
+[00:37:19] "Oh, wait. Let me check out Grockpot." And then he shared it in the WaveWarZ
 
 [00:37:23] space and hurricane now uses it for like all of these quick battle like posts and
 

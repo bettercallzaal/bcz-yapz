@@ -12,17 +12,16 @@ import {
   resolveEpisodeParam,
 } from '@/lib/episode-path'
 import { parseChapters } from '@/lib/chapters'
-import { groupTalk } from '@/lib/talk'
-import { parseTranscript } from '@/lib/transcript'
-import { longDate } from '@/lib/long-date'
+import { playData } from '@/lib/play-data'
 import { callStills } from '@/lib/calls'
+import { wideCover } from '@/lib/covers'
 import { relatedEpisodes } from '@/lib/related'
 import { guestLinks } from '@/lib/guest-links'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
 import { ShareButtons } from '@/app/_components/ShareButtons'
 import { FollowFooter } from '@/app/_components/FollowFooter'
 import { Comments } from '@/app/_components/Comments'
-import { Player } from './Player'
+import { EpisodePlayer } from '@/app/_components/player/EpisodePlayer'
 
 const SITE_URL = 'https://bczyapz.com'
 
@@ -57,12 +56,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const epNum = fm.episode ?? ''
   const title = `${epNum ? `Ep ${epNum} - ` : ''}${fm.guest}${fm.guest_org ? ` (${fm.guest_org})` : ''} - BCZ YapZ`
   const description = fm.summary || `${fm.guest} on BCZ YapZ`
-  // One image for every platform: the episode's own thumbnail, else the shared
+  // One image for every platform: the wide cover, else the thumbnail, else the shared
   // default. Same URL in og:image and twitter:image. Site thumbnails live in
   // public/thumbnails (1600x900); any absolute override is assumed 1280x720.
+  const picture = wideCover(ep.slug) ?? ep.thumbnailUrl
   const image = {
-    url: absoluteImageUrl(ep.thumbnailUrl),
-    ...(ep.thumbnailUrl.startsWith('/')
+    url: absoluteImageUrl(picture),
+    ...(picture === ep.thumbnailUrl && picture.startsWith('/')
       ? { width: 1600, height: 900 }
       : { width: 1280, height: 720 }),
     alt: title,
@@ -99,9 +99,7 @@ export default async function EpisodePage({ params }: PageProps) {
   const ep = resolved.episode
 
   const fm = ep.frontmatter
-  const epNum = fm.episode
-  const chapters = await parseChapters(ep.slug)
-  const transcript = parseTranscript(ep.slug)
+  const data = playData(ep, episodes, await parseChapters(ep.slug))
   const links = guestLinks(fm.guest_links)
   const related = relatedEpisodes(ep, episodes, 3)
   const { previous, next } = adjacentEpisodes(ep, episodes)
@@ -109,20 +107,6 @@ export default async function EpisodePage({ params }: PageProps) {
   const youtubeId = fm.youtube_video_id
   const youtubeUrl = fm.youtube_url
   const stills = callStills(episodes)
-  const facts = [
-    epNum ? `Episode ${epNum}` : null,
-    longDate(ep.displayDate),
-    ep.durationMin ? `${ep.durationMin} min` : null,
-  ].filter(Boolean)
-  const heading = (
-    <>
-      <h1>
-        {fm.guest}
-        {fm.guest_org ? <span> {fm.guest_org}</span> : null}
-      </h1>
-      <p>{facts.join(', ')}</p>
-    </>
-  )
   const episodeUrl = `${SITE_URL}${resolved.canonicalPath}`
   const shareUrl = `${SITE_URL}${episodeSharePath(ep, episodes)}`
 
@@ -150,6 +134,10 @@ export default async function EpisodePage({ params }: PageProps) {
     },
   }
 
+  if (fm.audio_url) {
+    episodeLd.audio = { '@type': 'AudioObject', contentUrl: fm.audio_url, encodingFormat: fm.audio_mime ?? 'audio/mpeg' }
+  }
+
   if (youtubeUrl) {
     episodeLd.associatedMedia = {
       '@type': 'MediaObject',
@@ -164,113 +152,84 @@ export default async function EpisodePage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(episodeLd) }}
       />
-      {youtubeId ? (
-        <Player
-          videoId={youtubeId}
-          videoUrl={youtubeUrl ?? `https://www.youtube.com/watch?v=${youtubeId}`}
-          guest={fm.guest}
-          title={heading}
-          cover={ep.thumbnailUrl}
-          chapters={(chapters ?? []).map((ch) => ({ sec: chapterToSec(ch.timestamp), title: ch.title }))}
-          talk={groupTalk(transcript?.paragraphs ?? [], fm.youtube_duration_sec)}
-          lengthSec={fm.youtube_duration_sec ?? (ep.durationMin ?? 0) * 60}
-          videoEnd={fm.youtube_duration_sec ?? null}
-        />
-      ) : (
-        <header className="mx-auto max-w-[1280px] px-5 pt-8 max-sm:pt-5 text-[17px] max-sm:text-[16px] text-white/75 [&_h1]:text-[clamp(44px,10vw,88px)] [&_h1]:font-extrabold [&_h1]:leading-[0.95] [&_h1]:tracking-[-0.05em] [&_h1]:text-white [&_h1_span]:text-[#f5a623]">
-          {heading}
-          <Image
-            src={ep.thumbnailUrl}
-            alt=""
-            width={1280}
-            height={720}
-            sizes="(max-width: 1240px) 100vw, 1240px"
-            className="mt-6 max-sm:mt-4 h-auto w-full rounded-2xl"
-          />
-          {youtubeUrl ? (
-            <a
-              href={youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 max-sm:mt-4 inline-flex min-h-[54px] max-sm:min-h-12 items-center rounded-xl bg-[#f5a623] px-6 font-extrabold text-[#0a1628]"
-            >
-              Watch on YouTube
-            </a>
-          ) : null}
-        </header>
-      )}
-
-      <div className="mx-auto grid max-w-[1280px] gap-12 max-sm:gap-7 px-5 py-14 max-sm:py-8 lg:grid-cols-[7fr_5fr]">
-        <section>
-          <h2 className="text-[clamp(32px,7vw,48px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">
-            What they talk about
-          </h2>
-          {fm.summary ? (
-            <p className="mt-5 max-w-[38em] text-[18px] max-sm:text-[16px] leading-relaxed text-white/85">{fm.summary}</p>
-          ) : null}
-          {fm.topics.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap gap-x-6 text-[17px] max-sm:text-[16px] font-semibold text-[#f5a623]">
-              {fm.topics.map((topic) => (
-                <li key={topic}>
-                  <Link href={`/topic/${topic}`} className="inline-flex min-h-11 items-center hover:text-white">
-                    {topic.replace(/-/g, ' ')}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-        <div className="grid content-start gap-7 max-sm:gap-4">
-          {links.length > 0 ? (
+      <EpisodePlayer
+        data={data}
+        notes={
+          <div className="grid gap-8">
             <section>
-              <h2 className="text-[22px] max-sm:text-[18px] font-extrabold tracking-[-0.03em]">Find {fm.guest}</h2>
-              <ul aria-label="Guest links" className="mt-1 flex flex-wrap gap-x-6 text-[17px] max-sm:text-[16px] font-semibold">
-                {links.map((link) => (
-                  <li key={link.url}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center text-[#f5a623] hover:text-white"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <h2 className="text-[clamp(32px,7vw,48px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]">
+                Show notes
+              </h2>
+              {fm.summary ? (
+                <p className="mt-5 max-w-[38em] text-[18px] max-sm:text-[16px] leading-relaxed text-white/85">{fm.summary}</p>
+              ) : null}
+              {fm.topics.length > 0 ? (
+                <ul className="mt-5 flex flex-wrap gap-x-6 text-[17px] max-sm:text-[16px] font-semibold text-[#f5a623]">
+                  {fm.topics.map((topic) => (
+                    <li key={topic}>
+                      <Link href={`/topic/${topic}`} className="inline-flex min-h-11 items-center hover:text-white">
+                        {topic.replace(/-/g, ' ')}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </section>
-          ) : null}
-          <ShareButtons
-            url={shareUrl}
-            guestName={fm.guest}
-            guestOrg={fm.guest_org}
-            guestLinks={fm.guest_links}
-          />
-          {previous || next ? (
-            <nav
-              aria-label="Previous and next episode"
-              className="flex flex-wrap gap-x-8 text-[17px] max-sm:text-[16px] font-semibold text-white/85"
-            >
-              {previous ? (
-                <Link
-                  href={episodeCanonicalPath(previous, episodes)}
-                  className="inline-flex min-h-11 items-center hover:text-[#f5a623]"
-                >
-                  &larr; Ep {previous.frontmatter.episode} {previous.frontmatter.guest}
-                </Link>
-              ) : null}
-              {next ? (
-                <Link
-                  href={episodeCanonicalPath(next, episodes)}
-                  className="inline-flex min-h-11 items-center hover:text-[#f5a623]"
-                >
-                  Ep {next.frontmatter.episode} {next.frontmatter.guest} &rarr;
-                </Link>
-              ) : null}
-            </nav>
-          ) : null}
-        </div>
-      </div>
+            {links.length > 0 ? (
+              <section>
+                <h2 className="text-[22px] max-sm:text-[18px] font-extrabold tracking-[-0.03em]">Find {fm.guest}</h2>
+                <ul aria-label="Guest links" className="mt-1 flex flex-wrap gap-x-6 text-[17px] max-sm:text-[16px] font-semibold">
+                  {links.map((link) => (
+                    <li key={link.url}>
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center text-[#f5a623] hover:text-white"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+        }
+        more={
+          <>
+            <ShareButtons
+              url={shareUrl}
+              guestName={fm.guest}
+              guestOrg={fm.guest_org}
+              guestLinks={fm.guest_links}
+            />
+            {previous || next ? (
+              <nav
+                aria-label="Previous and next episode"
+                className="flex flex-wrap gap-x-8 text-[17px] max-sm:text-[16px] font-semibold text-white/85"
+              >
+                {previous ? (
+                  <Link
+                    href={episodeCanonicalPath(previous, episodes)}
+                    className="inline-flex min-h-11 items-center hover:text-[#f5a623]"
+                  >
+                    &larr; Ep {previous.frontmatter.episode} {previous.frontmatter.guest}
+                  </Link>
+                ) : null}
+                {next ? (
+                  <Link
+                    href={episodeCanonicalPath(next, episodes)}
+                    className="inline-flex min-h-11 items-center hover:text-[#f5a623]"
+                  >
+                    Ep {next.frontmatter.episode} {next.frontmatter.guest} &rarr;
+                  </Link>
+                ) : null}
+              </nav>
+            ) : null}
+          </>
+        }
+      />
 
       <Comments slug={episodeCommentSlug(ep)} />
 
@@ -308,11 +267,4 @@ export default async function EpisodePage({ params }: PageProps) {
       <FollowFooter />
     </main>
   )
-}
-
-function chapterToSec(ts: string): number {
-  const parts = ts.split(':').map((p) => Number(p))
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
-  if (parts.length === 2) return parts[0] * 60 + parts[1]
-  return 0
 }

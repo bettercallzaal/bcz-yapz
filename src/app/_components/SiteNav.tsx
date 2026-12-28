@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { PhoneMenu } from './PhoneMenu'
 
@@ -47,8 +48,8 @@ export function SiteNav() {
       </a>
       <nav aria-label="Primary" className="relative z-20 bg-[#0a1628] px-5 text-[16px] font-semibold">
         <div className="mx-auto flex max-w-[1240px] items-center gap-x-5 md:gap-x-7">
-          <a href={HOME} className="mr-auto shrink-0 py-3 text-[20px] font-extrabold tracking-tight text-[#f5a623]">
-            BCZ YapZ
+          <a href={HOME} className="mr-auto shrink-0 py-2">
+            <Image src="/covers/name.jpg" alt="BCZ YapZ home" width={96} height={96} priority className="h-11 w-11 rounded-lg sm:h-12 sm:w-12" />
           </a>
           {LINKS.map(([label, href]) => (
             <NavLink

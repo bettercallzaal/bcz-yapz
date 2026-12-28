@@ -9,6 +9,7 @@ import { FollowFooter } from './_components/FollowFooter'
 import { getAllEpisodes } from '@/lib/episodes'
 import { showStats } from '@/lib/archive'
 import { callStills } from '@/lib/calls'
+import { rowData } from '@/lib/play-data'
 import { parseChapters, type Chapter } from '@/lib/chapters'
 import { ARCHIVE_QUOTES, openingQuotes } from '@/lib/quotes'
 
@@ -29,9 +30,8 @@ export default async function BczYapzPage() {
 
   return (
     <main className="min-h-screen bg-[#0a1628]">
-      <HeroSection quotes={openingQuotes(episodes)} />
       {latest ? (
-        <FeaturedEpisode episode={latest} episodes={episodes} />
+        <FeaturedEpisode episode={latest} episodes={episodes} chapters={chaptersBySlug[latest.slug]} />
       ) : null}
       {/* Every episode, featured one included, so the count and search cover all of them. */}
       <ArchiveTabs
@@ -43,6 +43,7 @@ export default async function BczYapzPage() {
               chaptersBySlug={chaptersBySlug}
               featuredSlug={latest?.slug}
               stills={callStills(episodes)}
+              rows={rowData(episodes)}
               quotes={Object.fromEntries(ARCHIVE_QUOTES.map((q) => [q.slug, q.text]))}
             />
           ),
@@ -50,6 +51,7 @@ export default async function BczYapzPage() {
           'earned-media': <EarnedMediaList />,
         }}
       />
+      <HeroSection quotes={openingQuotes(episodes)} />
       <FollowFooter />
     </main>
   )

@@ -3,8 +3,7 @@ import { getAllEpisodes } from '@/lib/episodes'
 import { episodeStaticParams, resolveEpisodeParam } from '@/lib/episode-path'
 
 export const revalidate = 3600
-export const size = { width: 1200, height: 630 }
-export const contentType = 'image/png'
+const size = { width: 1200, height: 630 }
 
 // Prerender one card per episode at build time, same list as the page's own
 // generateStaticParams. Without this the card rendered per request (ƒ in the

@@ -676,7 +676,7 @@ thumbnail_override: /thumbnails/2026-11-21-moses-polyraiders.jpg
 
 [00:27:16] that I'm able to reciprocate wherever it is that I can. I will looking forward to
 
-[00:27:22] ZAOstock next year and uh, one day I'm sure that Zao would be
+[00:27:22] ZAOstock next year and uh, one day I'm sure that Zaal would be
 
 [00:27:27] able to meet in one of those events by the grace of God. Like I said, it's one
 
@@ -690,7 +690,7 @@ thumbnail_override: /thumbnails/2026-11-21-moses-polyraiders.jpg
 
 [00:27:54] to get that passport set for and be hopeful that sometime into the future we
 
-[00:28:00] get to meet. So thank you so much Zao for having us. Thank you for that
+[00:28:00] get to meet. So thank you so much Zaal for having us. Thank you for that
 
 [00:28:04] >> happen. We'll make it a >> COC.
 

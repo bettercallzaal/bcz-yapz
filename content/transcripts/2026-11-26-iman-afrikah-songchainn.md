@@ -38,11 +38,11 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 ## Transcript
 
-[00:00:00] man Africa. How we doing today, IMan? >> Hey man, I'm good bro. Blessed to be
+[00:00:00] IMan Afrikah. How we doing today, IMan? >> Hey man, I'm good bro. Blessed to be
 
 [00:00:05] here. I'm super excited. I'm usually at the back end of things here and I'm not
 
-[00:00:10] in front of the camera with Zao. >> No, it's uh
+[00:00:10] in front of the camera with Zaal. >> No, it's uh
 
 [00:00:14] >> brother? >> I'm doing good. It's exciting to have
 
@@ -52,7 +52,7 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:00:26] really exciting including coming and joining uh WaveWarZ this Sunday and a
 
-[00:00:31] battle against generics. So I think that's going to be a lot of fun to talk
+[00:00:31] battle against Gneric. So I think that's going to be a lot of fun to talk
 
 [00:00:34] about, but let just get into who is IMan Afrikah. Give everyone a little bit of
 
@@ -96,9 +96,7 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:02:30] grow um and just see
 
-[00:02:33] what can be possible from both uh
-
-[00:02:37] latents essentially and
+[00:02:33] what can be possible from both uh talents [00:02:37] essentially and
 
 [00:02:40] the goal is to learn more about developers and
 
@@ -254,7 +252,7 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:08:42] like what you're doing with it? >> Okay um for where it is right now and
 
-[00:08:49] what it is for musician I start with the letter uh what it is for musicians is
+[00:08:49] what it is for musician I start with the latter uh what it is for musicians is
 
 [00:08:54] it's like uh I keep on repeating this sentence that's maybe it will stick in
 
@@ -286,7 +284,7 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:09:58] talk to Mosha there is a guy called Mosha in there. [laughter]
 
-[00:10:02] You know it's a pan I'll share it someday. Mosha is like the annoying of
+[00:10:02] You know it's a pun I'll share it someday. Mosha is like the annoying of
 
 [00:10:06] SongChainn so you go there just click Mosha whether you signed or not, click
 
@@ -410,11 +408,11 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:14:45] friends about it. And some of them checked it out. Some of them stuck with
 
-[00:14:48] the names like Nemesis and she's she's been there ever since I said go and
+[00:14:48] the names like N3M3SIS and she's she's been there ever since I said go and
 
 [00:14:52] she's like yo, she's pro WaveWarZ. Even pro WaveWarZ than I am in these
 
-[00:14:58] days, you know? But I had people like Truth, Africa, Santana, NDA. This guy
+[00:14:58] days, you know? But I had people like Truth, Africa, Santana, N6A. This guy
 
 [00:15:04] started WaveWarZ Zambia. That's how they went crazy with it. So, like it's
 
@@ -428,7 +426,7 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:15:28] to be a part of this greatness and let's see where this goes, you know? And now
 
-[00:15:32] we have the WWE, that's the WaveWarZ Africa coming soon, which is like yay.
+[00:15:32] we have the WWA, that's the WaveWarZ Africa coming soon, which is like yay.
 
 [00:15:37] [laughter] It's crazy, bro.
 
@@ -450,7 +448,7 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:16:18] in the ring for the first time. Um it'll be really fun to get you, you know, uh
 
-[00:16:23] in the ring against uh generic Vibes who's been around the for a bit. She's
+[00:16:23] in the ring against uh Gneric Vibez who's been around the for a bit. She's
 
 [00:16:28] uh on the fashion side tapping into that uh with Web3 now. Um and uh both
 
@@ -466,7 +464,7 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:17:03] So this will be a really fun battle. I'm excited
 
-[00:17:07] to have you against Generic. I'm excited to hear your guys's music. Both
+[00:17:07] to have you against Gneric. I'm excited to hear your guys's music. Both
 
 [00:17:11] different musicians from Africa that is going to really spur it up and energize
 
@@ -616,13 +614,13 @@ thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
 
 [00:22:56] some artworks they could get leveraged to my lyrics and all that stuff. What
 
-[00:23:01] that's what I decided to put in my world but Zao could also create his own crazy
+[00:23:01] that's what I decided to put in my world but Zaal could also create his own crazy
 
 [00:23:06] world right there you know where he could have his whole bunch of artists to
 
-[00:23:09] one corner. He's got a stage. He's got everything whatever Zao wants to create
+[00:23:09] one corner. He's got a stage. He's got everything whatever Zaal wants to create
 
-[00:23:14] in the Zao world you know same as um any different musician. So the cool part
+[00:23:14] in the Zaal world you know same as um any different musician. So the cool part
 
 [00:23:20] is your fans now start to um also play around in your world. It's no
 

@@ -363,7 +363,7 @@ thumbnail_override: /thumbnails/2026-10-14-slava-base-rooms.jpg
 
 [00:12:46] people have built and you've brought it all to one place. And that's one of the
 
-[00:12:48] things I'm trying to do with the Zao. So, I really appreciate that. I like
+[00:12:48] things I'm trying to do with the ZAO. So, I really appreciate that. I like
 
 [00:12:52] that a lot. I think I'm ready to just uh jump right on in here cuz we don't have
 
@@ -531,7 +531,7 @@ thumbnail_override: /thumbnails/2026-10-14-slava-base-rooms.jpg
 
 [00:19:32] model of something that I want to like build on top of so I'm excited to tap
 
-[00:19:37] in. I will definitely send you over some Zau stuff. I'm going to send
+[00:19:37] in. I will definitely send you over some ZAO stuff. I'm going to send
 
 [00:19:41] Hurricane even just like this part of the recording so he gets excited about
 
@@ -563,7 +563,7 @@ thumbnail_override: /thumbnails/2026-10-14-slava-base-rooms.jpg
 
 [00:20:55] which is should be your NFTs >> I'm not sure where. Is it a Is it a
 
-[00:21:01] thing here? >> Yeah, it should be it may be under your logo under the Zau logo cuz I can't see
+[00:21:01] thing here? >> Yeah, it should be it may be under your logo under the ZAO logo cuz I can't see
 
 [00:21:05] what's under there. Or you can just search for it in the start menu. Just
 
@@ -707,7 +707,7 @@ thumbnail_override: /thumbnails/2026-10-14-slava-base-rooms.jpg
 
 [00:27:13] >> You you you client, yeah. And then the client decides what they want to do with
 
-[00:27:16] it. Like in Zao in like the Zao verse, this could this could be a thing that
+[00:27:16] it. Like in ZAO in like the ZAO verse, this could this could be a thing that
 
 [00:27:20] talks about music and artists and all that stuff. You don't need to be one
 
