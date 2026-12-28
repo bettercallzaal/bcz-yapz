@@ -108,6 +108,11 @@ export function Controls({ data, controls, onFind, onChapters }: ControlsProps) 
           ) : null}
         </p>
       ) : null}
+      {mode === 'watch' && video.refused ? (
+        <p role="status" className="mt-3 text-[16px] font-semibold text-white/90 max-lg:text-center">
+          Tap the video to start it.
+        </p>
+      ) : null}
       {mode === 'watch' && video.silent && data.video ? (
         <p role="status" className="mt-3 text-[16px] text-white/90">
           The video is not loading.{' '}
@@ -116,7 +121,7 @@ export function Controls({ data, controls, onFind, onChapters }: ControlsProps) 
           </a>
         </p>
       ) : null}
-      {!data.track && data.video && !video.silent ? (
+      {!data.track && data.video && !video.silent && !video.refused ? (
         <p className="mt-3 text-[15px] text-white/70 max-lg:text-center">This one plays as a video. It has no sound-only version yet.</p>
       ) : null}
     </>
