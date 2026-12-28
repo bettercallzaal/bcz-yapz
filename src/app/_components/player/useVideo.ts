@@ -6,6 +6,8 @@ import type { PlayStatus } from '@/lib/listen'
 const YOUTUBE = 'https://www.youtube-nocookie.com'
 /** How long the video has to answer before the page offers YouTube instead. */
 const PATIENCE = 9000
+/** How long a video may sit unstarted before we say the browser wants a tap on it. */
+const REFUSED = 5000
 
 interface VideoOptions {
   id: string | null
@@ -28,12 +30,15 @@ export function useVideo({ id, end: videoEnd, lengthSec, active }: VideoOptions)
     target: null as number | null,
     status: 'idle' as PlayStatus,
     pending: null as number | null,
+    state: null as unknown,
+    since: 0,
   })
   const [sec, setSec] = useState(0)
   const [length, setLength] = useState(lengthSec)
   const [status, setStatusState] = useState<PlayStatus>('idle')
   const [rate, setRateState] = useState(1)
   const [silent, setSilent] = useState(false)
+  const [refused, setRefused] = useState(false)
   // YouTube is asked for nothing until the first press.
   const [wanted, setWanted] = useState(false)
   const [startAt, setStartAt] = useState(0)
@@ -62,6 +67,8 @@ export function useVideo({ id, end: videoEnd, lengthSec, active }: VideoOptions)
       v.pending = null
       setWanted(true)
     }
+    video.current.since = performance.now()
+    setRefused(false)
     command('playVideo')
     setStatus('getting')
   }, [command, setStatus])
@@ -137,6 +144,11 @@ export function useVideo({ id, end: videoEnd, lengthSec, active }: VideoOptions)
     }
 
     function heardState(state: unknown) {
+      if (state !== v.state) {
+        v.state = state
+        v.since = performance.now()
+      }
+      if (state === 1) setRefused(false)
       // YouTube's own captions are its guess at the words, over our picture. Off until the viewer asks for them.
       if (!v.begun) command('unloadModule', 'captions')
       if (state === 1) {
@@ -160,6 +172,11 @@ export function useVideo({ id, end: videoEnd, lengthSec, active }: VideoOptions)
       if (v.status === 'getting') setStatus('idle')
     }, PATIENCE)
     const tick = setInterval(() => {
+      // Some browsers, phones above all, start a video only when it is tapped itself.
+      if (v.status === 'getting' && !v.begun && (v.state === -1 || v.state === 5) && performance.now() - v.since > REFUSED) {
+        setRefused(true)
+        setStatus('paused')
+      }
       if (v.status !== 'on' || v.target !== null || document.hidden) return
       const at = performance.now()
       const passed = ((at - v.seen) / 1000) * v.rate
@@ -173,7 +190,8 @@ export function useVideo({ id, end: videoEnd, lengthSec, active }: VideoOptions)
       clearInterval(tick)
       window.removeEventListener('message', hear)
       // The frame leaves the page with this, so the next one starts from nothing.
-      Object.assign(v, { answered: false, begun: false, target: null, pending: null })
+      Object.assign(v, { answered: false, begun: false, target: null, pending: null, state: null })
+      setRefused(false)
       setStatus('idle')
     }
   }, [command, here, seek, setStatus, tell])
@@ -199,6 +217,7 @@ export function useVideo({ id, end: videoEnd, lengthSec, active }: VideoOptions)
     frame,
     src: here ? `${YOUTUBE}/embed/${id}?enablejsapi=1&playsinline=1&rel=0&cc_load_policy=0&autoplay=1${startAt > 0 ? `&start=${startAt}` : ''}` : null,
     silent,
+    refused,
     place,
     start,
     engine: { sec, length, status, rate, seek, toggle, setRate },
