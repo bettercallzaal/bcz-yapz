@@ -388,7 +388,13 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
             </a>
             <OtherWays email={email} />
           </div>
-          <Image src="/guest/laugh.webp" alt="Krem Beats and Zaal laughing on a video call" width={1280} height={720} />
+          <Image
+              src="/covers/room.jpg"
+              alt="BCZ YapZ, surrounded by guests from the show"
+              width={1000}
+              height={1000}
+              sizes="(max-width: 900px) 100vw, 560px"
+            />
         </div>
       </section>
     </div>

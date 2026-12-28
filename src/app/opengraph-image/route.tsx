@@ -2,8 +2,7 @@ import { ImageResponse } from 'next/og'
 import { getAllEpisodes } from '@/lib/episodes'
 
 export const revalidate = 3600
-export const size = { width: 1200, height: 630 }
-export const contentType = 'image/png'
+const size = { width: 1200, height: 630 }
 
 // The site share card. A plain route (not the opengraph-image file convention)
 // so every page can point og:image and twitter:image at this exact URL via

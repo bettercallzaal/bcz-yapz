@@ -96,7 +96,7 @@ summary: |
 
 [00:00:00] Decentralized energy. Let's talk about Web3
 
-[00:00:08] Okay. What's up? What's up, everyone? We're back for another Better Call Zaal YapZ episode. I got Erik and JC here. How we doing today, guys? Couldn't be better, man. How are you? I'm doing wonderful. It's good to have you guys in the building with me. Um, let's just get started with some intros. We'd love to know, um, a little bit about, a little bit more about each of you guys.
+[00:00:08] Okay. What's up? What's up, everyone? We're back for another BetterCallZaal YapZ episode. I got Erik and JC here. How we doing today, guys? Couldn't be better, man. How are you? I'm doing wonderful. It's good to have you guys in the building with me. Um, let's just get started with some intros. We'd love to know, um, a little bit about, a little bit more about each of you guys.
 
 [00:00:25] If you wanna go first, Erik, you can kick it off, and then we'll kick it to JC. Yeah, for sure. Uh, I'm Erik. Erik's over on, uh, Farcaster. It's pretty much where I spend all my time on socials. Um, I- I'm from Iowa, uh, in the US, but I'm nomadic, so I've been moving around for about three years. I'm actually in Peru right now.
 

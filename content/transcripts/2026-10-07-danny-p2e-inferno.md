@@ -60,13 +60,13 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:00:04] even talk about what we're doing together, but we just got started. Welcome everybody to another
 
-[00:00:09] Better Calls All Yaps episode. I got Danny here with me from PTE. How are we doing today, Danny?
+[00:00:09] BetterCallZaal YapZ episode. I got Danny here with me from PTE. How are we doing today, Danny?
 
 [00:00:16] Absolutely fantastic. Thanks for having me on the show. Super excited to be here.
 
 [00:00:23] Yeah, no, this is going to be a great one because we've actually talked a couple of times
 
-[00:00:26] and even gone live for the Zabal Games to give a little bit of a workshop on Unlock Protocol.
+[00:00:26] and even gone live for the ZABAL Gamez to give a little bit of a workshop on Unlock Protocol.
 
 [00:00:33] But here, we're here to talk about what you've built, P2E Inferno.
 
@@ -564,7 +564,7 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:23:08] I like it a lot. I'm excited. So you said you might have some questions for me. I'd love to dive in.
 
-[00:23:17] it's not it's not that serious it's just uh i was just gonna ask you know the zao stock i know it
+[00:23:17] it's not it's not that serious it's just uh i was just gonna ask you know the ZAOstock i know it
 
 [00:23:23] just happened a couple days ago so how exactly did that go and i don't mean like hey this this was
 
@@ -668,7 +668,7 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:26:34] volunteers, one of my big things is I want to make sure that this is like an artist-led
 
-[00:26:39] organization as Zao Festivals.
+[00:26:39] organization as ZAO Festivals.
 
 [00:26:42] So I want to make sure my artists have input,
 
@@ -776,7 +776,7 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:29:15] collaborate with different individuals and grow we're going to create a brand called Downeast
 
-[00:29:20] Zao, I think. Down East Maine is where I live. It's a few hours, we're three hours north of
+[00:29:20] ZAO, I think. Down East Maine is where I live. It's a few hours, we're three hours north of
 
 [00:29:26] Portland, Maine, which is where most of the people live in Maine, and five hours north of Boston. So
 
@@ -864,9 +864,9 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:32:01] and all these specific things for
 
-[00:32:03] Zao stock organizationally that every
+[00:32:03] ZAOstock organizationally that every
 
-[00:32:05] single to do that came up that wasn't directly related to Zao stock. I was like, October 6th,
+[00:32:05] single to do that came up that wasn't directly related to ZAOstock. I was like, October 6th,
 
 [00:32:10] October 6th. So we are currently knocking those out, but it's like, it feels so freeing because
 
@@ -942,15 +942,15 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:35:16] we'll bring it back to the beginning like i am all about participation that's why you gain
 
-[00:35:21] governance in the zao by participating as opposed to a normal that was exactly the the last thing i
+[00:35:21] governance in the ZAO by participating as opposed to a normal that was exactly the the last thing i
 
 [00:35:27] wanted to ask before this it was perfect just pretty much got there because i noticed you have
 
-[00:35:33] the zabal and then the the the respect that's what is called the zao respect which you basically
+[00:35:33] the ZABAL and then the the the respect that's what is called the ZAO respect which you basically
 
-[00:35:41] get from participation, which is separate from like the Zao token, the Zabal?
+[00:35:41] get from participation, which is separate from like the ZAO token, the ZABAL?
 
-[00:35:47] Yeah, the Zabal is my personal. So the idea of the Zao, yeah, the idea of the Zao is that
+[00:35:47] Yeah, the ZABAL is my personal. So the idea of the ZAO, yeah, the idea of the ZAO is that
 
 [00:35:53] individuals are a part of it and they grow as individuals to help them grow whatever they're
 
@@ -958,9 +958,9 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:36:04] that be a development project. So for me as an entrepreneur, as a content creator, as a developer,
 
-[00:36:12] I'm using the Zabal liquid token to actually give rewards to different people that are helping me
+[00:36:12] I'm using the ZABAL liquid token to actually give rewards to different people that are helping me
 
-[00:36:19] with different things. But the Zao token is an illiquid token. So the idea is that people can't
+[00:36:19] with different things. But the ZAO token is an illiquid token. So the idea is that people can't
 
 [00:36:27] come in and buy it, but by participating in our weekly events and sharing what they're doing,
 
@@ -976,7 +976,7 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:36:47] a whole nother,
 
-[00:36:48] oh, so the Zao token was 2024 we started.
+[00:36:48] oh, so the ZAO token was 2024 we started.
 
 [00:36:52] It was evolved from a different group of people
 
@@ -986,7 +986,7 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:37:06] And that's been the reason I was able to enact this.
 
-[00:37:09] And then I started the Zabal at the top of the year this year with the idea that I would offload a portion of tokens over the span of a year in my airdrop in some genius like thought process that didn't work out well.
+[00:37:09] And then I started the ZABAL at the top of the year this year with the idea that I would offload a portion of tokens over the span of a year in my airdrop in some genius like thought process that didn't work out well.
 
 [00:37:26] but the reason it didn't work out well
 
@@ -1028,11 +1028,11 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:38:06] But I think from now on,
 
-[00:38:08] I'm just going to rock the airdrop with the Zao.
+[00:38:08] I'm just going to rock the airdrop with the ZAO.
 
 [00:38:10] I did a 50-50 like people yapping the month before
 
-[00:38:14] and Zao individuals.
+[00:38:14] and ZAO individuals.
 
 [00:38:17] And I think I would definitely,
 
@@ -1084,9 +1084,9 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:39:32] I learned about so many other small things along the way.
 
-[00:39:35] And I can continue to use the Zabal token
+[00:39:35] And I can continue to use the ZABAL token
 
-[00:39:37] as I think at some point I'm going to create a Zabal V2
+[00:39:37] as I think at some point I'm going to create a ZABAL V2
 
 [00:39:41] properly paired with ETH.
 
@@ -1094,7 +1094,7 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:39:44] once the airdrops are done.
 
-[00:39:46] And I'll just grab whomever has Zabal at that,
+[00:39:46] And I'll just grab whomever has ZABAL at that,
 
 [00:39:49] snapshot period and evolve it because to be honest with you there's no liquidity because
 
@@ -1126,9 +1126,9 @@ thumbnail_override: /thumbnails/2026-10-07-danny-p2e-inferno.jpg
 
 [00:41:01] Maybe it's something you don't need a token for, right?
 
-[00:41:03] So it's really interesting, but the Zabal is me as Better Call Zal trying to grow myself.
+[00:41:03] So it's really interesting, but the ZABAL is me as Better Call Zaal trying to grow myself.
 
-[00:41:12] And then I created the Zal as a way for not only me to dog food, learning myself and growing myself as an entrepreneur individual, but also the people around me.
+[00:41:12] And then I created the ZABAL as a way for not only me to dog food, learning myself and growing myself as an entrepreneur individual, but also the people around me.
 
 [00:41:22] So yeah, that's also a little bit about me.
 

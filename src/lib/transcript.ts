@@ -11,6 +11,8 @@ export interface TranscriptParagraph {
   /** Unique in its episode: `t-N`, then `t-N-2` for a later line in the same second. */
   anchor: string
   text: string
+  /** Someone else starts talking here. The transcript does not say who. */
+  turn?: true
 }
 
 function timestampToSec(h: string, m: string, s: string): number {
@@ -42,6 +44,7 @@ export function parseTranscript(slug: string): ParsedTranscript | null {
   const paragraphs: TranscriptParagraph[] = []
   const seen = new Map<number, number>()
   let lastSec = 0
+  let turn = false
 
   for (const line of lines) {
     const match = line.match(/^\[(\d{2}):(\d{2}):(\d{2})\]/)
@@ -51,11 +54,16 @@ export function parseTranscript(slug: string): ParsedTranscript | null {
       .replace(TIMESTAMP_RE, '')
       .replace(/\s+/g, ' ')
       .trim()
-    if (!cleaned) continue
-    const count = (seen.get(startSec) ?? 0) + 1
-    seen.set(startSec, count)
-    const anchor = count === 1 ? `t-${startSec}` : `t-${startSec}-${count}`
-    paragraphs.push({ startSec, anchor, text: cleaned })
+    // YouTube writes >> where another person starts. It is a mark, not a word, so it is never shown.
+    for (const [i, part] of cleaned.split(/\s*>{2,}\s*/).entries()) {
+      if (i > 0) turn = true
+      if (!part) continue
+      const count = (seen.get(startSec) ?? 0) + 1
+      seen.set(startSec, count)
+      const anchor = count === 1 ? `t-${startSec}` : `t-${startSec}-${count}`
+      paragraphs.push({ startSec, anchor, text: part, ...(turn ? { turn: true as const } : {}) })
+      turn = false
+    }
     if (startSec > lastSec) lastSec = startSec
   }
 

@@ -1,9 +1,10 @@
 import { BCZ_YAPZ_PAGE, SITE_URL } from './config'
+import { SHOW_COVER_LARGE } from './covers'
 import type { Episode } from './types'
 
 export const FEED_OWNER_NAME = 'Zaal'
 export const FEED_OWNER_EMAIL = 'info@thezao.com'
-const PODCAST_COVER = `${SITE_URL}/podcast-cover.png`
+const PODCAST_COVER = `${SITE_URL}${SHOW_COVER_LARGE}`
 
 export function escapeXml(s: string): string {
   return s

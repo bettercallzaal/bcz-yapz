@@ -576,7 +576,7 @@ thumbnail_override: /thumbnails/2026-10-15-alaskan-magpie-shiny-things.jpg
 
 [00:20:33] you want to. Um >> So, >> Yeah, we will definitely get a ticket a
 
-[00:20:37] Zao game in there soon. >> That would be a lot of fun. Um and then
+[00:20:37] ZAO game in there soon. >> That would be a lot of fun. Um and then
 
 [00:20:43] let's see. There's of course the tutorials and stuff like that. But, let me go back to
 
@@ -1238,7 +1238,7 @@ thumbnail_override: /thumbnails/2026-10-15-alaskan-magpie-shiny-things.jpg
 
 [00:45:01] first ones is for rent for free. Um and I can also build cartridges. Like
 
-[00:45:06] if you want a skin for your community just like with the Zao skin like this
+[00:45:06] if you want a skin for your community just like with the ZAO skin like this
 
 [00:45:09] this is built from the ground up. Every part of it is permeated with being
 

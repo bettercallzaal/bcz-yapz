@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import type { Episode } from '@/lib/types'
 import type { Chapter } from '@/lib/chapters'
+import type { RowData } from '@/lib/play-data'
 import { EpisodeListCard } from './EpisodeListCard'
 import { SearchBox } from './SearchBox'
 import { TopicChips } from './TopicChips'
@@ -10,11 +11,10 @@ import { useArchiveParam } from './useArchiveParam'
 import { matchesGuest, sharedTopics } from '@/lib/archive'
 import { episodeCanonicalPath } from '@/lib/episode-path'
 
-/** With the wide cards this fills five whole rows of three. */
-/** At least this many show at first, then up to the end of that row. */
-const AT_LEAST = 12
-const COLUMNS = 3
+/** This many show at first. */
+const FIRST = 10
 const NONE: Record<string, string> = {}
+const NO_ROWS: Record<string, RowData> = {}
 
 interface EpisodeListProps {
   episodes: Episode[]
@@ -24,6 +24,8 @@ interface EpisodeListProps {
   stills?: Record<string, string>
   /** What a guest said, by slug. */
   quotes?: Record<string, string>
+  /** The shape of each talk, and its sound when it has one. */
+  rows?: Record<string, RowData>
 }
 
 export function EpisodeList({
@@ -32,6 +34,7 @@ export function EpisodeList({
   featuredSlug,
   stills = NONE,
   quotes = NONE,
+  rows = NO_ROWS,
 }: EpisodeListProps) {
   const [all, setAll] = useState(false)
   const [topic, setActiveTopic] = useArchiveParam('topic')
@@ -55,20 +58,7 @@ export function EpisodeList({
   )
   const isFiltered = Boolean(activeTopic) || guestQuery.trim() !== ''
 
-  // A quote takes two columns. One that would not fit in its row stays a plain card, so numbers never run out of order.
-  const wide = new Set<string>()
-  let cell = 0
-  let first = filtered.length
-  for (const [i, { slug }] of (isFiltered ? [] : filtered).entries()) {
-    if (quotes[slug] && cell % COLUMNS < COLUMNS - 1) {
-      wide.add(slug)
-      cell++
-    }
-    cell++
-    if (first === filtered.length && i + 1 >= AT_LEAST && cell % COLUMNS === 0) first = i + 1
-  }
-
-  const short = !isFiltered && !all && filtered.length > first
+  const short = !isFiltered && !all && filtered.length > FIRST
 
   return (
     <section className="mx-auto max-w-[1280px] px-5 pb-20 max-sm:pb-10 pt-6 max-sm:pt-4 text-white">
@@ -109,23 +99,21 @@ export function EpisodeList({
           </button>
         ) : null}
       </p>
-      <ul className="mt-6 max-sm:mt-4 grid gap-x-[18px] gap-y-9 max-sm:gap-y-6 sm:max-lg:grid-flow-dense sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-10">
-        {filtered.map((episode, i) => {
-          const quote = wide.has(episode.slug) ? quotes[episode.slug] : undefined
-          return (
-            // The rest stay in the page, so search engines and "find in page" still reach them.
-            <li key={episode.slug} className={`min-w-0 ${quote ? 'sm:col-span-2' : ''}`} hidden={short && i >= first}>
-              <EpisodeListCard
-                episode={episode}
-                href={episodeCanonicalPath(episode, episodes)}
-                hideSummary={!isFiltered && episode.slug === featuredSlug}
-                chapters={chaptersBySlug[episode.slug] ?? null}
-                still={stills[episode.slug]}
-                quote={quote}
-              />
-            </li>
-          )
-        })}
+      <ul className="mt-3">
+        {filtered.map((episode, i) => (
+          // The rest stay in the page, so search engines and "find in page" still reach them.
+          <li key={episode.slug} hidden={short && i >= FIRST}>
+            <EpisodeListCard
+              episode={episode}
+              href={episodeCanonicalPath(episode, episodes)}
+              hideSummary={!isFiltered && episode.slug === featuredSlug}
+              chapters={chaptersBySlug[episode.slug] ?? null}
+              still={stills[episode.slug]}
+              quote={isFiltered ? undefined : quotes[episode.slug]}
+              row={rows[episode.slug]}
+            />
+          </li>
+        ))}
       </ul>
       {short ? (
         <button type="button" className="mx-auto mt-10 max-sm:mt-6 flex min-h-[54px] max-sm:min-h-12 cursor-pointer items-center rounded-xl bg-[#f5a623] px-7 text-[17px] max-sm:text-[16px] font-extrabold text-[#0a1628] transition hover:brightness-110" onClick={() => setAll(true)}>

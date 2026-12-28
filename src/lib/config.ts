@@ -25,6 +25,11 @@ export const BCZ_YAPZ_PAGE = {
   hostFarcaster: 'https://farcaster.xyz/zaal',
   youtubeChannel: 'https://youtube.com/@bettercallzaal',
   fallbackPlaylistUrl: 'https://youtube.com/@bettercallzaal',
+  /** Podcast apps. Paste the show's address once it is really there; until then nothing links to them. */
+  listen: {
+    spotify: '' as string,
+    apple: '' as string,
+  },
   follow: {
     farcaster: {
       handle: '@zaal',

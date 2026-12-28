@@ -24,7 +24,7 @@
 | `/sitemap.xml` | Every ep + topic + page URL | Vercel rebuild |
 | `/ep/<slug>` | Per-ep page with embedded JSON-LD PodcastEpisode (schema.org) | Vercel rebuild |
 | `/ep/<slug>/opengraph-image` | Per-ep dynamic OG art (1200x630) | On-demand |
-| `/podcast-cover.png` | 3000x3000 Apple/Spotify cover | On-demand |
+| `/covers/show-3000.jpg` | 3000x3000 Apple/Spotify cover | Static |
 
 ### Automation already wired
 

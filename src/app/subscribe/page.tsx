@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { FollowFooter } from '@/app/_components/FollowFooter'
+import { SHOW_COVER } from '@/lib/covers'
 import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE, GUEST_EMAIL } from '@/lib/config'
 import { LiveEmbed } from './LiveEmbed'
 
@@ -29,6 +30,12 @@ interface Channel {
   badge?: string
 }
 
+function podcastApp(url: string): Pick<Channel, 'desc' | 'url' | 'badge'> {
+  return url
+    ? { desc: 'Every episode with sound, in the app.', url }
+    : { desc: 'Audio episodes are not there yet.', badge: 'Coming soon.' }
+}
+
 const channels: Channel[] = [
   {
     label: 'YouTube',
@@ -37,13 +44,11 @@ const channels: Channel[] = [
   },
   {
     label: 'Apple Podcasts',
-    desc: 'Audio episodes are not there yet.',
-    badge: 'Coming soon.',
+    ...podcastApp(BCZ_YAPZ_PAGE.listen.apple),
   },
   {
     label: 'Spotify',
-    desc: 'Audio episodes are not there yet.',
-    badge: 'Coming soon.',
+    ...podcastApp(BCZ_YAPZ_PAGE.listen.spotify),
   },
   {
     label: 'RSS feed',
@@ -72,13 +77,6 @@ const channels: Channel[] = [
   },
 ]
 
-/** Stills from real calls. They take turns behind the title. */
-const CALLS = [
-  { src: '/guest/laugh.webp', delay: '' },
-  { src: '/guest/talk.webp', delay: '[animation-delay:-12s]' },
-  { src: '/guest/deep.webp', delay: '[animation-delay:-6s]' },
-]
-
 const LINK = 'text-[#f5a623] underline decoration-2 underline-offset-4 hover:text-white'
 const BUTTON = 'inline-flex min-h-[54px] max-sm:min-h-12 items-center gap-3 rounded-xl px-6 text-[17px] max-sm:text-[16px] font-extrabold transition'
 const HEADING = 'text-balance text-[clamp(32px,7vw,56px)] max-sm:text-[23px] sm:max-lg:text-[38px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-none tracking-[-0.045em]'
@@ -86,23 +84,17 @@ const HEADING = 'text-balance text-[clamp(32px,7vw,56px)] max-sm:text-[23px] sm:
 export default function SubscribePage() {
   return (
     <main className="bg-[#0a1628] text-white">
-      <section className="relative isolate overflow-hidden lg:flex lg:min-h-[400px] xl:min-h-[min(calc(100svh-54px),760px)] lg:items-center">
-        <div aria-hidden="true" className="relative -z-10 aspect-[4/3] max-sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[58%]">
-          {CALLS.map(({ src, delay }, i) => (
-            <Image
-              key={src}
-              src={src}
-              alt=""
-              fill
-              priority={i === 0}
-              loading={i === 0 ? undefined : 'eager'}
-              sizes="(max-width: 1024px) 100vw, 58vw"
-              className={`animate-turns object-cover motion-reduce:animate-none ${delay} ${i === 0 ? '' : 'motion-reduce:hidden'}`}
-            />
-          ))}
-          <div className="absolute inset-0 bg-linear-to-t from-[#0a1628] to-transparent to-35% lg:bg-linear-to-r lg:to-30%" />
-        </div>
-        <div className="mx-auto w-full max-w-[1280px] px-5 pb-10 max-sm:pb-6 max-lg:-mt-14 lg:py-12">
+      <section className="mx-auto grid max-w-[1280px] items-center gap-x-14 gap-y-5 px-5 pb-6 pt-4 sm:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:py-10">
+        <Image
+          src={SHOW_COVER}
+          alt="BCZ YapZ cover, Zaal laughing"
+          width={1000}
+          height={1000}
+          priority
+          sizes="(max-width: 640px) 200px, (max-width: 1024px) 230px, 460px"
+          className="aspect-square w-full max-w-[200px] rounded-2xl shadow-[0_18px_60px_rgba(0,0,0,0.5)] sm:max-w-none"
+        />
+        <div className="min-w-0">
           <h1 className="text-[clamp(58px,15vw,112px)] lg:max-xl:text-[84px] max-sm:text-[32px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.9] tracking-[-0.06em]">Subscribe</h1>
           <p className="mt-5 max-w-[24em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/90">
             New BCZ YapZ episodes post here as they are recorded. Pick the channel that fits your habits.

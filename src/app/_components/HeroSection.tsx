@@ -7,17 +7,14 @@ const NEWSLETTER_URL = 'https://paragraph.com/@thezao'
 const NEWSLETTER_EMBED = 'https://paragraph.com/@thezao/embed?minimal=true'
 
 export function HeroSection({ quotes = [] }: { quotes?: OpeningQuote[] }) {
-  const { title, tagline, youtubeChannel } = BCZ_YAPZ_PAGE
+  const { youtubeChannel } = BCZ_YAPZ_PAGE
 
   return (
     <section className="bg-[#0a1628] text-white">
       <HeroTalk
         quotes={quotes}
         intro={
-          <div>
-            <h1 className="text-[30px] max-sm:text-[22px] font-extrabold leading-none tracking-[-0.04em] text-[#f5a623] lg:text-[28px]">{title}</h1>
-            <p className="mt-2 max-w-[34em] leading-snug text-white/85">{tagline} Hosted by Zaal.</p>
-          </div>
+          <h2 className="text-[22px] font-extrabold leading-none tracking-[-0.04em] text-[#f5a623] sm:text-[28px]">Said on the show</h2>
         }
       >
         <div className="grid gap-3.5 border-t border-white/15 pt-5 lg:grid-cols-[1fr_auto] lg:gap-7 lg:pt-3">

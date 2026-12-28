@@ -662,7 +662,7 @@ thumbnail_override: /thumbnails/2026-11-22-gneric-vibez.jpg
 
 [00:22:05] that. Um, let's tap in a little bit with WaveWarZ. Uh we have you coming up next
 
-[00:22:10] week, a week from today uh against I Man Africa. Um, a little bit of the OG ZAO
+[00:22:10] week, a week from today uh against IMan Afrikah. Um, a little bit of the OG ZAO
 
 [00:22:16] versus the new ZAO. Um, I'm really excited because we have two unbelievable
 
@@ -672,11 +672,11 @@ thumbnail_override: /thumbnails/2026-11-22-gneric-vibez.jpg
 
 [00:22:30] been a part of The ZAO for me, um you know, used since the beginning and then
 
-[00:22:34] I man kind of really taking a pretty big lead on starting WaveWarZ Africa and
+[00:22:34] IMan kind of really taking a pretty big lead on starting WaveWarZ Africa and
 
 [00:22:39] starting to kind of ideate with me about ZAO Africa. So I'm really excited for
 
-[00:22:42] you to kind of go head-to-head against I man, uh get a little bit of uh of of
+[00:22:42] you to kind of go head-to-head against IMan, uh get a little bit of uh of of
 
 [00:22:48] music out there as well to the WaveWarZ community because I know uh you know,
 

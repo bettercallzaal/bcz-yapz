@@ -7,6 +7,7 @@ import { FaceStrip } from '@/app/_components/FaceStrip'
 import { FollowFooter } from '@/app/_components/FollowFooter'
 import { countGuests } from '@/lib/archive'
 import { callStills, FACE_AT } from '@/lib/calls'
+import { ROOM_COVER } from '@/lib/covers'
 import { getAllEpisodes } from '@/lib/episodes'
 import { episodeCanonicalPath } from '@/lib/episode-path'
 
@@ -36,19 +37,32 @@ export default async function GuestsPage() {
 
   return (
     <main className="bg-[#0a1628] text-white">
-      <div className="grid gap-2 pt-2">
+      <div className="mx-auto max-w-[1280px] px-5 pb-8 pt-5 max-sm:pb-5 max-sm:pt-3">
+        <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-x-4 sm:grid-cols-[230px_minmax(0,1fr)] sm:gap-x-10 lg:grid-cols-[minmax(0,min(400px,58dvh))_minmax(0,1fr)] lg:gap-x-14">
+          <Image
+            src={ROOM_COVER}
+            alt="BCZ YapZ, surrounded by guests from the show"
+            width={1000}
+            height={1000}
+            priority
+            sizes="(max-width: 640px) 42vw, (max-width: 1024px) 230px, 400px"
+            className="aspect-square w-full rounded-xl sm:row-span-2 sm:rounded-2xl"
+          />
+          <h1 className="sm:self-end text-balance text-[clamp(46px,6.4vw,84px)] max-sm:text-[27px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.93] tracking-[-0.055em]">
+            {countGuests(episodes)} people took the other seat.
+          </h1>
+          <p className="max-sm:col-span-2 sm:self-start mt-6 max-sm:mt-4 max-w-[34em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">
+            Every guest on BCZ YapZ, newest first. Pick a face to watch the talk and read the words.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-2">
         <FaceStrip faces={faces.slice(0, half)} />
         <FaceStrip faces={faces.slice(half)} back />
       </div>
 
-      <div className="mx-auto max-w-[1280px] px-5 pb-20 max-sm:pb-10 pt-9 max-sm:pt-5">
-        <h1 className="text-balance text-[clamp(46px,11vw,104px)] max-sm:text-[32px] sm:max-lg:text-[56px] max-sm:leading-[1.08] max-sm:tracking-[-0.035em] font-extrabold leading-[0.93] tracking-[-0.055em]">
-          {countGuests(episodes)} people took the other seat.
-        </h1>
-        <p className="mt-6 max-sm:mt-4 max-w-[34em] text-[19px] max-sm:text-[16px] leading-relaxed text-white/85">
-          Every guest on BCZ YapZ, newest first. Pick a face to watch the talk and read the words.
-        </p>
-
+      <div className="mx-auto max-w-[1280px] px-5 pb-20 max-sm:pb-10">
         <Directory
           label="Find a guest or project"
           className="mt-7 max-sm:mt-4 grid grid-cols-2 gap-x-3 gap-y-7 max-sm:gap-y-4 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4"
