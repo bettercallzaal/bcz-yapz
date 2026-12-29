@@ -33,6 +33,10 @@ summary: "S.R. Chappell talks about her songwriting and poetry, how NFT art and 
 youtube_url: https://www.youtube.com/watch?v=qC-5H_Pulhc
 youtube_video_id: qC-5H_Pulhc
 thumbnail_override: /thumbnails/2026-11-14-sr-chappell.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-11-14-sr-chappell.mp3
+audio_bytes: 21530161
+audio_mime: audio/mpeg
+audio_duration_sec: 1794
 ---
 
 ## Transcript

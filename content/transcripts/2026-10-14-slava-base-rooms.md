@@ -31,6 +31,10 @@ summary: "Slava, a builder and former audio producer, tours Base Rooms, an onlin
 youtube_url: https://www.youtube.com/watch?v=PgSQk_YvJ90
 youtube_video_id: PgSQk_YvJ90
 thumbnail_override: /thumbnails/2026-10-14-slava-base-rooms.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-10-14-slava-base-rooms.mp3
+audio_bytes: 21272802
+audio_mime: audio/mpeg
+audio_duration_sec: 1772
 ---
 
 ## Transcript

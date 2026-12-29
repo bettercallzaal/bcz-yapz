@@ -38,6 +38,10 @@ entities:
   projects: []
 summary: "Moses talks about PolyRaiders, an NFT project with art made by the daughters of Moses that funds sanitary products for girls, and the benefit battles run with the WaveWarZ community. Moses also shares the plan for a vocational center where kids can learn skills for free."
 thumbnail_override: /thumbnails/2026-11-21-moses-polyraiders.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-11-21-moses-polyraiders.mp3
+audio_bytes: 21765576
+audio_mime: audio/mpeg
+audio_duration_sec: 1813
 ---
 
 ## Transcript
