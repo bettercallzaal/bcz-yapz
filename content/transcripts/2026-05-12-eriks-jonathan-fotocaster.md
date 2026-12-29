@@ -90,6 +90,10 @@ summary: |
   post-launch: 371 creators, 787 collectors, 4,000 photos collected. Open
   questions discussed on air: moving storage from IPFS to Arweave, and how
   to make the public-good model self-sustaining long term.
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-05-12-eriks-jonathan-fotocaster.mp3
+audio_bytes: 24333831
+audio_mime: audio/mpeg
+audio_duration_sec: 2027
 ---
 
 ## Transcript

@@ -40,6 +40,10 @@ action_items: []
 status: raw
 youtube_video_id: 0tyVpLGVxkA
 thumbnail_override: /thumbnails/2026-02-11-diviflyy-empire-builder.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-02-11-diviflyy-empire-builder.mp3
+audio_bytes: 26073899
+audio_mime: audio/mpeg
+audio_duration_sec: 2172
 ---
 
 ## Transcript

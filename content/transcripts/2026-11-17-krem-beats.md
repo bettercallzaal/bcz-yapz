@@ -33,6 +33,10 @@ entities:
   projects: []
 summary: "Krem Beats talks about starting out on turntables, how scratching works and gets written down as notation, and finding on-chain music. Krem and Zaal also talk about freestyle battles and WaveWarZ, on a call with connection problems that ends early."
 thumbnail_override: /thumbnails/2026-11-17-krem-beats.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-11-17-krem-beats.mp3
+audio_bytes: 16862601
+audio_mime: audio/mpeg
+audio_duration_sec: 1405
 ---
 
 ## Transcript

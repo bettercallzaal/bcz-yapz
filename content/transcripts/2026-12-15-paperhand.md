@@ -33,6 +33,10 @@ entities:
     - Zaal
   projects: []
 summary: "paperhand, a musician, producer and coder, talks about the creative group Bomb Squad, the P2P album project, and sharing unfinished songs with fans on Untitled. The chat also covers performing at ZAOville in 2026."
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-12-15-paperhand.mp3
+audio_bytes: 20416090
+audio_mime: audio/mpeg
+audio_duration_sec: 1701
 ---
 
 ## Transcript

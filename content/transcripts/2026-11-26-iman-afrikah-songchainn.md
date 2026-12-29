@@ -34,6 +34,10 @@ entities:
   projects: []
 summary: "IMan Afrikah, a musician and developer, talks about building SongChainn, a platform where musicians put their songs on the blockchain and decide how fans reach them. The chat also covers finding WaveWarZ and bringing it to musicians in Africa."
 thumbnail_override: /thumbnails/2026-11-26-iman-afrikah-songchainn.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-11-26-iman-afrikah-songchainn.mp3
+audio_bytes: 19328038
+audio_mime: audio/mpeg
+audio_duration_sec: 1610
 ---
 
 ## Transcript

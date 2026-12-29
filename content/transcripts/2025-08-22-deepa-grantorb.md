@@ -43,6 +43,10 @@ action_items: []
 status: raw
 youtube_video_id: 3vUAFwXqdeo
 thumbnail_override: /thumbnails/2025-08-22-deepa-grantorb.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2025-08-22-deepa-grantorb.mp3
+audio_bytes: 19588218
+audio_mime: audio/mpeg
+audio_duration_sec: 1632
 ---
 
 ## Transcript

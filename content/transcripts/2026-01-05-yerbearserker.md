@@ -39,6 +39,10 @@ action_items: []
 status: raw
 youtube_video_id: EH-FWD7ySKk
 thumbnail_override: /thumbnails/2026-01-05-yerbearserker.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-01-05-yerbearserker.mp3
+audio_bytes: 35241625
+audio_mime: audio/mpeg
+audio_duration_sec: 2936
 ---
 
 ## Transcript

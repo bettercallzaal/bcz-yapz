@@ -75,6 +75,10 @@ status: raw
 youtube_url: 'https://youtu.be/gHbktZC6HbA'
 youtube_video_id: gHbktZC6HbA
 thumbnail_override: /thumbnails/2026-04-21-dish-clanker.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-04-21-dish-clanker.mp3
+audio_bytes: 21186285
+audio_mime: audio/mpeg
+audio_duration_sec: 1765
 ---
 
 ## Transcript

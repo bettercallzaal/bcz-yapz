@@ -35,6 +35,10 @@ entities:
   projects: []
 summary: "Gabriel, a builder from New York City, talks about Found Some, an app where creators can tokenize short videos and fans can buy copies. The chat covers keeping AI-made videos off the app, hiding the crypto side from everyday users, and plans for a Found Some show."
 thumbnail_override: /thumbnails/2026-10-13-gabriel-found-some.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-10-13-gabriel-found-some.mp3
+audio_bytes: 21176567
+audio_mime: audio/mpeg
+audio_duration_sec: 1764
 ---
 
 ## Transcript

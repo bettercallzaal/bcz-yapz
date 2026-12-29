@@ -38,6 +38,10 @@ action_items: []
 status: raw
 youtube_video_id: IbhHxFR4yxE
 thumbnail_override: /thumbnails/2026-04-01-jordan-ryft.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-04-01-jordan-ryft.mp3
+audio_bytes: 26919013
+audio_mime: audio/mpeg
+audio_duration_sec: 2243
 ---
 
 ## Transcript

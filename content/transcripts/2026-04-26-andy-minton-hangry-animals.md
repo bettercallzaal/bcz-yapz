@@ -92,6 +92,10 @@ action_items:
 youtube_url: https://youtu.be/HH0zCQgYgq0
 youtube_video_id: HH0zCQgYgq0
 thumbnail_override: /thumbnails/2026-04-26-andy-minton-hangry-animals.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-04-26-andy-minton-hangry-animals.mp3
+audio_bytes: 25196812
+audio_mime: audio/mpeg
+audio_duration_sec: 2099
 ---
 
 [00:00:00] [00:00:05] You better call.
