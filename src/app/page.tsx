@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { HeroSection } from './_components/HeroSection'
 import { FeaturedEpisode } from './_components/FeaturedEpisode'
+import { StartHere } from './_components/StartHere'
 import { EpisodeList } from './_components/EpisodeList'
 import { ArchiveTabs } from './_components/ArchiveTabs'
 import { EarnedMediaList } from './_components/EarnedMediaList'
@@ -33,6 +34,7 @@ export default async function BczYapzPage() {
       {latest ? (
         <FeaturedEpisode episode={latest} episodes={episodes} chapters={chaptersBySlug[latest.slug]} />
       ) : null}
+      <StartHere episodes={episodes} />
       {/* Every episode, featured one included, so the count and search cover all of them. */}
       <ArchiveTabs
         heading={`${published.value} episodes. ${hours.value} hours of talking.`}

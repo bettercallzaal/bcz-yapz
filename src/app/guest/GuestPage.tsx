@@ -48,9 +48,9 @@ interface GuestPageProps {
   videoHref: string
 }
 
-function mailto(email: string, name: string, building: string) {
+function mailto(email: string, name: string, work: string) {
   const intro = name ? `I'm ${name} and I'd` : "I'd"
-  const body = `Hi Zaal, ${intro} like to come on BCZ YapZ.\n\nWhat I'm building: ${building}\nA link to it:\n`
+  const body = `Hi Zaal, ${intro} like to come on BCZ YapZ.\n\nWhat I do: ${work}\nWhere to find me online:\n`
   const subject = name ? `BCZ YapZ guest: ${name}` : 'BCZ YapZ guest'
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
@@ -151,7 +151,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
   const [paused, setPaused] = useState(false)
   const [line, setLine] = useState(0)
   const [name, setName] = useState('')
-  const [building, setBuilding] = useState('')
+  const [work, setWork] = useState('')
 
   useEffect(() => {
     if (still || !turning) return
@@ -171,7 +171,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
   }
 
   const you = name.trim()
-  const what = building.trim()
+  const what = work.trim()
   const mail = mailto(email, you, what)
   const yours = seat === YOUR_SEAT
   const half = Math.ceil(wall.length / 2)
@@ -183,8 +183,8 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
           <div className={s.txt0}>
             <h1>Come on the show.</h1>
             <p className={s.lead}>
-              A long-form conversation with Zaal about what you are building, live on video. The
-              other seat is open.
+              BCZ YapZ is a video interview show. You join Zaal on a video call and talk about your
+              story and what you do. Episodes run about 20 to 50 minutes.
             </p>
             <form
               onSubmit={(e) => {
@@ -207,15 +207,15 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
                 />
               </label>
               <label>
-                What you are building
+                What you do
                 <input
-                  value={building}
+                  value={work}
                   onChange={(e) => {
-                    setBuilding(e.target.value)
+                    setWork(e.target.value)
                     sit(YOUR_SEAT)
                   }}
                   maxLength={60}
-                  placeholder="An app, an album, a farm"
+                  placeholder="Sing, run, farm, start things"
                 />
               </label>
               <a className={s.btn} href={mail}>
@@ -272,6 +272,35 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
         </div>
       </div>
 
+      <section className={s.like} aria-labelledby="like">
+        <div className={s.w}>
+          <div>
+            <h2 id="like">What it&apos;s like.</h2>
+            <Image src="/guest/laugh.webp" alt="Krem Beats and Zaal laughing on a call" width={1280} height={720} sizes="(max-width: 820px) 1px, 500px" loading="eager" />
+          </div>
+          <dl>
+            <div>
+              <dt>How long</dt>
+              <dd>
+                <b>About 20 to 50 minutes.</b> That is how long the episodes run.
+              </dd>
+            </div>
+            <div>
+              <dt>Where</dt>
+              <dd>
+                <b>A video call with Zaal.</b> It is recorded live and posted to YouTube.
+              </dd>
+            </div>
+            <div>
+              <dt>What we talk about</dt>
+              <dd>
+                <b>You.</b> Your story, what you do and what is next.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
       <div className={s.nums}>
         <div className={s.w}>
           {stats.map((n) => (
@@ -287,7 +316,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
         <div className={`${s.w} ${s.head} ${s.two}`}>
           <h2>They took the seat.</h2>
           <p>
-            Founders, musicians, artists and people shipping their first thing. Tap anyone to open
+            Founders, musicians, artists and people starting their first thing. Tap anyone to open
             their episode.
           </p>
         </div>
@@ -311,7 +340,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
               <Image src="/guest/talk.webp" alt="Zaal and Retrospect smiling on a video call" width={1280} height={720} />
               <div>
                 <h3>A conversation</h3>
-                <p>You and Zaal on a video call. What you are making, how you got here and where it goes next.</p>
+                <p>You and Zaal on a video call. What you do, how you got here and where it goes next.</p>
                 <small>Retrospect, episode 27</small>
               </div>
             </div>
@@ -320,7 +349,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
                 <Image src="/guest/deep.webp" alt="Alaskan Magpie sharing a screen full of game boxes" width={1280} height={720} />
                 <div>
                   <h3>A deep dive</h3>
-                  <p>Share your screen and build something live, with Zaal asking the questions along the way.</p>
+                  <p>Share your screen and show your work live, with Zaal asking the questions along the way.</p>
                   <small>Alaskan Magpie, episode 25</small>
                 </div>
               </div>
@@ -382,7 +411,7 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
       <section className={`${s.end} ${s.tight}`}>
         <div className={s.w}>
           <div>
-            <h2>Building something? Come and talk about it.</h2>
+            <h2>Got a story? Come and tell it.</h2>
             <a className={s.btn} href={mail}>
               Email Zaal <Arrow />
             </a>

@@ -22,7 +22,7 @@ export function FeaturedEpisode({ episode, episodes, chapters }: FeaturedEpisode
       title={BCZ_YAPZ_PAGE.title}
       tagline={BCZ_YAPZ_PAGE.tagline}
     >
-      <div className="mt-6">
+      <div className="mt-6 max-md:hidden">
         <ListenOn />
       </div>
     </LatestPlayer>
