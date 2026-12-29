@@ -6,7 +6,7 @@ import type { Episode } from '@/lib/types'
 import { ListenOn } from './ListenOn'
 
 /** Two episodes for someone who has never heard of the show. Each line comes from the episode itself. */
-export const START_HERE = [
+export const START_HERE: ReadonlyArray<{ slug: string; line: string; picture?: string }> = [
   {
     slug: '2026-04-21-hannah-farmdrop',
     line: 'How volunteers in Maine help get food from local farms to the people nearby.',
@@ -14,8 +14,10 @@ export const START_HERE = [
   {
     slug: '2026-11-21-moses-polyraiders',
     line: 'Raising money for sanitary products, so girls do not have to miss school.',
+    // From the same call, a clearer moment than the still in public/calls.
+    picture: '/start-here/moses.webp',
   },
-] as const
+]
 
 interface StartHereProps {
   episodes: Episode[]
@@ -26,9 +28,9 @@ interface StartHereProps {
 
 export function StartHere({ episodes, heading = 'New here? Start with these.', listen = true }: StartHereProps) {
   const stills = callStills(episodes)
-  const picks = START_HERE.flatMap(({ slug, line }) => {
+  const picks = START_HERE.flatMap(({ slug, line, picture }) => {
     const ep = episodes.find((item) => item.slug === slug)
-    return ep ? [{ ep, line, picture: stills[slug] ?? ep.thumbnailUrl }] : []
+    return ep ? [{ ep, line, picture: picture ?? stills[slug] ?? ep.thumbnailUrl }] : []
   })
   if (picks.length === 0) return null
   return (
