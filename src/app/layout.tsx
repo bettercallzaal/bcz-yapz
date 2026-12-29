@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
-import { Analytics } from '@vercel/analytics/next'
 import { BCZ_YAPZ_PAGE, SITE_SHARE_IMAGE, SITE_URL } from '@/lib/config'
 import { Dock } from './_components/player/Dock'
+import { SiteAnalytics } from './_components/SiteAnalytics'
 import { SiteNav } from './_components/SiteNav'
 import { jakarta, plate } from './_fonts'
 import './globals.css'
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(podcastSeriesLd) }}
         />
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   )
