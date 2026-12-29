@@ -193,7 +193,7 @@ export default function SubscribePage() {
             <a href={`mailto:${GUEST_EMAIL}?subject=BCZ%20YapZ%20guest`} className={`break-words ${LINK}`}>
               {GUEST_EMAIL}
             </a>
-            . If you&apos;re building something he should know about, the door is open.{' '}
+            . If you have a story worth hearing, the door is open.{' '}
             <Link href="/guest" className={LINK}>
               See how it works
             </Link>

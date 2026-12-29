@@ -122,7 +122,7 @@ export function Controls({ data, controls, onFind, onChapters }: ControlsProps) 
         </p>
       ) : null}
       {!data.track && data.video && !video.silent && !video.refused ? (
-        <p className="mt-3 text-[15px] text-white/70 max-lg:text-center">This one plays as a video. It has no sound-only version yet.</p>
+        <p className="mt-3 text-[15px] text-white/70 max-lg:text-center"><span className="sm:hidden">Plays as a video, no sound-only yet.</span><span className="max-sm:hidden">This one plays as a video. It has no sound-only version yet.</span></p>
       ) : null}
     </>
   )

@@ -8,7 +8,7 @@ import { GuestPage, type WallGuest } from './GuestPage'
 
 const TITLE = 'Come on the show - BCZ YapZ'
 const DESCRIPTION =
-  'Be a guest on BCZ YapZ: a long-form conversation with Zaal about what you are building, live on video.'
+  'Be a guest on BCZ YapZ, a video interview show. A video call with Zaal, about 20 to 50 minutes, on your story and what you do.'
 const SHARE = {
   url: `${SITE_URL}/guest/share.jpg`,
   width: 1200,
