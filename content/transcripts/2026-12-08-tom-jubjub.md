@@ -27,6 +27,10 @@ entities:
   projects: []
 summary: "Zaal talks with Tom from Jub Jub on BCZ YapZ, recorded live on 8 December 2026."
 thumbnail_override: /thumbnails/2026-12-08-tom-jubjub.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-12-08-tom-jubjub.mp3
+audio_bytes: 16484871
+audio_mime: audio/mpeg
+audio_duration_sec: 1373
 ---
 
 ## Transcript

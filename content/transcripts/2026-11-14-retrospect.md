@@ -35,6 +35,10 @@ summary: "Retrospect talks about retro gaming, music production, AI music tools,
 youtube_url: https://www.youtube.com/watch?v=06u0eKEZOgY
 youtube_video_id: 06u0eKEZOgY
 thumbnail_override: /thumbnails/2026-11-14-retrospect.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-11-14-retrospect.mp3
+audio_bytes: 21781563
+audio_mime: audio/mpeg
+audio_duration_sec: 1815
 ---
 
 ## Transcript

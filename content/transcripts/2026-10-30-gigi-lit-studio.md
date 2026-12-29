@@ -34,6 +34,10 @@ summary: "Gigi tells how going back to concerts led her to X spaces and to Stilo
 youtube_url: https://www.youtube.com/watch?v=YdR6G8uex00
 youtube_video_id: YdR6G8uex00
 thumbnail_override: /thumbnails/2026-10-30-gigi-lit-studio.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-10-30-gigi-lit-studio.mp3
+audio_bytes: 27824626
+audio_mime: audio/mpeg
+audio_duration_sec: 2318
 ---
 
 ## Transcript

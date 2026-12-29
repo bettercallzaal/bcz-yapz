@@ -38,6 +38,10 @@ action_items: []
 status: raw
 youtube_video_id: 4CpblYpIO8Q
 thumbnail_override: /thumbnails/2026-02-23-snax-pizza-dao.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-02-23-snax-pizza-dao.mp3
+audio_bytes: 18763793
+audio_mime: audio/mpeg
+audio_duration_sec: 1563
 ---
 
 ## Transcript

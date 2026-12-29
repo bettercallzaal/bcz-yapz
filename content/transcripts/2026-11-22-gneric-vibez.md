@@ -34,6 +34,10 @@ entities:
   projects: []
 summary: "Gneric Vibez, a music artist and fashion designer from Nigeria, talks about coming into Web3 through music, building the fashion brand Vibes and Styles, and planning the Heritage Fashion Show. The chat also covers an upcoming WaveWarZ battle."
 thumbnail_override: /thumbnails/2026-11-22-gneric-vibez.jpg
+audio_url: https://pub-542bee412fbe49f1b2f41d5a3636c843.r2.dev/2026-11-22-gneric-vibez.mp3
+audio_bytes: 20581602
+audio_mime: audio/mpeg
+audio_duration_sec: 1715
 ---
 
 ## Transcript
