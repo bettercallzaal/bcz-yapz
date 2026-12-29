@@ -52,7 +52,7 @@ const channels: Channel[] = [
   },
   {
     label: 'RSS feed',
-    desc: 'New episodes in any feed reader. No audio in the feed yet, so podcast apps cannot play it.',
+    desc: 'Add this link to a podcast app to listen. Most episodes have audio, the rest are on YouTube.',
     url: `${SITE_URL}/feed.xml`,
   },
   {
