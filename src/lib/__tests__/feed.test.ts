@@ -88,7 +88,7 @@ describe('buildFeedXml', () => {
   it('lists the ZAO owner email, not a personal address', async () => {
     const xml = buildFeedXml(await getAllEpisodes())
     expect(parseFeed(xml).channel['itunes:owner']['itunes:email']).toBe(FEED_OWNER_EMAIL)
-    expect(FEED_OWNER_EMAIL).toBe('info@thezao.com')
+    expect(FEED_OWNER_EMAIL).toBe('zaalp99@gmail.com')
     expect(xml).not.toContain('gmail.com')
   })
 

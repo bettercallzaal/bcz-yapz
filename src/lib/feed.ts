@@ -3,7 +3,7 @@ import { SHOW_COVER_LARGE } from './covers'
 import type { Episode } from './types'
 
 export const FEED_OWNER_NAME = 'Zaal'
-export const FEED_OWNER_EMAIL = 'info@thezao.com'
+export const FEED_OWNER_EMAIL = 'zaalp99@gmail.com'
 const PODCAST_COVER = `${SITE_URL}${SHOW_COVER_LARGE}`
 
 export function escapeXml(s: string): string {
