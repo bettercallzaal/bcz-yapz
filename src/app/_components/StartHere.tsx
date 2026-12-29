@@ -17,7 +17,14 @@ export const START_HERE = [
   },
 ] as const
 
-export function StartHere({ episodes }: { episodes: Episode[] }) {
+interface StartHereProps {
+  episodes: Episode[]
+  heading?: string
+  /** The places to listen, shown under the two on a phone. */
+  listen?: boolean
+}
+
+export function StartHere({ episodes, heading = 'New here? Start with these.', listen = true }: StartHereProps) {
   const stills = callStills(episodes)
   const picks = START_HERE.flatMap(({ slug, line }) => {
     const ep = episodes.find((item) => item.slug === slug)
@@ -28,7 +35,7 @@ export function StartHere({ episodes }: { episodes: Episode[] }) {
     <section aria-labelledby="start-here" className="bg-[#0a1628] text-white">
       <div className="mx-auto max-w-[1280px] px-5 md:pt-2 lg:pt-6">
         <h2 id="start-here" className="text-[22px] font-extrabold leading-tight tracking-[-0.035em] sm:text-[28px]">
-          New here? Start with these.
+          {heading}
         </h2>
         <ul className="mt-2.5 grid grid-cols-2 gap-3.5 md:mt-3 md:gap-8">
           {picks.map(({ ep, line, picture }) => (
@@ -55,9 +62,11 @@ export function StartHere({ episodes }: { episodes: Episode[] }) {
           ))}
         </ul>
         {/* On a phone this waits until after the two episodes, so they fit the first screen. */}
-        <div className="mt-6 md:hidden">
-          <ListenOn />
-        </div>
+        {listen ? (
+          <div className="mt-6 md:hidden">
+            <ListenOn />
+          </div>
+        ) : null}
       </div>
     </section>
   )

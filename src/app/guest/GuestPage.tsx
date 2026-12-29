@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
 import { jakarta, plate } from '../_fonts'
+import { WHAT_ITS_LIKE } from './what-its-like'
 import s from './guest.module.css'
 
 /** Zaal has not confirmed this one yet. Set it to false to take it off the page. */
@@ -279,24 +280,14 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
             <Image src="/guest/laugh.webp" alt="Krem Beats and Zaal laughing on a call" width={1280} height={720} sizes="(max-width: 820px) 1px, 500px" loading="eager" />
           </div>
           <dl>
-            <div>
-              <dt>How long</dt>
-              <dd>
-                <b>About 20 to 50 minutes.</b> That is how long the episodes run.
-              </dd>
-            </div>
-            <div>
-              <dt>Where</dt>
-              <dd>
-                <b>A video call with Zaal.</b> It is recorded live and posted to YouTube.
-              </dd>
-            </div>
-            <div>
-              <dt>What we talk about</dt>
-              <dd>
-                <b>You.</b> Your story, what you do and what is next.
-              </dd>
-            </div>
+            {WHAT_ITS_LIKE.map(({ about, main, more }) => (
+              <div key={about}>
+                <dt>{about}</dt>
+                <dd>
+                  <b>{main}</b> {more}
+                </dd>
+              </div>
+            ))}
           </dl>
         </div>
       </section>
