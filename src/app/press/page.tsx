@@ -27,7 +27,6 @@ const COLOURS = [
 ]
 
 const FILES = [
-  ['Share picture with live numbers', '/opengraph-image', '1200 x 630, made fresh from the archive.'],
   ['RSS feed', '/feed.xml', 'New episodes in any feed reader. No audio yet.'],
   ['Sitemap', '/sitemap.xml', 'Every episode and page.'],
 ] as const
@@ -106,12 +105,12 @@ export default function PressPage() {
       </section>
 
       <section className="mx-auto max-w-[1280px] px-5 grid gap-10 max-sm:gap-6 py-16 max-sm:py-8 lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-16">
-        <a href="/og-image.jpg" download className="group block">
+        <a href="/share/bcz-yapz-conversation.jpg" download className="group block">
           <Image
-            src="/og-image.jpg"
-            alt="The BCZ YapZ share picture"
-            width={1600}
-            height={900}
+            src="/share/bcz-yapz-conversation.jpg"
+            alt={SITE_SHARE_IMAGE.alt}
+            width={SITE_SHARE_IMAGE.width}
+            height={SITE_SHARE_IMAGE.height}
             sizes="(max-width: 1024px) 100vw, 720px"
             className="h-auto w-full rounded-2xl"
           />
