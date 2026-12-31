@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { FollowFooter } from '@/app/_components/FollowFooter'
 import { showStats } from '@/lib/archive'
-import { GUEST_EMAIL, SITE_URL } from '@/lib/config'
+import { GUEST_EMAIL, GUEST_FORM_ID, SITE_URL } from '@/lib/config'
 import { episodeCanonicalPath } from '@/lib/episode-path'
 import { getAllEpisodes } from '@/lib/episodes'
 import { GuestPage, type WallGuest } from './GuestPage'
@@ -70,6 +70,7 @@ export default async function Page() {
     <main>
       <GuestPage
         email={GUEST_EMAIL}
+        formId={GUEST_FORM_ID}
         stats={showStats(episodes)}
         wall={wall}
         transcriptHref={sample ? episodeCanonicalPath(sample, episodes) : '/#archive'}
