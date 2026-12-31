@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
-import { sendGuestSignup } from '@/lib/guest-form'
+import { GUEST_CONSENT, sendGuestSignup } from '@/lib/guest-form'
 import { jakarta, plate } from '../_fonts'
 import { WHAT_ITS_LIKE } from './what-its-like'
 import s from './guest.module.css'
@@ -52,9 +52,10 @@ interface GuestPageProps {
   videoHref: string
 }
 
-function mailto(email: string, name: string, work: string) {
+/** The consent line goes in only when the guest really ticked it. */
+function mailto(email: string, name: string, work: string, agreed: boolean) {
   const intro = name ? `I'm ${name} and I'd` : "I'd"
-  const body = `Hi Zaal, ${intro} like to come on BCZ YapZ.\n\nWhat I do: ${work}\nWhere to find me online:\n`
+  const body = `Hi Zaal, ${intro} like to come on BCZ YapZ.\n\nWhat I do: ${work}\nWhere to find me online:\n${agreed ? `\n${GUEST_CONSENT}\n` : ''}`
   const subject = name ? `BCZ YapZ guest: ${name}` : 'BCZ YapZ guest'
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
@@ -157,6 +158,7 @@ export function GuestPage({ email, formId, stats, wall, transcriptHref, videoHre
   const [name, setName] = useState('')
   const [work, setWork] = useState('')
   const [contact, setContact] = useState('')
+  const [agreed, setAgreed] = useState(false)
   const [state, setState] = useState<'open' | 'sending' | 'sent' | 'failed'>('open')
 
   useEffect(() => {
@@ -179,7 +181,7 @@ export function GuestPage({ email, formId, stats, wall, transcriptHref, videoHre
   // The seat and the show picture have room for 22 letters; the whole name is what gets sent.
   const you = name.trim().slice(0, 22).trim()
   const what = work.trim()
-  const mail = mailto(email, name.trim(), what)
+  const mail = mailto(email, name.trim(), what, agreed)
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!formId) {
@@ -257,6 +259,16 @@ export function GuestPage({ email, formId, stats, wall, transcriptHref, videoHre
                     />
                   </label>
                 ) : null}
+                <label className={s.agree}>
+                  <input
+                    name="consent"
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                    required
+                  />
+                  <span>{GUEST_CONSENT}</span>
+                </label>
                 <input name="_gotcha" className={s.trap} tabIndex={-1} autoComplete="off" aria-hidden="true" />
                 <button type="submit" className={s.btn} disabled={state === 'sending'}>
                   {state === 'sending' ? 'Sending' : formId ? 'Come on the show' : 'Email Zaal'} <Arrow />

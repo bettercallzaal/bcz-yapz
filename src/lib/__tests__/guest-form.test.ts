@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { sendGuestSignup } from '../guest-form'
+import { GUEST_CONSENT, sendGuestSignup } from '../guest-form'
 
 const signup = { name: 'Jo', work: 'Runs a show', email: 'jo@example.com', trap: '' }
 
@@ -14,6 +14,7 @@ describe('guest form', () => {
       what_they_do: 'Runs a show',
       email: 'jo@example.com',
       _subject: 'BCZ YapZ guest: Jo',
+      consent: `Yes. "${GUEST_CONSENT}"`,
     })
   })
 

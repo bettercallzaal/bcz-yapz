@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
+import { TakeDown } from './TakeDown'
 
 const SHOW = [
   ['Episodes', '/#archive'],
@@ -81,7 +82,8 @@ export function FollowFooter() {
           </ul>
         </nav>
       </div>
-      <p className="mx-auto mt-12 max-sm:mt-7 max-w-[1240px] text-[15px] text-white/65">
+      <TakeDown />
+      <p className="mx-auto mt-8 max-sm:mt-6 max-w-[1240px] text-[15px] text-white/65">
         BCZ YapZ is a long-form interview show, hosted by Zaal. The ZAO presents.
       </p>
     </footer>
