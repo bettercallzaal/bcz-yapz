@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { BCZ_YAPZ_PAGE } from '@/lib/config'
+import { GUEST_CONSENT, sendGuestSignup } from '@/lib/guest-form'
 import { jakarta, plate } from '../_fonts'
 import { WHAT_ITS_LIKE } from './what-its-like'
 import s from './guest.module.css'
@@ -43,15 +44,18 @@ export interface WallGuest {
 
 interface GuestPageProps {
   email: string
+  /** Formspree form id. Empty: the form opens an email instead. */
+  formId: string
   stats: ReadonlyArray<{ value: string; label: string }>
   wall: readonly WallGuest[]
   transcriptHref: string
   videoHref: string
 }
 
-function mailto(email: string, name: string, work: string) {
+/** The consent line goes in only when the guest really ticked it. */
+function mailto(email: string, name: string, work: string, agreed: boolean) {
   const intro = name ? `I'm ${name} and I'd` : "I'd"
-  const body = `Hi Zaal, ${intro} like to come on BCZ YapZ.\n\nWhat I do: ${work}\nWhere to find me online:\n`
+  const body = `Hi Zaal, ${intro} like to come on BCZ YapZ.\n\nWhat I do: ${work}\nWhere to find me online:\n${agreed ? `\n${GUEST_CONSENT}\n` : ''}`
   const subject = name ? `BCZ YapZ guest: ${name}` : 'BCZ YapZ guest'
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
@@ -145,7 +149,7 @@ function WallRow({ guests, reverse }: { guests: readonly WallGuest[]; reverse?: 
   )
 }
 
-export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: GuestPageProps) {
+export function GuestPage({ email, formId, stats, wall, transcriptHref, videoHref }: GuestPageProps) {
   const still = useStill()
   const [seat, setSeat] = useState(0)
   const [turning, setTurning] = useState(true)
@@ -153,6 +157,9 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
   const [line, setLine] = useState(0)
   const [name, setName] = useState('')
   const [work, setWork] = useState('')
+  const [contact, setContact] = useState('')
+  const [agreed, setAgreed] = useState(false)
+  const [state, setState] = useState<'open' | 'sending' | 'sent' | 'failed'>('open')
 
   useEffect(() => {
     if (still || !turning) return
@@ -171,9 +178,22 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
     setSeat(n)
   }
 
-  const you = name.trim()
+  // The seat and the show picture have room for 22 letters; the whole name is what gets sent.
+  const you = name.trim().slice(0, 22).trim()
   const what = work.trim()
-  const mail = mailto(email, you, what)
+  const mail = mailto(email, name.trim(), what, agreed)
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!formId) {
+      window.location.href = mail
+      return
+    }
+    const trap = String(new FormData(e.currentTarget).get('_gotcha') ?? '')
+    setState('sending')
+    const sent = await sendGuestSignup(formId, { name: name.trim(), work: what, email: contact.trim(), trap })
+    setState(sent ? 'sent' : 'failed')
+  }
+
   const yours = seat === YOUR_SEAT
   const half = Math.ceil(wall.length / 2)
 
@@ -187,42 +207,79 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
               BCZ YapZ is a video interview show. You join Zaal on a video call and talk about your
               story and what you do. Episodes run about 20 to 50 minutes.
             </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                window.location.href = mail
-              }}
-            >
-              <label>
-                Your name
-                <input
-                  value={name}
-                  onFocus={() => sit(YOUR_SEAT)}
-                  onChange={(e) => {
-                    setName(e.target.value)
-                    sit(YOUR_SEAT)
-                  }}
-                  autoComplete="name"
-                  maxLength={22}
-                  placeholder="Type it, take the seat"
-                />
-              </label>
-              <label>
-                What you do
-                <input
-                  value={work}
-                  onChange={(e) => {
-                    setWork(e.target.value)
-                    sit(YOUR_SEAT)
-                  }}
-                  maxLength={60}
-                  placeholder="Sing, run, farm, start things"
-                />
-              </label>
-              <a className={s.btn} href={mail}>
-                Email Zaal <Arrow />
-              </a>
-            </form>
+            {state === 'sent' ? (
+              <div className={s.sent} role="status">
+                <b>Got it, {you}.</b>
+                <p>Zaal has your details and will write to {contact.trim()}.</p>
+              </div>
+            ) : (
+              <form id="come" onSubmit={submit}>
+                <label>
+                  Your name
+                  <input
+                    name="name"
+                    value={name}
+                    onFocus={() => sit(YOUR_SEAT)}
+                    onChange={(e) => {
+                      setName(e.target.value)
+                      sit(YOUR_SEAT)
+                    }}
+                    autoComplete="name"
+                    maxLength={60}
+                    required
+                    placeholder="Type it, take the seat"
+                  />
+                </label>
+                <label>
+                  What you do
+                  <input
+                    name="work"
+                    value={work}
+                    onChange={(e) => {
+                      setWork(e.target.value)
+                      sit(YOUR_SEAT)
+                    }}
+                    maxLength={200}
+                    required
+                    placeholder="Sing, run, farm, start things"
+                  />
+                </label>
+                {formId ? (
+                  <label className={s.wide}>
+                    Your email
+                    <input
+                      name="email"
+                      type="email"
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      autoComplete="email"
+                      maxLength={120}
+                      required
+                      placeholder="So Zaal can write back"
+                    />
+                  </label>
+                ) : null}
+                <label className={s.agree}>
+                  <input
+                    name="consent"
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                    required
+                  />
+                  <span>{GUEST_CONSENT}</span>
+                </label>
+                <input name="_gotcha" className={s.trap} tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                <button type="submit" className={s.btn} disabled={state === 'sending'}>
+                  {state === 'sending' ? 'Sending' : formId ? 'Come on the show' : 'Email Zaal'} <Arrow />
+                </button>
+                {state === 'failed' ? (
+                  <p className={s.failed} role="alert">
+                    That did not send. Try again, or <a href={mail}>email Zaal</a>.
+                  </p>
+                ) : null}
+              </form>
+            )}
             <OtherWays email={email} />
           </div>
 
@@ -403,8 +460,8 @@ export function GuestPage({ email, stats, wall, transcriptHref, videoHref }: Gue
         <div className={s.w}>
           <div>
             <h2>Got a story? Come and tell it.</h2>
-            <a className={s.btn} href={mail}>
-              Email Zaal <Arrow />
+            <a className={s.btn} href="#come">
+              Come on the show <Arrow />
             </a>
             <OtherWays email={email} />
           </div>
