@@ -460,8 +460,8 @@ export function GuestPage({ email, formId, stats, wall, transcriptHref, videoHre
         <div className={s.w}>
           <div>
             <h2>Got a story? Come and tell it.</h2>
-            <a className={s.btn} href={formId ? '#come' : mail}>
-              {formId ? 'Come on the show' : 'Email Zaal'} <Arrow />
+            <a className={s.btn} href="#come">
+              Come on the show <Arrow />
             </a>
             <OtherWays email={email} />
           </div>
