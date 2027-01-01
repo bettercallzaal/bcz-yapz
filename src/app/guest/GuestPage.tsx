@@ -205,7 +205,7 @@ export function GuestPage({ email, formId, stats, wall, transcriptHref, videoHre
             <h1>Come on the show.</h1>
             <p className={s.lead}>
               BCZ YapZ is a video interview show. You join Zaal on a video call and talk about your
-              story and what you do. Episodes run about 20 to 50 minutes.
+              story and what you do. Interviews run about 30 minutes.
             </p>
             {state === 'sent' ? (
               <div className={s.sent} role="status">

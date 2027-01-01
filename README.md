@@ -53,7 +53,7 @@ npm run test
 
 ## Voice
 
-Zaal hosts. Music-first, web3-curious, coordination-flavored. Episodes run about 20 to 50 minutes, recorded live (Twitch) and posted to YouTube. No fixed release day.
+Zaal hosts. Music-first, web3-curious, coordination-flavored. Interviews run about 30 minutes, recorded live (Twitch) and posted to YouTube. No fixed release day.
 
 ## History
 

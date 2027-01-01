@@ -25,7 +25,7 @@ describe('a first visit', () => {
 
   it('tells a guest how long, where and what about', async () => {
     const html = renderToStaticMarkup(await GuestRoute())
-    expect(html).toContain('About 20 to 50 minutes.')
+    expect(html).toContain('About 30 minutes.')
     expect(html).toContain('A video call with Zaal.')
     expect(html).toContain('Your story, what you do and what is next.')
     expect(html).not.toMatch(/building/i)

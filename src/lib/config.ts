@@ -25,7 +25,7 @@ export const BCZ_YAPZ_PAGE = {
   tagline:
     'A video interview show. Zaal sits down with musicians, founders, artists and people with a story worth hearing.',
   about:
-    "BCZ YapZ is a long-form interview show hosted by BetterCallZaal. Each episode is a conversation with a builder, founder, or organizer working on something worth understanding - web3 music distribution, decentralized governance, AI tooling, on-chain photography, Maine community infrastructure, and more. Episodes run about 20 to 50 minutes, recorded live and posted to YouTube. Transcripts are archived in the open so the full catalog stays searchable.",
+    "BCZ YapZ is a long-form interview show hosted by BetterCallZaal. Each episode is a conversation with a builder, founder, or organizer working on something worth understanding - web3 music distribution, decentralized governance, AI tooling, on-chain photography, Maine community infrastructure, and more. Interviews run about 30 minutes, recorded live and posted to YouTube. Transcripts are archived in the open so the full catalog stays searchable.",
   hostName: 'BetterCallZaal',
   hostFarcaster: 'https://farcaster.xyz/zaal',
   youtubeChannel: 'https://youtube.com/@bettercallzaal',

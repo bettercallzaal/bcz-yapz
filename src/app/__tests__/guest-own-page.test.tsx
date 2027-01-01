@@ -11,7 +11,7 @@ const view = (g: Parameters<typeof OwnPageView>[0]['guest']) => renderToStaticMa
 describe("a guest's own page", () => {
   it('is about that guest, and the reply is addressed with their name', () => {
     const html = view(guest)
-    for (const words of [guest.name, guest.intro, ...guest.topics, 'About 20 to 50 minutes.']) expect(html).toContain(words)
+    for (const words of [guest.name, guest.intro, ...guest.topics, 'About 30 minutes.']) expect(html).toContain(words)
     const mail = decodeURIComponent(replyTo('host@example.com', guest.name))
     expect(mail).toContain('mailto:host@example.com?subject=BCZ YapZ: Test Person')
     expect(html).not.toMatch(/\u2014|booked|web3/i)
